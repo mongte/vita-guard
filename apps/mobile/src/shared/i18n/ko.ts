@@ -328,6 +328,9 @@ alarmsTitle: '복용 알람',
     notConfigured:
       'Supabase 설정이 없습니다. EXPO_PUBLIC_SUPABASE_ANON_KEY를 .env에 넣어 주세요.',
     magicLinkSecondary: '매직 링크로 받기 (보조)',
+    devBypassHint: '개발 모드: 이메일 인증 없이 바로 들어갑니다.',
+    devContinue: '개발 모드로 계속',
+    devBadge: 'DEV (인증 우회)',
   },
   notFound: {
     title: '페이지 없음',

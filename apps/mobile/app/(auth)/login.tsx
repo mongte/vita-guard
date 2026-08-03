@@ -18,7 +18,7 @@ import { Text, View } from '@/shared/ui/Themed';
 import { useColorScheme } from '@/shared/ui/useColorScheme';
 
 export default function LoginScreen() {
-  const { sendOtp, isConfigured } = useAuth();
+  const { sendOtp, isConfigured, signInDev } = useAuth();
   const router = useRouter();
   const scheme = useColorScheme() ?? 'light';
   const palette = Colors[scheme];
@@ -26,10 +26,17 @@ export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const isDev = typeof __DEV__ !== 'undefined' && __DEV__;
 
   useEffect(() => {
     authFunnel.loginViewed();
   }, []);
+
+  // If user lands on login in __DEV__ (e.g. after sign-out), one-tap re-entry.
+  function onDevContinue() {
+    signInDev();
+    router.replace('/(tabs)');
+  }
 
   const canSubmit = isConfigured && !busy;
 
@@ -86,31 +93,45 @@ export default function LoginScreen() {
         />
 
         {error ? <Text style={[styles.error, { color: palette.danger }]}>{error}</Text> : null}
-        {!isConfigured ? (
+        {isDev ? (
+          <Text style={[styles.warn, { color: palette.tint }]}>{ko.auth.devBypassHint}</Text>
+        ) : null}
+        {!isConfigured && !isDev ? (
           <Text style={[styles.warn, { color: palette.muted }]}>{ko.auth.notConfigured}</Text>
         ) : null}
 
-        <Pressable
-          style={[
-            styles.button,
-            {
-              backgroundColor: palette.tint,
-              opacity: canSubmit ? 1 : 0.5,
-            },
-          ]}
-          onPress={() => void onSubmit()}
-          disabled={!canSubmit}
-        >
-          {busy ? (
-            <ActivityIndicator color="#fff" />
-          ) : (
+        {isDev ? (
+          <Pressable
+            style={[styles.button, { backgroundColor: palette.tint }]}
+            onPress={onDevContinue}
+          >
             <Text style={styles.buttonText} lightColor="#fff" darkColor="#fff">
-              {ko.auth.sendCode}
+              {ko.auth.devContinue}
             </Text>
-          )}
-        </Pressable>
+          </Pressable>
+        ) : (
+          <Pressable
+            style={[
+              styles.button,
+              {
+                backgroundColor: palette.tint,
+                opacity: canSubmit ? 1 : 0.5,
+              },
+            ]}
+            onPress={() => void onSubmit()}
+            disabled={!canSubmit}
+          >
+            {busy ? (
+              <ActivityIndicator color="#fff" />
+            ) : (
+              <Text style={styles.buttonText} lightColor="#fff" darkColor="#fff">
+                {ko.auth.sendCode}
+              </Text>
+            )}
+          </Pressable>
+        )}
 
-        {busy ? (
+        {busy && !isDev ? (
           <Text style={[styles.warn, { color: palette.muted, textAlign: 'center' }]}>
             {ko.auth.sending}
           </Text>

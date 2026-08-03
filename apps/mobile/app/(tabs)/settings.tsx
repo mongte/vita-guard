@@ -21,7 +21,7 @@ import { useColorScheme } from '@/shared/ui/useColorScheme';
 import { PermissionBanner } from '@/widgets/alarms';
 
 export default function SettingsScreen() {
-  const { user, signOut } = useAuth();
+  const { user, signOut, isDevAuth } = useAuth();
   const router = useRouter();
   const scheme = useColorScheme() ?? 'light';
   const palette = Colors[scheme];
@@ -77,6 +77,11 @@ export default function SettingsScreen() {
       >
         <Text style={styles.label}>{ko.settings.account}</Text>
         <Text style={styles.value}>{user?.email ?? ko.settings.notSignedIn}</Text>
+        {isDevAuth ? (
+          <Text style={[styles.body, { color: palette.tint, marginTop: 4 }]}>
+            {ko.auth.devBadge}
+          </Text>
+        ) : null}
       </View>
 
       <View
