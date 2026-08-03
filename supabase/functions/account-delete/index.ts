@@ -86,6 +86,7 @@ Deno.serve(async (req: Request) => {
   });
 
   const steps: string[] = [];
+  const warnings: string[] = [];
   const warn = (step: string, detail: unknown) => {
     console.warn(
       JSON.stringify({
@@ -174,9 +175,15 @@ Deno.serve(async (req: Request) => {
       steps.push('pending_products');
     }
 
-    // 6b) Storage: match-photos under {user_id}/ (+ any explicit photo_path)
-    await removeUserMatchPhotos(admin, userId, photoPaths);
-    steps.push('storage_match_photos');
+    // 6b) Storage: match-photos under {user_id}/ (+ explicit photo_path).
+    // Bucket missing → skip with warning; list/remove failures with objects → throw.
+    {
+      const storageResult = await removeUserMatchPhotos(admin, userId, photoPaths);
+      steps.push(storageResult.step);
+      if (storageResult.warning) {
+        warnings.push(storageResult.warning);
+      }
+    }
 
     // 7) profiles
     {
@@ -202,10 +209,15 @@ Deno.serve(async (req: Request) => {
         user_id: userId,
         status: 'ok',
         steps,
+        warnings,
       }),
     );
 
-    return jsonResponse({ ok: true, purged: steps });
+    return jsonResponse({
+      ok: true,
+      purged: steps,
+      ...(warnings.length > 0 ? { warnings } : {}),
+    });
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
     console.error(
@@ -224,17 +236,34 @@ Deno.serve(async (req: Request) => {
   }
 });
 
+const STORAGE_LIST_PAGE = 100;
+/** Safety cap: max objects listed per user folder (MVP should be tiny). */
+const STORAGE_LIST_MAX = 50_000;
+const STORAGE_REMOVE_CHUNK = 100;
+
+type StoragePurgeResult = {
+  /** Step label recorded in `purged` (never claim clean wipe if skipped). */
+  step: 'storage_match_photos' | 'storage_match_photos_skipped';
+  warning?: string;
+  removed: number;
+};
+
 /**
  * Remove match-photos objects for the user.
  * Path convention (design): `{user_id}/{pending_id}.jpg`
- * Also removes any absolute-ish paths recorded on pending rows.
+ *
+ * Failure policy (O1/O2):
+ * - Bucket not found → non-fatal (`storage_match_photos_skipped` + warning)
+ * - List paginated until empty (or cap)
+ * - Non-missing list error with no known paths → throw
+ * - Any remove error when objects were targeted → throw (no silent residual)
  */
 async function removeUserMatchPhotos(
   // deno-lint-ignore no-explicit-any
   admin: any,
   userId: string,
   extraPaths: string[],
-): Promise<void> {
+): Promise<StoragePurgeResult> {
   const toRemove = new Set<string>();
 
   for (const p of extraPaths) {
@@ -245,54 +274,137 @@ async function removeUserMatchPhotos(
     }
   }
 
-  // List folder {user_id}/
+  let listComplete = false;
+  let listErrorMessage: string | null = null;
+
+  // Paginated list of folder {user_id}/
   try {
-    const { data: listed, error: listError } = await admin.storage
-      .from(MATCH_PHOTOS_BUCKET)
-      .list(userId, { limit: 1000 });
-    if (listError) {
-      // Bucket may not exist yet (PR10a); non-fatal for account delete
-      console.warn(
-        JSON.stringify({
-          level: 'warn',
-          fn: 'account-delete',
-          step: 'storage_list',
-          detail: listError.message,
-        }),
-      );
-    } else {
-      for (const obj of listed ?? []) {
-        if (obj?.name) {
+    let offset = 0;
+    for (;;) {
+      const { data: listed, error: listError } = await admin.storage
+        .from(MATCH_PHOTOS_BUCKET)
+        .list(userId, { limit: STORAGE_LIST_PAGE, offset });
+
+      if (listError) {
+        listErrorMessage = listError.message ?? String(listError);
+        if (isBucketNotFoundError(listErrorMessage, listError)) {
+          console.warn(
+            JSON.stringify({
+              level: 'warn',
+              fn: 'account-delete',
+              step: 'storage_list',
+              detail: 'bucket_missing',
+              message: listErrorMessage,
+            }),
+          );
+          // Pre-PR10a: no bucket yet — nothing durable in Storage to wipe.
+          return {
+            step: 'storage_match_photos_skipped',
+            warning: 'storage_bucket_missing',
+            removed: 0,
+          };
+        }
+        break;
+      }
+
+      const items = listed ?? [];
+      for (const obj of items) {
+        // Skip folder placeholders Supabase may inject
+        if (obj?.name && obj.name !== '.emptyFolderPlaceholder') {
           toRemove.add(`${userId}/${obj.name}`);
         }
       }
+
+      if (items.length < STORAGE_LIST_PAGE) {
+        listComplete = true;
+        break;
+      }
+      offset += STORAGE_LIST_PAGE;
+      if (offset >= STORAGE_LIST_MAX) {
+        throw new Error(
+          `storage_list: pagination cap exceeded (${STORAGE_LIST_MAX}) under ${userId}/`,
+        );
+      }
     }
   } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    if (msg.startsWith('storage_list:')) throw e;
+    if (isBucketNotFoundError(msg, e)) {
+      return {
+        step: 'storage_match_photos_skipped',
+        warning: 'storage_bucket_missing',
+        removed: 0,
+      };
+    }
+    listErrorMessage = msg;
+  }
+
+  // List failed for a reason other than missing bucket.
+  if (!listComplete && listErrorMessage) {
+    if (toRemove.size === 0) {
+      // Cannot assert empty folder and no DB photo_paths — fail closed.
+      throw new Error(`storage_list: ${listErrorMessage}`);
+    }
+    // Proceed with known photo_paths only; incomplete folder listing.
     console.warn(
       JSON.stringify({
         level: 'warn',
         fn: 'account-delete',
-        step: 'storage_list_throw',
-        detail: e instanceof Error ? e.message : String(e),
+        step: 'storage_list_partial',
+        detail: listErrorMessage,
+        known_paths: toRemove.size,
       }),
     );
   }
 
-  if (toRemove.size === 0) return;
+  if (toRemove.size === 0) {
+    return { step: 'storage_match_photos', removed: 0 };
+  }
 
   const paths = [...toRemove];
-  const { error: removeError } = await admin.storage
-    .from(MATCH_PHOTOS_BUCKET)
-    .remove(paths);
-  if (removeError) {
-    console.warn(
-      JSON.stringify({
-        level: 'warn',
-        fn: 'account-delete',
-        step: 'storage_remove',
-        detail: removeError.message,
-        count: paths.length,
-      }),
+  for (let i = 0; i < paths.length; i += STORAGE_REMOVE_CHUNK) {
+    const chunk = paths.slice(i, i + STORAGE_REMOVE_CHUNK);
+    const { error: removeError } = await admin.storage
+      .from(MATCH_PHOTOS_BUCKET)
+      .remove(chunk);
+    if (removeError) {
+      // Hard fail: do not claim storage_match_photos purged with residuals.
+      throw new Error(
+        `storage_remove: ${removeError.message} (attempted ${chunk.length} of ${paths.length})`,
+      );
+    }
+  }
+
+  // If list was incomplete, do not claim full wipe even if known paths removed.
+  if (!listComplete && listErrorMessage) {
+    throw new Error(
+      `storage_list_incomplete: removed ${paths.length} known path(s) but folder list failed: ${listErrorMessage}`,
     );
   }
+
+  return { step: 'storage_match_photos', removed: paths.length };
+}
+
+function isBucketNotFoundError(message: string, err: unknown): boolean {
+  const m = message.toLowerCase();
+  if (
+    m.includes('bucket not found') ||
+    (m.includes('not found') && m.includes('bucket')) ||
+    m.includes('no such bucket')
+  ) {
+    return true;
+  }
+  // Supabase StorageError may carry statusCode / status (string or number).
+  if (err && typeof err === 'object') {
+    // deno-lint-ignore no-explicit-any
+    const e = err as any;
+    const status = e.statusCode ?? e.status;
+    if (
+      (status === 404 || status === '404') &&
+      (m.includes('bucket') || m.includes('not found') || !message)
+    ) {
+      return true;
+    }
+  }
+  return false;
 }

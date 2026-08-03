@@ -19,7 +19,18 @@ Implements design G9 / Security & Privacy “Retention — after delete”.
    - delete `pending_products` + Storage objects under `match-photos/{user_id}/`
    - delete `profiles`
    - `auth.admin.deleteUser(userId)`
-3. Response: `{ "ok": true, "purged": ["…"] }` or error JSON.
+3. Response: `{ "ok": true, "purged": ["…"], "warnings"?: ["…"] }` or error JSON.
+
+### Storage purge policy (`match-photos`)
+
+| Condition | Behavior |
+|-----------|----------|
+| Bucket not found (pre-PR10a) | Non-fatal: step `storage_match_photos_skipped`, `warnings: ["storage_bucket_missing"]` |
+| Folder list | **Paginated** (`limit` 100 + `offset`) until empty; hard fail if list cap exceeded |
+| List error (not missing bucket) + no known `photo_path` | **500** `storage_list: …` (fail closed) |
+| List error + known paths only | Attempts remove of known paths; then **500** `storage_list_incomplete` (no silent residual claim) |
+| `remove` error when objects targeted | **500** `storage_remove: …` — never reports `storage_match_photos` as purged |
+| Empty folder / no paths | Step `storage_match_photos`, `removed: 0` |
 
 **No residual intake/stack** after successful delete (design invariant).
 
@@ -75,7 +86,7 @@ await fetch(`${SUPABASE_URL}/functions/v1/account-delete`, {
 | 401 | `missing_authorization` / `invalid_token` | No/bad JWT |
 | 405 | `method_not_allowed` | Not POST |
 | 500 | `server_misconfigured` | Missing env |
-| 500 | `purge_failed` | Partial purge; `steps_done` lists completed steps — investigate logs before retry |
+| 500 | `purge_failed` | Partial purge; `steps_done` lists completed steps — investigate logs before retry. Includes storage list/remove failures when residual objects may remain. |
 
 Partial failure: auth user may still exist. Ops should re-run with service role or finish residual rows manually. Prefer idempotent re-invoke while session still valid.
 
