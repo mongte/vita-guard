@@ -66,6 +66,20 @@ export default function SettingsScreen() {
         ) : null}
       </View>
 
+      <View style={[styles.card, { borderColor: palette.border }]} lightColor={palette.card} darkColor={palette.card}>
+        <Text style={styles.label}>{ko.settings.trustPushTitle}</Text>
+        <Text style={[styles.body, { color: palette.muted }]}>{ko.settings.trustPushBody}</Text>
+        <Text style={[styles.body, { color: palette.muted, marginTop: 6 }]}>
+          {ko.push.body}
+        </Text>
+        <Text style={[styles.body, { color: palette.muted, marginTop: 6 }]}>
+          {ko.push.androidNote}
+        </Text>
+        <Text style={[styles.body, { color: palette.muted, marginTop: 4 }]}>
+          {ko.push.iosNote}
+        </Text>
+      </View>
+
       <Pressable
         style={[styles.button, { borderColor: palette.danger }]}
         onPress={() => void signOut()}

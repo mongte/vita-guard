@@ -78,7 +78,19 @@ Supabase dashboard: https://supabase.com/dashboard/project/fxmxhcyfkokagplitdgi
 2. User enters 6-digit code → `verifyOtp` (`type: 'email'`)
 3. Session persisted via AsyncStorage; restored on cold start
 4. Protected routes: if logged out, `returnTo` is saved → OTP login → `router.replace(returnTo)`
-5. Deep link scheme: `vitaguard://…`
+5. Deep link scheme: `vitaguard://…` (Trust push: `vitaguard://products/:id/issues/:issueId` → product detail + highlight)
+
+## Push (PR9)
+
+| Concern | Approach |
+|---------|----------|
+| Dose | Local `expo-notifications` |
+| Trust Confirmed | Remote Expo Push via Edge `issue-push` (SKIP LOCKED claim) |
+| Tokens | `user_devices` upsert on foreground / permission |
+| Builds | **EAS dev builds** — Expo Go remote push is unreliable |
+| Flag | `app_config.ff_push_trust` (false until EAS QA) |
+
+Ops: [docs/ops/eas-push.md](docs/ops/eas-push.md) · QA: [docs/qa-push.md](docs/qa-push.md)
 
 Legal disclaimer (login + settings): 건강정보·습관 앱 · 의료 진단/치료 아님.
 

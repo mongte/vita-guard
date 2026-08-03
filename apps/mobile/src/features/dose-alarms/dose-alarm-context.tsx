@@ -121,6 +121,11 @@ export function DoseAlarmProvider({ children }: { children: ReactNode }) {
     if (status === 'granted') {
       // Design reschedule trigger #4 — permission granted → full reconcile
       await reconcile();
+      // Trust remote token refresh on first grant (PR9). Dynamic import avoids
+      // circular module graph with features/push-register → dose-alarms permissions.
+      void import('@/features/push-register/register-push').then((m) =>
+        m.registerPushForCurrentUser(),
+      );
     }
     return status;
   }, [reconcile]);

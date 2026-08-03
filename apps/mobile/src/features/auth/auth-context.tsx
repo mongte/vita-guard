@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 
+import { deactivateAllDevices } from '@/entities/device';
 import { getSupabase, isSupabaseReady } from '@/shared/api/supabase';
 import { env } from '@/shared/config/env';
 import { ko } from '@/shared/i18n/ko';
@@ -125,6 +126,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!isSupabaseReady()) {
       setSession(null);
       return;
+    }
+    // Deactivate push tokens while JWT still valid (design: logout suppress)
+    try {
+      await deactivateAllDevices();
+    } catch {
+      // best-effort
     }
     await getSupabase().auth.signOut();
   }, []);

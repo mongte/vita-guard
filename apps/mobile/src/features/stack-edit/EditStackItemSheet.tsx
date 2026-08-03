@@ -76,6 +76,7 @@ export function EditStackItemSheet({
   const [timesInput, setTimesInput] = useState('');
   const [days, setDays] = useState<number[]>([0, 1, 2, 3, 4, 5, 6]);
   const [suppress, setSuppress] = useState(false);
+  const [watchEnabled, setWatchEnabled] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [clashAck, setClashAck] = useState(false);
 
@@ -91,6 +92,7 @@ export function EditStackItemSheet({
       item.schedule_days?.length ? [...item.schedule_days] : [0, 1, 2, 3, 4, 5, 6],
     );
     setSuppress(item.suppress_alarms_within_interval ?? false);
+    setWatchEnabled(item.watch_enabled ?? true);
     setError(null);
     setClashAck(false);
     updateMutation.reset();
@@ -171,6 +173,7 @@ export function EditStackItemSheet({
           scheduleTimes: times,
           scheduleDays: days.length > 0 ? days : [0, 1, 2, 3, 4, 5, 6],
           suppressAlarmsWithinInterval: suppress,
+          watchEnabled,
         },
       });
       onClose();
@@ -349,6 +352,21 @@ export function EditStackItemSheet({
               <Switch
                 value={suppress}
                 onValueChange={setSuppress}
+                disabled={busy}
+                trackColor={{ true: palette.tint }}
+              />
+            </View>
+
+            <View style={styles.switchRow} lightColor="transparent" darkColor="transparent">
+              <View style={styles.switchText} lightColor="transparent" darkColor="transparent">
+                <Text style={styles.switchTitle}>{ko.stack.watchEnabled}</Text>
+                <Text style={[styles.hint, { color: palette.muted }]}>
+                  {ko.stack.watchEnabledHint}
+                </Text>
+              </View>
+              <Switch
+                value={watchEnabled}
+                onValueChange={setWatchEnabled}
                 disabled={busy}
                 trackColor={{ true: palette.tint }}
               />

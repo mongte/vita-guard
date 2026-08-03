@@ -2,7 +2,7 @@
 
 Manual links are **Confirmed** (`link_method=manual`, `confidence=1.0` fixed) and **push-eligible** under KD23. Use only when auto-link methods cannot attach a clear product.
 
-**Hard gate (PR8):** scripts enqueue outbox only. Expo send is `issue-push` (PR9).
+**Hard gate (PR8 enqueue / PR9 send):** scripts enqueue outbox only. Expo send is Edge `issue-push` (SKIP LOCKED claim). Enable `ff_push_trust` + EAS builds before expecting device delivery — see `docs/ops/eas-push.md`.
 
 ## Dual-control checklist (production push-eligible)
 

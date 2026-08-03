@@ -84,5 +84,10 @@ Fixture example:
 
 See commented SQL: `supabase/migrations/20260803170000_issues_sync_cron_comment.sql`.
 
+## Related (PR9)
+
+Expo send is **`issue-push`** (claim SKIP LOCKED + lease). This function only enqueues.
+
 Offline unit gates: `scripts/test-issue-link.ts`.
 Ops manual: `scripts/manual-link-issue.ts`, `docs/ops/manual-issue-link.md`.
+EAS push: `docs/ops/eas-push.md`.

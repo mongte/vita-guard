@@ -6,10 +6,46 @@ const STORAGE_KEY = 'vitaguard.auth.returnTo';
 const MAX_LEN = 2048;
 
 /**
+ * Map design scheme paths onto Expo Router routes.
+ * vitaguard://products/:id → /product/:id
+ * vitaguard://products/:id/issues/:issueId → /product/:id?issueId=
+ * /stack → /(tabs)/stack
+ */
+export function mapDesignPathToAppHref(
+  pathname: string,
+  query: string,
+): { pathname: string; query: string } {
+  let path = pathname;
+  let q = query;
+
+  const issueMatch = path.match(/^\/products\/([^/]+)\/issues\/([^/]+)\/?$/i);
+  if (issueMatch) {
+    path = `/product/${issueMatch[1]}`;
+    const issueId = issueMatch[2]!;
+    const params = new URLSearchParams(q);
+    params.set('issueId', issueId);
+    q = params.toString();
+    return { pathname: path, query: q };
+  }
+
+  const productMatch = path.match(/^\/products\/([^/]+)\/?$/i);
+  if (productMatch) {
+    return { pathname: `/product/${productMatch[1]}`, query: q };
+  }
+
+  if (path === '/stack') {
+    return { pathname: '/(tabs)/stack', query: q };
+  }
+
+  return { pathname: path, query: q };
+}
+
+/**
  * Normalize deep-link URL / path into an Expo Router href (path + query).
- * vitaguard://products/123?x=1 → /products/123?x=1
+ * vitaguard://products/123/issues/456 → /product/123?issueId=456
+ * vitaguard://products/123 → /product/123
  * /pending/xyz → /pending/xyz
- * exp://127.0.0.1:8081/--/stack?x=1 → /stack?x=1  (Expo Go dev form)
+ * exp://127.0.0.1:8081/--/stack?x=1 → /(tabs)/stack?x=1  (Expo Go dev form)
  *
  * Rejects protocol-relative paths (//…), empty roots, bare non-app schemes
  * (exp:// without /--/, http(s), etc.).
@@ -71,7 +107,10 @@ export function normalizeReturnTo(raw: string | null | undefined): string | null
     return null;
   }
 
-  const result = query ? `${pathname}?${query}` : pathname;
+  const mapped = mapDesignPathToAppHref(pathname, query);
+  const result = mapped.query
+    ? `${mapped.pathname}?${mapped.query}`
+    : mapped.pathname;
   if (result.length > MAX_LEN) return null;
   return result;
 }

@@ -1,0 +1,31 @@
+-- PR9: issue-push cron — COMMENTED until Vault secrets exist.
+-- Design: issue_push_dispatch every 15m → issue-push (60s).
+-- Claims pending outbox with SKIP LOCKED; Expo Push Confirmed Trust only.
+--
+-- Required vault secrets before enabling:
+--   project_url, service_role_key, cron_function_secret (= Edge CRON_SECRET)
+--
+-- Also set app_config ff_push_trust=true after PR9 QA on EAS builds
+-- (Expo Go remote push is unreliable).
+
+-- select cron.schedule(
+--   'issue-push-every-15m',
+--   '*/15 * * * *',
+--   $$
+--   select net.http_post(
+--     url := (select decrypted_secret from vault.decrypted_secrets where name = 'project_url')
+--            || '/functions/v1/issue-push',
+--     headers := jsonb_build_object(
+--       'Content-Type', 'application/json',
+--       'Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'service_role_key'),
+--       'apikey', (select decrypted_secret from vault.decrypted_secrets where name = 'service_role_key'),
+--       'x-cron-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'cron_function_secret')
+--     ),
+--     body := jsonb_build_object('invoked_at', now()),
+--     timeout_milliseconds := 60000
+--   ) as request_id;
+--   $$
+-- );
+
+-- No-op migration body so `supabase db push` accepts the file.
+select 1;

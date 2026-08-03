@@ -19,13 +19,15 @@ import { TrustBadges } from '@/widgets/trust-badge';
 
 type Props = {
   productId: string;
+  /** From Trust push deep link ?issueId= */
+  highlightIssueId?: string;
 };
 
 /**
  * Product card: identity, dose/timing, claims, ingredients, Trust tiers.
  * Confirm sheet → insert user_stack_items (or swap) with started_at + interval (PR6).
  */
-export function ProductDetailPage({ productId }: Props) {
+export function ProductDetailPage({ productId, highlightIssueId }: Props) {
   const router = useRouter();
   const scheme = useColorScheme() ?? 'light';
   const palette = Colors[scheme];
@@ -162,6 +164,7 @@ export function ProductDetailPage({ productId }: Props) {
         <TrustBadges
           confirmed={data.active_issues_confirmed}
           possible={data.active_issues_possible}
+          highlightIssueId={highlightIssueId}
         />
 
         {successMsg ? (

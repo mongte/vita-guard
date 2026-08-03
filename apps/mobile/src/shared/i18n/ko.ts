@@ -73,8 +73,14 @@ export const ko = {
     emptyTitle: '스택이 비어 있습니다',
     emptyBody: '제품을 검색한 뒤 확인 화면에서 스택에 추가할 수 있습니다.',
     goSearch: '제품 검색하기',
-    editHint: '항목을 눌러 알람·시작일·최소 간격 수정, 제품 교체, 비활성화를 할 수 있습니다.',
+    editHint:
+      '항목을 눌러 알람·시작일·최소 간격·공표 알림(워치), 제품 교체, 비활성화를 할 수 있습니다.',
     editTitle: '스택 항목 수정',
+    watchEnabled: '공표 알림 (Trust Watch)',
+    watchEnabledHint:
+      '켠 경우, 확인된(Confirmed) 공표가 스택 제품과 매칭되면 원격 푸시를 받을 수 있습니다. 가능 매칭(Possible)은 앱 내에서만 표시됩니다.',
+    watchOn: '공표 알림 켜짐',
+    watchOff: '공표 알림 꺼짐',
     startedAt: '복용 시작일',
     startedAtHint: '형식: YYYY-MM-DD (비우면 시작일 없음)',
     minInterval: '최소 복용 간격 (시간)',
@@ -163,6 +169,15 @@ export const ko = {
     noneActive: '연결된 활성 공표가 없습니다.',
     viewSource: '출처 보기',
     untitledIssue: '공표 항목',
+    deepLinkHighlight: '알림에서 연 공표',
+  },
+  push: {
+    sectionTitle: '공표 원격 알림',
+    body:
+      '확인된 공표 매칭 알림은 Expo 원격 푸시로 전달됩니다. Expo Go에서는 불안정할 수 있어 EAS 개발 빌드를 권장합니다.',
+    iosNote:
+      'iOS: 일반(active) 우선순위. Critical Alerts는 사용하지 않습니다. Focus 모드에 따라 지연될 수 있습니다.',
+    androidNote: 'Android: trust-alerts(HIGH) · dose-reminders(DEFAULT) 채널.',
   },
   settings: {
     title: '설정',
@@ -173,6 +188,9 @@ export const ko = {
     alarmsTitle: '복용 알람',
     alarmsBody:
       '복용 리마인더는 기기의 로컬 알림으로 울립니다. 오프라인에서도 동작하며, OS 절전·권한에 영향을 받습니다.',
+    trustPushTitle: '공표 원격 알림',
+    trustPushBody:
+      '스택에서 공표 알림(Watch)을 켠 제품에 한해, 확인된 매칭만 원격 푸시합니다. 가능 매칭은 푸시하지 않습니다.',
   },
   auth: {
     loginTitle: '이메일로 시작',

@@ -7,11 +7,17 @@ import { Text, View } from '@/shared/ui/Themed';
 
 /**
  * Product detail deep link: /product/:id (auth-gated via root useAuthGate).
+ * Push / design scheme: vitaguard://products/:id/issues/:issueId → ?issueId=
  */
 export default function ProductDetailRoute() {
-  const params = useLocalSearchParams<{ id: string | string[] }>();
+  const params = useLocalSearchParams<{
+    id: string | string[];
+    issueId?: string | string[];
+  }>();
   const raw = params.id;
   const id = Array.isArray(raw) ? raw[0] : raw;
+  const issueRaw = params.issueId;
+  const issueId = Array.isArray(issueRaw) ? issueRaw[0] : issueRaw;
 
   if (!id) {
     return (
@@ -25,7 +31,7 @@ export default function ProductDetailRoute() {
   return (
     <>
       <Stack.Screen options={{ title: ko.product.title, headerBackTitle: ko.common.back }} />
-      <ProductDetailPage productId={id} />
+      <ProductDetailPage productId={id} highlightIssueId={issueId} />
     </>
   );
 }

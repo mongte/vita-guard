@@ -99,6 +99,9 @@ export function StackItemRow({
             {ko.stack.intervalMeta(item.min_interval_hours)}
           </Text>
         ) : null}
+        <Text style={[styles.metaText, { color: palette.muted }]}>
+          {item.watch_enabled ? ko.stack.watchOn : ko.stack.watchOff}
+        </Text>
       </View>
 
       <TrustPills
