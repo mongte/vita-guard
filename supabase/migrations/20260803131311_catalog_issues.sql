@@ -15,6 +15,7 @@ create extension if not exists "pg_trgm" with schema extensions;
 create or replace function public.set_updated_at()
 returns trigger
 language plpgsql
+set search_path = public
 as $$
 begin
   new.updated_at := now();
@@ -22,9 +23,13 @@ begin
 end;
 $$;
 
+revoke all on function public.set_updated_at() from public, anon, authenticated;
+-- Trigger functions execute as table owner; no EXECUTE grant needed for clients.
+
 -- ---------------------------------------------------------------------------
--- definer_role (KD27) — empty shell; SELECT grants on catalog for future RPCs.
--- Full SECURITY DEFINER RPCs land in PR2c.
+-- definer_role (KD27) — role shell + catalog SELECT land in PR2a intentionally.
+-- PR2c owns: SECURITY DEFINER RPC bodies, ownership transfer, user-table grants,
+-- rpc_rate_buckets. Not over-privileged here (nologin, SELECT-only, no BYPASSRLS).
 -- ---------------------------------------------------------------------------
 do $$
 begin
@@ -44,8 +49,10 @@ create table if not exists public.products (
   name_normalized text generated always as (lower(trim(name))) stored,
   brand_name text,
   manufacturer_name text,
-  barcode text,
-  report_no text,                 -- 품목제조신고번호 등; non-unique by default
+  barcode text check (barcode is null or length(trim(barcode)) > 0),
+  -- Adapter contract: missing barcode → NULL (not ''); empty string rejected.
+  report_no text check (report_no is null or length(trim(report_no)) > 0),
+  -- 품목제조신고번호 등; non-unique by default. Missing → NULL (not '').
   category text,
   daily_dose_text text,           -- 1일 섭취량 표시
   how_to_take_text text,          -- 섭취방법
@@ -328,6 +335,8 @@ grant select on table public.issues to definer_role;
 grant select on table public.product_issue_links to definer_role;
 grant select on table public.app_config to definer_role;
 -- Explicitly no SELECT on product_source_links (raw_payload) or ingest_runs
+-- Raw issue payloads are service_role-only (defense-in-depth vs sloppy DEFINER body)
+revoke select (raw_payload, raw_payload_expires_at) on public.issues from definer_role;
 
 -- service_role retains full access via Supabase defaults / bypasses RLS
 grant all on table public.products to service_role;
@@ -340,6 +349,14 @@ grant all on table public.product_issue_links to service_role;
 grant all on table public.ingest_runs to service_role;
 grant all on table public.app_config to service_role;
 
--- Sequences (none for uuid PKs); default privileges for future tables
-alter default privileges in schema public
-  revoke all on tables from public, anon, authenticated;
+-- Default privileges: apply for migration owner roles used on Supabase.
+-- Per-table REVOKE above remains the source of truth for this migration.
+do $$
+begin
+  execute 'alter default privileges for role postgres in schema public
+    revoke all on tables from public, anon, authenticated';
+  if exists (select 1 from pg_roles where rolname = 'supabase_admin') then
+    execute 'alter default privileges for role supabase_admin in schema public
+      revoke all on tables from public, anon, authenticated';
+  end if;
+end $$;
