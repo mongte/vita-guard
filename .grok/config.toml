@@ -1,0 +1,5 @@
+# Project-scoped MCP — Vita Guard Supabase
+[mcp_servers.supabase]
+url = "https://mcp.supabase.com/mcp?project_ref=fxmxhcyfkokagplitdgi&features=docs%2Caccount%2Cdatabase%2Cdebugging%2Cdevelopment%2Cfunctions%2Cbranching"
+type = "http"
+enabled = true
