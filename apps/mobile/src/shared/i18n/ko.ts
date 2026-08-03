@@ -11,6 +11,8 @@ export const ko = {
     disclaimer:
       'Vita Guard는 건강정보 및 복용 습관을 돕는 앱입니다. 의료기기·진단·치료 앱이 아니며, 의학적 조언을 제공하지 않습니다.',
     disclaimerShort: '건강정보·습관 앱 · 의료 진단/치료 아님',
+    stubNotice:
+      '본 화면은 앱 내 초안입니다. 전문·체크리스트는 저장소 docs/legal 을 참고하며, 스토어 제출 전 법률 검토가 필요합니다.',
   },
   tabs: {
     home: '홈',
@@ -38,6 +40,20 @@ export const ko = {
     email: '이메일',
     signOut: '로그아웃',
     notSignedIn: '로그인되지 않음',
+    legalSection: '법적 고지',
+    privacy: '개인정보처리방침',
+    terms: '이용약관',
+    disclaimerLink: '면책 고지',
+    deleteAccount: '계정 삭제',
+    deleteAccountConfirmTitle: '계정을 삭제할까요?',
+    deleteAccountConfirmMessage:
+      '계정과 내 스택·복용 기록·기기 정보가 영구 삭제됩니다. 이 작업은 되돌릴 수 없습니다.',
+    deleteAccountConfirmAction: '삭제',
+    deleteAccountNeedLogin: '계정 삭제는 로그인 후 이용할 수 있습니다.',
+    deleteAccountFailed: '계정 삭제에 실패했습니다. 잠시 후 다시 시도해 주세요.',
+    deleteAccountNetworkError: '네트워크 오류로 계정 삭제를 완료하지 못했습니다.',
+    deleteAccountSuccess: '계정이 삭제되었습니다.',
+    deletingAccount: '계정 삭제 중…',
   },
   auth: {
     loginTitle: '이메일로 시작',

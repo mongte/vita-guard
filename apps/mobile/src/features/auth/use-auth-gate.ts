@@ -70,8 +70,10 @@ export function useAuthGate() {
 
       const root = segments[0];
       const inAuthGroup = root === '(auth)';
+      // Legal docs (privacy/terms/disclaimer) are public — consent matrix / pre-signup
+      const inLegalGroup = root === 'legal';
 
-      if (!session && !inAuthGroup) {
+      if (!session && !inAuthGroup && !inLegalGroup) {
         if (redirectingRef.current) return;
         redirectingRef.current = true;
         try {
