@@ -1,0 +1,31 @@
+-- PR8: issues-sync cron — COMMENTED until Vault secrets exist.
+-- Design: issues_sync every 6h → issues-sync (150s).
+-- Confirmed outbox enqueue only; Expo send is issue-push (PR9).
+--
+-- Required vault secrets before enabling:
+--   project_url, service_role_key, cron_function_secret (= Edge CRON_SECRET)
+--
+-- Track B: do not enable live MFDS until Phase 0 counsel exit
+-- (Edge FF_LIVE_MFDS_ISSUES / PHASE0_COUNSEL_EXIT).
+
+-- select cron.schedule(
+--   'issues-sync-every-6h',
+--   '0 */6 * * *',
+--   $$
+--   select net.http_post(
+--     url := (select decrypted_secret from vault.decrypted_secrets where name = 'project_url')
+--            || '/functions/v1/issues-sync',
+--     headers := jsonb_build_object(
+--       'Content-Type', 'application/json',
+--       'Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'service_role_key'),
+--       'apikey', (select decrypted_secret from vault.decrypted_secrets where name = 'service_role_key'),
+--       'x-cron-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'cron_function_secret')
+--     ),
+--     body := jsonb_build_object('mode', 'incremental', 'invoked_at', now()),
+--     timeout_milliseconds := 150000
+--   ) as request_id;
+--   $$
+-- );
+
+-- No-op migration body so `supabase db push` accepts the file.
+select 1;

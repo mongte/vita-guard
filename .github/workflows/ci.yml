@@ -40,6 +40,13 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      - name: Adapter + issue-link unit gates
+        working-directory: scripts
+        run: |
+          npm install
+          npx tsx test-adapters.ts
+          npx tsx test-issue-link.ts
+
       # Deny: privileged key identifiers / env names that would ship in the client bundle.
       # Allow: educational comments that say "privileged" / "backend keys" without those tokens.
       # Scope: apps/mobile only (docs may discuss vault keys intentionally).

@@ -5,6 +5,8 @@
 
 import { createHash } from 'node:crypto';
 
+import { normalizeBarcode } from '../barcodes.ts';
+import { hashNormalizedIssue } from './content_hash.ts';
 import type {
   IssuesAdapter,
   NormalizedIssue,
@@ -42,6 +44,10 @@ function mapIssueType(
 function mapStatus(v: unknown): NormalizedIssue['status'] {
   const s = asString(v)?.toLowerCase() ?? 'active';
   if (s === 'resolved' || s === 'active' || s === 'unknown') return s;
+  // Korean status hints
+  if (s.includes('종료') || s.includes('해제') || s.includes('완료')) {
+    return 'resolved';
+  }
   return 'active';
 }
 
@@ -53,38 +59,98 @@ export function normalizeMfdsIssueRecord(raw: RawRecord): NormalizedIssue | null
     asString(payload['공표 제목']);
   if (!title) return null;
 
+  const productReportNo =
+    asString(payload.productReportNo) ??
+    asString(payload.product_report_no) ??
+    asString(payload.reportNo) ??
+    asString(payload.report_no) ??
+    asString(payload.PRDLST_REPORT_NO) ??
+    asString(payload.prdlstReportNo);
+
+  const productBarcode = normalizeBarcode(
+    asString(payload.productBarcode) ??
+      asString(payload.product_barcode) ??
+      asString(payload.barcode) ??
+      asString(payload.BAR_CD) ??
+      asString(payload.bar_cd),
+  );
+
+  const productName =
+    asString(payload.productName) ??
+    asString(payload.product_name) ??
+    asString(payload.PRDLST_NM) ??
+    asString(payload.prdlstNm);
+
+  const manufacturerName =
+    asString(payload.manufacturerName) ??
+    asString(payload.manufacturer_name) ??
+    asString(payload.BSSH_NM) ??
+    asString(payload.bsshNm) ??
+    asString(payload.ENTRPS);
+
+  const brandName =
+    asString(payload.brandName) ??
+    asString(payload.brand_name);
+
+  const summary =
+    asString(payload.summary) ??
+    asString(payload.SUMMARY);
+  const body =
+    asString(payload.body) ??
+    asString(payload.BODY);
+  const sourceUrl =
+    asString(payload.sourceUrl) ??
+    asString(payload.source_url) ??
+    asString(payload.SOURCE_URL);
+  const publishedAt =
+    asString(payload.publishedAt) ??
+    asString(payload.published_at) ??
+    asString(payload.PUBLISHED_AT);
+
   const externalKey =
     asString(payload.externalKey) ??
     asString(payload.external_key) ??
     asString(payload.noticeId) ??
+    asString(payload.NOTICE_ID) ??
     raw.sourceRecordId ??
     `comp:${createHash('sha256')
       .update(
-        [
-          asString(payload.publishedAt) ?? '',
-          title,
-          asString(payload.reportNo) ?? '',
-        ].join('|'),
+        [publishedAt ?? '', title, productReportNo ?? ''].join('|'),
         'utf8',
       )
       .digest('hex')
       .slice(0, 32)}`;
 
-  return {
+  const issueType = mapIssueType(
+    payload.issueType ??
+      payload.issue_type ??
+      payload.ISSUE_TYPE ??
+      payload.TYPE,
+  );
+  const status = mapStatus(payload.status ?? payload.STATUS);
+
+  const base: NormalizedIssue = {
     externalKey,
-    issueType: mapIssueType(
-      payload.issueType ?? payload.issue_type ?? payload.TYPE,
-    ),
-    status: mapStatus(payload.status),
+    issueType,
+    status,
     title,
-    summary: asString(payload.summary),
-    body: asString(payload.body),
-    sourceUrl: asString(payload.sourceUrl ?? payload.source_url),
-    publishedAt: asString(payload.publishedAt ?? payload.published_at),
+    summary,
+    body,
+    sourceUrl,
+    publishedAt,
     raw: payload,
     id: asString(payload.id),
-    contentHash: asString(payload.contentHash),
+    productReportNo,
+    productBarcode,
+    productName,
+    manufacturerName,
+    brandName,
   };
+
+  base.contentHash =
+    asString(payload.contentHash) ?? hashNormalizedIssue(base);
+
+  return base;
 }
 
 export class FixtureMfdsIssuesAdapter implements IssuesAdapter {

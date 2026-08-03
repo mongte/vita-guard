@@ -8,6 +8,8 @@
     "mobile": "pnpm --filter mobile start",
     "lint": "pnpm --filter mobile lint",
     "typecheck": "pnpm --filter mobile typecheck",
+    "test:adapters": "pnpm --dir scripts exec tsx test-adapters.ts",
+    "test:issue-link": "pnpm --dir scripts exec tsx test-issue-link.ts",
     "ci": "pnpm lint && pnpm typecheck"
   },
   "engines": {
