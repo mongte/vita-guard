@@ -12,6 +12,10 @@ import {
 
 import { ProductApiError, type ProductMatch } from '@/entities/product';
 import {
+  SubmitPendingSheet,
+  type SubmitPendingPrefill,
+} from '@/features/pending-queue';
+import {
   BarcodeCamera,
   CameraPermissionGate,
   useMatchBarcode,
@@ -33,7 +37,7 @@ type Phase =
 /**
  * Barcode scan path (PR5 / G7):
  * CameraView → match_products(query_barcode) exclusive →
- * hit → product detail (confirm sheet there); miss → “검색으로 찾기”.
+ * hit → product detail (confirm sheet there); miss → “검색으로 찾기” or pending (PR10a).
  */
 export function ScanPage() {
   const router = useRouter();
@@ -44,6 +48,8 @@ export function ScanPage() {
 
   const [phase, setPhase] = useState<Phase>({ status: 'ready' });
   const lockedRef = useRef(false);
+  const [pendingOpen, setPendingOpen] = useState(false);
+  const [pendingPrefill, setPendingPrefill] = useState<SubmitPendingPrefill | null>(null);
 
   const goSearch = useCallback(() => {
     router.push('/(tabs)/search' as Href);
@@ -167,6 +173,18 @@ export function ScanPage() {
               </Pressable>
               <Pressable
                 style={[styles.ghost, { borderColor: palette.border }]}
+                onPress={() => {
+                  setPendingPrefill({ barcode: phase.barcode });
+                  setPendingOpen(true);
+                }}
+                accessibilityRole="button"
+              >
+                <Text style={{ fontWeight: '600', color: palette.tint }}>
+                  {ko.scan.notListed}
+                </Text>
+              </Pressable>
+              <Pressable
+                style={[styles.ghost, { borderColor: palette.border }]}
                 onPress={resetScan}
                 accessibilityRole="button"
               >
@@ -233,6 +251,16 @@ export function ScanPage() {
       <Text style={[styles.disclaimer, { color: palette.muted }]}>
         {ko.legal.disclaimerShort}
       </Text>
+
+      <SubmitPendingSheet
+        visible={pendingOpen}
+        prefill={pendingPrefill}
+        onClose={() => setPendingOpen(false)}
+        onSuccess={(id) => {
+          setPendingOpen(false);
+          router.push(`/pending/${id}` as Href);
+        }}
+      />
     </View>
   );
 }
