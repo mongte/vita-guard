@@ -1,4 +1,4 @@
-/** Shared CORS helpers for Edge Functions. */
+/** Shared CORS helpers for Edge Functions (browser + mobile + cron). */
 
 export const corsHeaders: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',

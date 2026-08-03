@@ -72,7 +72,7 @@ function RootLayoutNav() {
       <Stack>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-        <Stack.Screen
+<Stack.Screen
           name="product/[id]"
           options={{ title: '제품', headerBackTitle: '뒤로' }}
         />
@@ -84,6 +84,7 @@ function RootLayoutNav() {
           name="pending/[id]"
           options={{ title: '요청 상태', headerBackTitle: '뒤로' }}
         />
+        <Stack.Screen name="legal" options={{ headerShown: false }} />
       </Stack>
     </ThemeProvider>
   );

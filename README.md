@@ -94,6 +94,25 @@ Ops: [docs/ops/eas-push.md](docs/ops/eas-push.md) · QA: [docs/qa-push.md](docs/
 
 Legal disclaimer (login + settings): 건강정보·습관 앱 · 의료 진단/치료 아님.
 
+## Compliance (PR10b)
+
+| Surface | Location |
+|---------|----------|
+| Privacy / terms / medical disclaimer stubs | `docs/legal/*` (Korean-first; counsel review) |
+| Consent matrix | `docs/legal/consent-matrix.md` |
+| KR checklist + 국외 이전 | `docs/legal/kr-compliance-checklist.md` |
+| Store privacy labels map | `docs/legal/privacy-labels.md` |
+| Account purge Edge | `supabase/functions/account-delete` (user JWT; **service role server-only**) |
+| In-app Settings | Legal links + account delete confirm → Edge |
+
+Deploy account-delete:
+
+```bash
+supabase functions deploy account-delete --project-ref fxmxhcyfkokagplitdgi
+```
+
+See `supabase/functions/account-delete/README.md` for secrets.
+
 ## CI
 
 GitHub Actions (`.github/workflows/ci.yml`):

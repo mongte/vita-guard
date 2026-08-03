@@ -34,3 +34,11 @@ enable_confirmations = false
 # Email OTP primary (6-digit in-app); magic link secondary
 otp_length = 6
 otp_expiry = 3600
+
+# ---------------------------------------------------------------------------
+# Edge Functions
+# ---------------------------------------------------------------------------
+# account-delete: user JWT required (gateway + in-function getUser).
+# Service role is used only inside the function for purge + admin deleteUser.
+[functions.account-delete]
+verify_jwt = true
