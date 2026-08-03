@@ -15,6 +15,7 @@ export const ko = {
   tabs: {
     home: '홈',
     stack: '내 스택',
+    scan: '스캔',
     search: '검색',
     settings: '설정',
   },
@@ -78,6 +79,31 @@ export const ko = {
     error: '검색에 실패했습니다. 잠시 후 다시 시도해 주세요.',
     rateLimited: '검색 한도를 초과했습니다. 잠시 후 다시 시도해 주세요.',
     unknownManufacturer: '제조사 정보 없음',
+  },
+  scan: {
+    title: '바코드 스캔',
+    subtitle: '제품 포장의 바코드를 화면 안쪽에 맞춰 주세요.',
+    aimHint: '바코드를 사각형 안에 맞춰 주세요',
+    permissionTitle: '카메라 권한이 필요합니다',
+    permissionBody:
+      '제품 바코드를 스캔하려면 카메라 접근을 허용해 주세요. 촬영된 영상은 기기에만 사용되며 서버로 업로드되지 않습니다.',
+    permissionBlocked:
+      '카메라 권한이 꺼져 있습니다. 설정에서 Vita Guard의 카메라를 허용한 뒤 다시 시도해 주세요.',
+    grantPermission: '권한 허용',
+    openSettings: '설정 열기',
+    searchInstead: '대신 검색으로 찾기',
+    searchFallback: '검색으로 찾기',
+    matching: '제품 확인 중…',
+    missTitle: '목록에서 바코드를 찾지 못했습니다',
+    missBody: (barcode: string) =>
+      `바코드 ${barcode}에 해당하는 제품이 없습니다. 제품명으로 검색해 보세요.`,
+    multiTitle: '여러 제품이 일치합니다',
+    multiBody: (barcode: string) =>
+      `바코드 ${barcode} — 제조사·이름을 비교해 선택해 주세요.`,
+    rescan: '다시 스캔',
+    error: '바코드 조회에 실패했습니다. 잠시 후 다시 시도해 주세요.',
+    webUnsupported:
+      '이 환경에서는 카메라 바코드 스캔을 지원하지 않습니다. 제품명 검색을 이용해 주세요.',
   },
   product: {
     title: '제품 정보',

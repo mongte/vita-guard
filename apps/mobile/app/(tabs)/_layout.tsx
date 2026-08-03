@@ -40,6 +40,13 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="scan"
+        options={{
+          title: ko.tabs.scan,
+          tabBarIcon: ({ color }) => <TabBarIcon name="barcode" color={color} />,
+        }}
+      />
+      <Tabs.Screen
         name="search"
         options={{
           title: ko.tabs.search,
