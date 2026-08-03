@@ -19,17 +19,63 @@ function emit(event: string, props?: AnalyticsProps): void {
 }
 
 // ── Auth funnel ──────────────────────────────────────────────
+// Failure reasons are stable codes only — never free-form error.message (PII risk).
+
+export type AuthFailReason =
+  | 'send_failed'
+  | 'verify_failed'
+  | 'invalid_token'
+  | 'otp_expired'
+  | 'rate_limited'
+  | 'exception'
+  | 'unknown';
+
+/**
+ * Map Auth/GoTrue error `code` (or status) to a small stable enum.
+ * Do not pass `error.message` — it is not a non-PII contract.
+ */
+export function mapAuthFailReason(
+  error: { code?: string; status?: number } | null | undefined,
+  fallback: AuthFailReason = 'unknown',
+): AuthFailReason {
+  const code = (error?.code ?? '').toLowerCase();
+  if (
+    code === 'over_email_send_rate_limit' ||
+    code === 'over_request_rate_limit' ||
+    code === 'too_many_requests' ||
+    error?.status === 429
+  ) {
+    return 'rate_limited';
+  }
+  if (
+    code === 'otp_expired' ||
+    code === 'expired_token' ||
+    code.includes('expired')
+  ) {
+    return 'otp_expired';
+  }
+  if (
+    code === 'invalid_token' ||
+    code === 'otp_disabled' ||
+    code === 'token_not_found' ||
+    code.includes('invalid')
+  ) {
+    return 'invalid_token';
+  }
+  return fallback;
+}
 
 export const authFunnel = {
   loginViewed: () => emit('auth_login_viewed'),
   otpRequested: () => emit('auth_otp_requested'),
-  otpRequestFailed: (reason?: string) =>
-    emit('auth_otp_request_failed', reason ? { reason: truncate(reason) } : undefined),
+  otpRequestFailed: (reason: AuthFailReason = 'send_failed') =>
+    emit('auth_otp_request_failed', { reason }),
   otpScreenViewed: () => emit('auth_otp_screen_viewed'),
   otpVerifyAttempt: () => emit('auth_otp_verify_attempt'),
   otpVerifySuccess: () => emit('auth_otp_verify_success'),
-  otpVerifyFailed: (reason?: string) =>
-    emit('auth_otp_verify_failed', reason ? { reason: truncate(reason) } : undefined),
+  otpVerifyFailed: (reason: AuthFailReason = 'verify_failed') =>
+    emit('auth_otp_verify_failed', { reason }),
+  /** Successful resend only — pair with otpRequested from sendOtp. */
   otpResend: () => emit('auth_otp_resend'),
   signedOut: () => emit('auth_signed_out'),
 } as const;
@@ -83,8 +129,3 @@ export const trustFunnel = {
   confirmedOpened: () => emit('trust_confirmed_opened'),
   possibleOpened: () => emit('trust_possible_opened'),
 } as const;
-
-function truncate(s: string, max = 80): string {
-  // Error messages only — never pass user content here.
-  return s.length <= max ? s : `${s.slice(0, max)}…`;
-}

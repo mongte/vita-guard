@@ -32,10 +32,9 @@ const data = parsed.success
       EXPO_PUBLIC_SENTRY_DSN: undefined as string | undefined,
     };
 
+const trimmedSentryDsn = data.EXPO_PUBLIC_SENTRY_DSN?.trim();
 const sentryDsn =
-  data.EXPO_PUBLIC_SENTRY_DSN && data.EXPO_PUBLIC_SENTRY_DSN.length > 0
-    ? data.EXPO_PUBLIC_SENTRY_DSN
-    : undefined;
+  trimmedSentryDsn && trimmedSentryDsn.length > 0 ? trimmedSentryDsn : undefined;
 
 export const env = {
   supabaseUrl: data.EXPO_PUBLIC_SUPABASE_URL,

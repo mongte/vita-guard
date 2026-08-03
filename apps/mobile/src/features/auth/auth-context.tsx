@@ -12,7 +12,11 @@ import {
 import { getSupabase, isSupabaseReady } from '@/shared/api/supabase';
 import { env } from '@/shared/config/env';
 import { ko } from '@/shared/i18n/ko';
-import { authFunnel, captureException } from '@/shared/observability';
+import {
+  authFunnel,
+  captureException,
+  mapAuthFailReason,
+} from '@/shared/observability';
 
 import { emailSchema, otpSchema } from './schemas';
 
@@ -87,7 +91,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         },
       });
       if (error) {
-        authFunnel.otpRequestFailed(error.message || 'send_failed');
+        // Analytics: stable codes only — UI still uses error.message
+        authFunnel.otpRequestFailed(mapAuthFailReason(error, 'send_failed'));
         return { error: error.message || ko.auth.sendFailed };
       }
       authFunnel.otpRequested();
@@ -119,7 +124,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         type: 'email',
       });
       if (error) {
-        authFunnel.otpVerifyFailed(error.message || 'verify_failed');
+        // Analytics: stable codes only — UI still uses error.message
+        authFunnel.otpVerifyFailed(mapAuthFailReason(error, 'verify_failed'));
         return { error: error.message || ko.auth.verifyFailed };
       }
       authFunnel.otpVerifySuccess();

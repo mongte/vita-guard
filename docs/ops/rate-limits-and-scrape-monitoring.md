@@ -23,7 +23,7 @@ raise exception 'rate_limit_exceeded' using errcode = 'P0001'
 Client maps `P0001` / message containing `rate_limit_exceeded` → toast / 429-style UX.
 Analytics: `matchFunnel.searchRateLimited({ rpc })` (no query text).
 
-Tunables may later move to `app_config` keys `rpc_limit_match_products` / `rpc_limit_get_product_detail` (see [`app_config.md`](./app_config.md)).
+Quota keys `rpc_limit_match_products` / `rpc_limit_get_product_detail` are **seeded now** in `app_config` (see [`app_config.md`](./app_config.md)). RPC bodies still use fixed 60/120 until a follow-up DB PR reads those keys at runtime.
 
 ## Auth gate
 

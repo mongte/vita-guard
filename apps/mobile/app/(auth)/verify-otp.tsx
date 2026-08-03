@@ -77,13 +77,14 @@ export default function VerifyOtpScreen() {
     if (cooldown > 0 || busy || !email) return;
     setError(null);
     setBusy(true);
-    authFunnel.otpResend();
     const result = await sendOtp(email);
     setBusy(false);
     if (result.error) {
+      // Failures already emit auth_otp_request_failed via sendOtp
       setError(result.error);
       return;
     }
+    authFunnel.otpResend(); // successful resend only
     setCooldown(RESEND_COOLDOWN_SEC);
   }
 
