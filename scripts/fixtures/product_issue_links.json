@@ -1,0 +1,318 @@
+{
+  "meta": {
+    "description": "Sample product_issue_links: confirmed + possible + ops_only (non-UI). Unlinked issues listed separately.",
+    "count": 30,
+    "unlinkedIssueIdsSample": [
+      "330880c0-e808-4b60-ae3e-9910a3457563",
+      "acf93ec9-24eb-425d-8a71-44003b50f396",
+      "3a2ed64c-b09a-47ce-ade2-9e7c79454f8d",
+      "96708aa3-21cc-4544-99c5-eab769de6947",
+      "26829d52-0635-4228-873a-d5ca566903ee"
+    ],
+    "unlinkedIssueCount": 29,
+    "synthetic": true
+  },
+  "links": [
+    {
+      "productId": "166ecee8-41b4-4d23-be9e-ec6f87aaadf5",
+      "issueId": "e0733aef-5ef8-44d8-a56e-a2790232ba6b",
+      "linkMethod": "exact_report_no",
+      "confidence": 0.95,
+      "manufacturerMatched": true,
+      "trustTier": "confirmed",
+      "fixtureNote": "report_no fan-out A"
+    },
+    {
+      "productId": "ef24f690-2cc7-4175-8e9e-ccc660df0914",
+      "issueId": "e0733aef-5ef8-44d8-a56e-a2790232ba6b",
+      "linkMethod": "exact_report_no",
+      "confidence": 0.95,
+      "manufacturerMatched": true,
+      "trustTier": "confirmed",
+      "fixtureNote": "report_no fan-out B"
+    },
+    {
+      "productId": "85f7c283-2d5d-4ffd-8735-ffc0f566f309",
+      "issueId": "a3ebebe1-255b-40c6-ad15-8ac241b89195",
+      "linkMethod": "exact_barcode",
+      "confidence": 0.99,
+      "manufacturerMatched": true,
+      "trustTier": "confirmed",
+      "fixtureNote": "exact barcode"
+    },
+    {
+      "productId": "c4e55ff0-52a0-4897-ae10-7342c35e04c2",
+      "issueId": "20a17b45-fae2-45a3-b259-3c24943b43b6",
+      "linkMethod": "exact_report_no",
+      "confidence": 0.95,
+      "manufacturerMatched": true,
+      "trustTier": "confirmed",
+      "fixtureNote": "single report_no"
+    },
+    {
+      "productId": "f0225d05-7555-4646-8cad-d9b6a899bf80",
+      "issueId": "442aa5c2-13e8-4d1a-8d4e-81599189a27f",
+      "linkMethod": "exact_report_no",
+      "confidence": 0.95,
+      "manufacturerMatched": true,
+      "trustTier": "confirmed",
+      "fixtureNote": "confirmed extra 0"
+    },
+    {
+      "productId": "c4e55ff0-52a0-4897-ae10-7342c35e04c2",
+      "issueId": "7d7c0bec-8d01-42a8-bbfb-293d9ff38a9a",
+      "linkMethod": "exact_report_no",
+      "confidence": 0.95,
+      "manufacturerMatched": true,
+      "trustTier": "confirmed",
+      "fixtureNote": "confirmed extra 1"
+    },
+    {
+      "productId": "80288e55-8d8b-4491-b766-5df80a6d82dd",
+      "issueId": "7c9a198a-22ef-4509-b064-aca9ff47c048",
+      "linkMethod": "exact_report_no",
+      "confidence": 0.95,
+      "manufacturerMatched": true,
+      "trustTier": "confirmed",
+      "fixtureNote": "confirmed extra 2"
+    },
+    {
+      "productId": "4de2328e-9985-4f4d-92ea-086a459d8555",
+      "issueId": "5cf9ce43-0df8-43bb-bf49-332958e9a34a",
+      "linkMethod": "exact_report_no",
+      "confidence": 0.95,
+      "manufacturerMatched": true,
+      "trustTier": "confirmed",
+      "fixtureNote": "confirmed extra 3"
+    },
+    {
+      "productId": "ec0ce7b2-0da1-4e93-9dc0-bdf9cb0aec41",
+      "issueId": "4b4a5f67-0daa-4d29-aca1-13eb1c9b1551",
+      "linkMethod": "exact_report_no",
+      "confidence": 0.95,
+      "manufacturerMatched": true,
+      "trustTier": "confirmed",
+      "fixtureNote": "confirmed extra 4"
+    },
+    {
+      "productId": "dda8ca10-da41-4540-b8fe-791cd57f8a45",
+      "issueId": "c387f33d-fc28-45bb-857f-439033072a43",
+      "linkMethod": "name_brand",
+      "confidence": 0.83,
+      "manufacturerMatched": true,
+      "trustTier": "possible",
+      "fixtureNote": "possible near-match name (sim≈0.83) + manufacturer match"
+    },
+    {
+      "productId": "924ec958-c07b-4b2d-9294-5db09397691f",
+      "issueId": "a8a61676-1136-4ee0-9454-0f508efe08fb",
+      "linkMethod": "name_brand",
+      "confidence": 0.82,
+      "manufacturerMatched": true,
+      "trustTier": "possible",
+      "fixtureNote": "possible near-match name variant + mfr"
+    },
+    {
+      "productId": "2611eb09-7543-4a0c-a7ac-e4c3f481f5d0",
+      "issueId": "c59592a1-8cfe-49d6-847c-48b75d9d27e2",
+      "linkMethod": "name_brand",
+      "confidence": 0.81,
+      "manufacturerMatched": true,
+      "trustTier": "possible",
+      "fixtureNote": "possible extra 1"
+    },
+    {
+      "productId": "9a7ddeb2-c04c-4764-8963-487067c16d40",
+      "issueId": "aca6bfd9-c547-475b-815b-dfea440324a2",
+      "linkMethod": "name_brand",
+      "confidence": 0.82,
+      "manufacturerMatched": true,
+      "trustTier": "possible",
+      "fixtureNote": "possible extra 2"
+    },
+    {
+      "productId": "3541d190-282c-40c9-8779-d58e801a8bac",
+      "issueId": "951118f7-0b9d-42c2-b798-320201d55f3d",
+      "linkMethod": "name_brand",
+      "confidence": 0.83,
+      "manufacturerMatched": true,
+      "trustTier": "possible",
+      "fixtureNote": "possible extra 3"
+    },
+    {
+      "productId": "b2e3ae8f-af4f-42c2-a16a-590bff7732f5",
+      "issueId": "2ee817e8-af9f-4d09-8389-15ffbd042c13",
+      "linkMethod": "name_brand",
+      "confidence": 0.84,
+      "manufacturerMatched": true,
+      "trustTier": "possible",
+      "fixtureNote": "possible extra 4"
+    },
+    {
+      "productId": "3f7ee4be-52ce-46e8-83d4-bb4eb85e23b1",
+      "issueId": "a594d9f3-ef6d-4c6c-8a5a-97314b635590",
+      "linkMethod": "name_brand",
+      "confidence": 0.8,
+      "manufacturerMatched": true,
+      "trustTier": "possible",
+      "fixtureNote": "possible extra 5"
+    },
+    {
+      "productId": "0893f51f-3670-4e82-8aff-4823296e2e8a",
+      "issueId": "73a803b8-c539-4b7c-b3e0-44cd4a989dc2",
+      "linkMethod": "name_brand",
+      "confidence": 0.81,
+      "manufacturerMatched": true,
+      "trustTier": "possible",
+      "fixtureNote": "possible extra 6"
+    },
+    {
+      "productId": "16b62ea5-2bcd-4e07-87f3-846cb24df270",
+      "issueId": "3cca41ef-aee6-4e1c-8a3d-6099f737ae86",
+      "linkMethod": "name_brand",
+      "confidence": 0.82,
+      "manufacturerMatched": true,
+      "trustTier": "possible",
+      "fixtureNote": "possible extra 7"
+    },
+    {
+      "productId": "a613ae2f-4447-430e-a8d8-e0c18ff17e3d",
+      "issueId": "6a3675cd-01a0-4fbe-b515-4cb7cd6e8f8a",
+      "linkMethod": "name_brand",
+      "confidence": 0.83,
+      "manufacturerMatched": true,
+      "trustTier": "possible",
+      "fixtureNote": "possible extra 8"
+    },
+    {
+      "productId": "fb28b124-a936-4b2a-aea8-b3416dd98c91",
+      "issueId": "d8008951-1b13-4381-aef8-bba32c37e95b",
+      "linkMethod": "name_brand",
+      "confidence": 0.84,
+      "manufacturerMatched": true,
+      "trustTier": "possible",
+      "fixtureNote": "possible extra 9"
+    },
+    {
+      "productId": "3941d67a-03ba-4c0b-b5b8-c70f9999bd4d",
+      "issueId": "b475701a-cf34-4825-8bd0-ab9fdef4f9d7",
+      "linkMethod": "name_brand",
+      "confidence": 0.8,
+      "manufacturerMatched": true,
+      "trustTier": "possible",
+      "fixtureNote": "possible extra 10"
+    },
+    {
+      "productId": "23da7a15-4064-48d6-a955-cacb6774d8d6",
+      "issueId": "2ad3c543-1f78-44fa-8af3-623b84443d75",
+      "linkMethod": "name_brand",
+      "confidence": 0.81,
+      "manufacturerMatched": true,
+      "trustTier": "possible",
+      "fixtureNote": "possible extra 11"
+    },
+    {
+      "productId": "c7b0a71d-4ef6-4c74-8f42-da8f140e7105",
+      "issueId": "aea1cfed-191a-4e1e-a544-800d7f908807",
+      "linkMethod": "name_brand",
+      "confidence": 0.82,
+      "manufacturerMatched": true,
+      "trustTier": "possible",
+      "fixtureNote": "possible extra 12"
+    },
+    {
+      "productId": "9e79679d-e1a1-4f34-b891-614c8dbb8eb7",
+      "issueId": "3c36ff7a-a17e-4b91-9dea-871d00fc6b01",
+      "linkMethod": "name_brand",
+      "confidence": 0.83,
+      "manufacturerMatched": true,
+      "trustTier": "possible",
+      "fixtureNote": "possible extra 13"
+    },
+    {
+      "productId": "f19bdaa4-9bc3-4aef-bfde-b898639f4270",
+      "issueId": "45eb0e5d-bacf-46f0-91d1-fa31245a2369",
+      "linkMethod": "name_brand",
+      "confidence": 0.84,
+      "manufacturerMatched": true,
+      "trustTier": "possible",
+      "fixtureNote": "possible extra 14"
+    },
+    {
+      "productId": "2bfff48a-51ca-4121-9361-9e15707b64e6",
+      "issueId": "60ab376b-83ff-41b6-8012-da8527537293",
+      "linkMethod": "name_brand",
+      "confidence": 0.8,
+      "manufacturerMatched": true,
+      "trustTier": "possible",
+      "fixtureNote": "possible extra 15"
+    },
+    {
+      "productId": "1ab8edfb-e458-4c09-adc0-c4fe6dbf753a",
+      "issueId": "9c0eaeb0-f24a-4430-9a52-8d99bcb91d35",
+      "linkMethod": "name_brand",
+      "confidence": 0.81,
+      "manufacturerMatched": true,
+      "trustTier": "possible",
+      "fixtureNote": "possible extra 16"
+    },
+    {
+      "productId": "fdf8d63d-b0f5-4408-8b58-e63c549ba70f",
+      "issueId": "461b7f1d-e2a3-4fde-a8da-cdcd977e95d4",
+      "linkMethod": "name_brand",
+      "confidence": 0.82,
+      "manufacturerMatched": true,
+      "trustTier": "possible",
+      "fixtureNote": "possible extra 17"
+    },
+    {
+      "productId": "dda8ca10-da41-4540-b8fe-791cd57f8a45",
+      "issueId": "330880c0-e808-4b60-ae3e-9910a3457563",
+      "linkMethod": "name_brand",
+      "confidence": 0.85,
+      "manufacturerMatched": false,
+      "trustTier": "ops_only",
+      "fixtureNote": "ops-only: high name sim, manufacturer_matched=false (not user-facing Possible)"
+    },
+    {
+      "productId": "f0225d05-7555-4646-8cad-d9b6a899bf80",
+      "issueId": "acf93ec9-24eb-425d-8a71-44003b50f396",
+      "linkMethod": "name_brand",
+      "confidence": 0.55,
+      "manufacturerMatched": true,
+      "trustTier": "ops_only",
+      "fixtureNote": "ops-only: name_brand sim 0.55 < 0.80 (hidden)"
+    }
+  ],
+  "unlinkedIssueIds": [
+    "330880c0-e808-4b60-ae3e-9910a3457563",
+    "acf93ec9-24eb-425d-8a71-44003b50f396",
+    "3a2ed64c-b09a-47ce-ade2-9e7c79454f8d",
+    "96708aa3-21cc-4544-99c5-eab769de6947",
+    "26829d52-0635-4228-873a-d5ca566903ee",
+    "794a0ba4-1390-48d0-be4e-c48430034e04",
+    "551ce759-8d1c-456f-b437-ad8c051ceec4",
+    "f09d4ff8-02a0-42a0-831c-44b084eb3164",
+    "5583e995-a3ee-4103-858a-0898a8f4c474",
+    "3bb2419b-eece-4bbc-9d59-7f57e4cde0d0",
+    "26af1a51-9faf-49b0-a6af-f133aca4dd2f",
+    "d76d749d-91c8-4e34-ac72-cb8aff156636",
+    "cd9f3759-a6d4-4f1b-ad68-faeef66082ca",
+    "16ce1750-5585-4cfc-b248-4bb47330de9c",
+    "4e53289d-efd5-41b2-b9f0-04ed41f8ef94",
+    "b76b79ef-4b69-4a2a-8b67-a2b8efcc9b30",
+    "1fe4a401-8eae-4f56-b0a5-9da507ef56e4",
+    "d3d0f844-9b0b-45bf-a7a0-c0e88537e319",
+    "f94d416c-c86b-4a02-916b-6e3febaeff67",
+    "287f9108-9799-49de-b9e5-171415146883",
+    "5fb693cd-fc49-4c07-9394-3dbfc360e524",
+    "13139b43-85a6-4082-8c75-51cba2c467ca",
+    "b1b15051-5ad9-4141-898e-d57f7a0f2a20",
+    "5954f1f6-ce57-493f-a5c6-f99e01b9c994",
+    "c63bc951-f930-40ef-81fc-7a0e0a3c7a5e",
+    "bf442e04-5bfc-4881-a6f6-1679a7378a6f",
+    "763f8fda-1066-49f5-a6cc-32252706b1bd",
+    "c6ad3889-582a-403f-a0c8-085b128fbe6b",
+    "1821bdd5-7909-486b-8508-a7c8d6a447d6"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "meta": {
+    "description": "product_source_links fixtures: dual-source barcode collide + standard catalog links sample",
+    "synthetic": true,
+    "note": "Same barcode + two external keys → one products.id (merge). Unique barcode index forbids second product row."
+  },
+  "links": [
+    {
+      "productId": "5a59ebb1-1d33-4472-a0f5-24084985d756",
+      "sourceSystem": "mfds_catalog",
+      "externalKey": "20200018888",
+      "fixtureTag": "barcode_collide_primary"
+    },
+    {
+      "productId": "5a59ebb1-1d33-4472-a0f5-24084985d756",
+      "sourceSystem": "barcode_map",
+      "externalKey": "bcmap:8807777123456",
+      "fixtureTag": "barcode_collide_secondary"
+    },
+    {
+      "productId": "166ecee8-41b4-4d23-be9e-ec6f87aaadf5",
+      "sourceSystem": "mfds_catalog",
+      "externalKey": "20140010001:8801234567001",
+      "fixtureTag": "report_no_shared_a"
+    },
+    {
+      "productId": "ef24f690-2cc7-4175-8e9e-ccc660df0914",
+      "sourceSystem": "mfds_catalog",
+      "externalKey": "20140010001:8801234567002",
+      "fixtureTag": "report_no_shared_b"
+    }
+  ]
+}
