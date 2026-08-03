@@ -110,17 +110,24 @@ insert into public.pending_products (user_id, query_text, status)
 values ('<uid_a>', 'z', 'promoted');
 -- FAIL
 
--- cancel path
+-- cancel path (only allowed client write)
 update public.pending_products
 set status = 'cancelled'
 where user_id = '<uid_a>' and status = 'open'
 returning id;
 -- OK
 
+-- metadata mutation on open row (before cancel)
+update public.pending_products
+set query_text = 'mutated'
+where user_id = '<uid_a>' and status = 'open';
+-- FAIL: guard requires open → cancelled only; metadata immutable
+
 update public.pending_products
 set status = 'promoted'
 where user_id = '<uid_a>';
--- FAIL: guard trigger (and RLS with check)
+-- FAIL: guard trigger (and RLS with check — USING requires status=open;
+--        WITH CHECK requires status=cancelled + null match/enrichment)
 ```
 
 As **service_role** promote is allowed (no client policy needed; bypasses RLS):
@@ -186,15 +193,21 @@ select * from public.user_devices where expo_push_token = 'ExponentPushToken[aaa
 | Intake on foreign stack_item | blocked |
 | Second check-in same local day | unique violation |
 | Client set promoted / matched_product_id | blocked |
+| Client mutate pending metadata (non-cancel) | blocked |
 | Client cancel open pending | allowed |
 | Outbox select cross-user | 0 rows |
 | Outbox client write | denied |
 | products SELECT as authenticated | permission denied |
 | New auth user | profile row auto-created |
+| Pre-existing auth.users at migrate | profiles backfilled |
 
-## CI target (later)
+## CI target (PR2c bundle — KD18)
 
-- pgTAP / SQL tests with two JWTs asserting 0 cross-user rows
-- Assert `authenticated` has no SELECT on `public.products`
-- Assert unique index `intake_logs_day_uidx` exists
-- Assert trigger `pending_products_client_guard` exists
+Executable two-JWT / privilege asserts (track with PR2c SQL CI, not this PR):
+
+- Two JWTs: 0 cross-user rows on stack / intake / devices / pending / outbox / profiles
+- `authenticated` has **no SELECT privilege** on `public.products` (not merely empty RLS)
+- Index `intake_logs_day_uidx` exists on `(stack_item_id, taken_on)`
+- Trigger `pending_products_client_guard` exists; client UPDATE only open→cancelled
+- Policy `pending_products_update_own` USING `status = 'open'` and WITH CHECK `status = 'cancelled'`
+- Client cannot set `matched_product_id` / `enrichment` / `promoted`

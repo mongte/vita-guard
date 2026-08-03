@@ -44,6 +44,11 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
+-- Backfill profiles for any pre-existing auth.users (hosted project may already have rows)
+insert into public.profiles (user_id)
+select id from auth.users
+on conflict (user_id) do nothing;
+
 -- ---------------------------------------------------------------------------
 -- user_stack_items (My Stack + KD30 interval)
 -- ---------------------------------------------------------------------------
@@ -200,35 +205,38 @@ begin
     return new;
   end if;
 
-  -- UPDATE: clients may only cancel own open rows; no promote / match / enrichment
+  -- UPDATE: clients may only cancel own open rows (status open → cancelled).
+  -- Metadata is immutable; no promote / match / enrichment / reassignment.
   if old.user_id is distinct from auth.uid() then
     raise exception 'pending_products: not owner'
+      using errcode = '42501';
+  end if;
+  if not (old.status = 'open' and new.status = 'cancelled') then
+    raise exception
+      'pending_products: clients may only change status open → cancelled (got % → %)',
+      old.status, new.status
       using errcode = '42501';
   end if;
   if new.user_id is distinct from old.user_id then
     raise exception 'pending_products: cannot reassign user_id'
       using errcode = '42501';
   end if;
-  if new.matched_product_id is distinct from old.matched_product_id then
+  if new.matched_product_id is distinct from old.matched_product_id
+     or new.matched_product_id is not null then
     raise exception 'pending_products: clients cannot set matched_product_id'
       using errcode = '42501';
   end if;
-  if new.enrichment is distinct from old.enrichment then
+  if new.enrichment is distinct from old.enrichment
+     or new.enrichment is not null then
     raise exception 'pending_products: clients cannot set enrichment'
       using errcode = '42501';
   end if;
-  -- Allowed status transition for clients: open → cancelled only
-  if new.status is distinct from old.status then
-    if not (old.status = 'open' and new.status = 'cancelled') then
-      raise exception
-        'pending_products: clients may only change status open → cancelled (got % → %)',
-        old.status, new.status
-        using errcode = '42501';
-    end if;
-  end if;
-  -- Lock other client-mutable metadata fields if promoted-path columns touched via status
-  if new.status in ('promoted', 'enriching', 'needs_review', 'rejected', 'duplicate') then
-    raise exception 'pending_products: clients cannot set status=%', new.status
+  -- Immutable submit metadata (cancel is the only allowed client write)
+  if new.query_text is distinct from old.query_text
+     or new.barcode is distinct from old.barcode
+     or new.ocr_text is distinct from old.ocr_text
+     or new.photo_path is distinct from old.photo_path then
+    raise exception 'pending_products: clients cannot mutate submit metadata on update'
       using errcode = '42501';
   end if;
 
@@ -421,14 +429,16 @@ create policy pending_products_insert_own on public.pending_products
     and enrichment is null
   );
 
+-- Cancel-only at RLS layer (defense in depth with pending_products_client_guard)
 drop policy if exists pending_products_update_own on public.pending_products;
 create policy pending_products_update_own on public.pending_products
   for update to authenticated
-  using (user_id = auth.uid())
+  using (user_id = auth.uid() and status = 'open')
   with check (
     user_id = auth.uid()
+    and status = 'cancelled'
     and matched_product_id is null
-    and status in ('open', 'cancelled')
+    and enrichment is null
   );
 
 -- ---------------------------------------------------------------------------
