@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main, 'execute-plan/**']
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-typecheck:
+    name: Lint & Typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Guard against service role in client
+        run: |
+          if grep -RInE 'service_role|SERVICE_ROLE' apps/mobile \
+            --exclude='.env.example' --exclude-dir=node_modules --exclude-dir=.expo ; then
+            echo "ERROR: service role key reference found in mobile client"
+            exit 1
+          fi
+          echo "OK: no service role in mobile client"
+
