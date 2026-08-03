@@ -162,8 +162,8 @@
       "id": "c387f33d-fc28-45bb-857f-439033072a43",
       "issueType": "recall",
       "status": "active",
-      "title": "[회수] 눈 건강 루테인 플러스 유사 제품명 회수 (픽스처)",
-      "summary": "신고번호 미기재 공표 — Possible 매칭 대상.",
+      "title": "[회수] 눈건강 루테인 플러스 유사 제품명 회수 (픽스처)",
+      "summary": "신고번호 미기재·유사 제품명 공표 — Possible near-match (sim∈[0.80,0.85]).",
       "body": null,
       "sourceSystem": "mfds_issues",
       "externalKey": "notice:FIX-POSS-2026-001",
@@ -171,18 +171,18 @@
       "publishedAt": "2026-07-01T00:00:00+09:00",
       "productReportNo": null,
       "productBarcode": null,
-      "productName": "눈 건강 루테인 플러스",
+      "productName": "눈건강 루테인 플러스",
       "manufacturerName": "비전헬스케어",
-      "fixtureTag": "possible_name_brand",
+      "fixtureTag": "possible_near_match_name",
       "expectedTier": "possible",
-      "nameBrandConfidence": 0.88
+      "nameBrandConfidence": 0.83
     },
     {
       "id": "a8a61676-1136-4ee0-9454-0f508efe08fb",
       "issueType": "recall",
       "status": "active",
       "title": "[공표] 밀크씨슬 간 건강 관련 안내 (픽스처 Possible)",
-      "summary": "제품명·제조사 기반 가능 매칭 픽스처. 신고번호 없음.",
+      "summary": "제품명 변형(공백 제거+접미) — near-match Possible 픽스처.",
       "body": null,
       "sourceSystem": "mfds_issues",
       "externalKey": "notice:FIX-POSS-020",
@@ -190,11 +190,11 @@
       "publishedAt": "2026-03-01T00:00:00+09:00",
       "productReportNo": null,
       "productBarcode": null,
-      "productName": "밀크씨슬 간 건강 R0",
+      "productName": "밀크씨슬간건강R0 제품",
       "manufacturerName": "셀트리온스킨큐어",
-      "fixtureTag": "possible_extra",
+      "fixtureTag": "possible_near_match_extra",
       "expectedTier": "possible",
-      "nameBrandConfidence": 0.8
+      "nameBrandConfidence": 0.82
     },
     {
       "id": "c59592a1-8cfe-49d6-847c-48b75d9d27e2",
@@ -232,7 +232,7 @@
       "manufacturerName": "CJ웰케어",
       "fixtureTag": "possible_extra",
       "expectedTier": "possible",
-      "nameBrandConfidence": 0.8200000000000001
+      "nameBrandConfidence": 0.82
     },
     {
       "id": "951118f7-0b9d-42c2-b798-320201d55f3d",
@@ -251,7 +251,7 @@
       "manufacturerName": "뉴트리원",
       "fixtureTag": "possible_extra",
       "expectedTier": "possible",
-      "nameBrandConfidence": 0.8300000000000001
+      "nameBrandConfidence": 0.83
     },
     {
       "id": "2ee817e8-af9f-4d09-8389-15ffbd042c13",
@@ -270,7 +270,7 @@
       "manufacturerName": "종근당건강",
       "fixtureTag": "possible_extra",
       "expectedTier": "possible",
-      "nameBrandConfidence": 0.8400000000000001
+      "nameBrandConfidence": 0.84
     },
     {
       "id": "a594d9f3-ef6d-4c6c-8a5a-97314b635590",
@@ -327,7 +327,7 @@
       "manufacturerName": "동국제약",
       "fixtureTag": "possible_extra",
       "expectedTier": "possible",
-      "nameBrandConfidence": 0.8200000000000001
+      "nameBrandConfidence": 0.82
     },
     {
       "id": "6a3675cd-01a0-4fbe-b515-4cb7cd6e8f8a",
@@ -346,7 +346,7 @@
       "manufacturerName": "광동제약",
       "fixtureTag": "possible_extra",
       "expectedTier": "possible",
-      "nameBrandConfidence": 0.8300000000000001
+      "nameBrandConfidence": 0.83
     },
     {
       "id": "d8008951-1b13-4381-aef8-bba32c37e95b",
@@ -365,7 +365,7 @@
       "manufacturerName": "대웅제약",
       "fixtureTag": "possible_extra",
       "expectedTier": "possible",
-      "nameBrandConfidence": 0.8400000000000001
+      "nameBrandConfidence": 0.84
     },
     {
       "id": "b475701a-cf34-4825-8bd0-ab9fdef4f9d7",
@@ -422,7 +422,7 @@
       "manufacturerName": "동아제약",
       "fixtureTag": "possible_extra",
       "expectedTier": "possible",
-      "nameBrandConfidence": 0.8200000000000001
+      "nameBrandConfidence": 0.82
     },
     {
       "id": "3c36ff7a-a17e-4b91-9dea-871d00fc6b01",
@@ -441,7 +441,7 @@
       "manufacturerName": "암웨이",
       "fixtureTag": "possible_extra",
       "expectedTier": "possible",
-      "nameBrandConfidence": 0.8300000000000001
+      "nameBrandConfidence": 0.83
     },
     {
       "id": "45eb0e5d-bacf-46f0-91d1-fa31245a2369",
@@ -460,7 +460,7 @@
       "manufacturerName": "허벌라이프",
       "fixtureTag": "possible_extra",
       "expectedTier": "possible",
-      "nameBrandConfidence": 0.8400000000000001
+      "nameBrandConfidence": 0.84
     },
     {
       "id": "60ab376b-83ff-41b6-8012-da8527537293",
@@ -517,33 +517,33 @@
       "manufacturerName": "휴온스",
       "fixtureTag": "possible_extra",
       "expectedTier": "possible",
-      "nameBrandConfidence": 0.8200000000000001
+      "nameBrandConfidence": 0.82
     },
     {
       "id": "330880c0-e808-4b60-ae3e-9910a3457563",
       "issueType": "recall",
       "status": "resolved",
-      "title": "[공표] 미등록 제품군 이슈 #1 (픽스처 Unlinked)",
-      "summary": "카탈로그에 대응 제품 없음 — unlinked.",
+      "title": "[공표] 눈 건강 루테인 플러스 유사명·제조사 불일치 (픽스처 ops-only)",
+      "summary": "이름 유사하나 manufacturer_matched=false → Possible UI 금지 / ops queue only.",
       "body": null,
       "sourceSystem": "mfds_issues",
       "externalKey": "notice:FIX-UNL-001",
       "sourceUrl": "https://www.foodsafetykorea.go.kr/example/notice/FIX-UNL-001",
       "publishedAt": "2026-02-01T00:00:00+09:00",
-      "productReportNo": "20990000000",
+      "productReportNo": null,
       "productBarcode": null,
-      "productName": "존재하지않는제품 1",
-      "manufacturerName": "미등록제조 1",
-      "fixtureTag": "unlinked",
-      "expectedTier": "unlinked",
-      "nameBrandConfidence": null
+      "productName": "눈 건강 루테인 플러스",
+      "manufacturerName": "전혀다른제조사주식회사",
+      "fixtureTag": "ops_name_no_mfr",
+      "expectedTier": "ops_only",
+      "nameBrandConfidence": 0.85
     },
     {
       "id": "acf93ec9-24eb-425d-8a71-44003b50f396",
       "issueType": "sales_ban",
       "status": "active",
-      "title": "[공표] 미등록 제품군 이슈 #2 (픽스처 Unlinked)",
-      "summary": "카탈로그에 대응 제품 없음 — unlinked.",
+      "title": "[공표] 저유사도 이름 이슈 (픽스처 ops-only sim<0.80)",
+      "summary": "name_brand sim < 0.80 — not user-facing; ops queue only.",
       "body": null,
       "sourceSystem": "mfds_issues",
       "externalKey": "notice:FIX-UNL-002",
@@ -551,11 +551,11 @@
       "publishedAt": "2026-02-02T00:00:00+09:00",
       "productReportNo": null,
       "productBarcode": null,
-      "productName": "존재하지않는제품 2",
-      "manufacturerName": "미등록제조 2",
-      "fixtureTag": "unlinked",
-      "expectedTier": "unlinked",
-      "nameBrandConfidence": null
+      "productName": "완전다른이름 제품군 XYZ",
+      "manufacturerName": "대웅제약",
+      "fixtureTag": "ops_low_sim",
+      "expectedTier": "ops_only",
+      "nameBrandConfidence": 0.55
     },
     {
       "id": "3a2ed64c-b09a-47ce-ade2-9e7c79454f8d",

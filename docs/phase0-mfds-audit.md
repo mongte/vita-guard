@@ -64,7 +64,7 @@ Adapters live under `supabase/functions/_shared/adapters/*`. Source field names 
 
 **Claims / ingredients authority (design normative):** only `mfds_catalog` is claims-authoritative (wipe-and-replace). Lower-priority sources must not delete MFDS claims.
 
-**Free-text only blob strategy:** Prefer split claims vs ingredients. If impossible → one `product_claims` row with full text, empty ingredients, `data_completeness` low (e.g. ≤40).
+**Free-text only blob strategy:** Prefer split claims vs ingredients. If impossible → one `product_claims` row with full text, empty ingredients. Completeness is **lower than fully structured rows** under the heuristic below; it may still be mid-range if `report_no` / claims / name+mfr are present. Fixture `free_text_blob` omits `report_no` and structured dose fields so completeness lands at **40** (name+mfr + single claim only).
 
 **`data_completeness` heuristic (fixture methodology):**
 
@@ -108,16 +108,19 @@ Cap 100. `is_searchable` default true when name present and completeness ≥30.
 
 ### 3.1 Catalog `external_key`
 
-**Preferred (live):** stable API primary key if documented and stable across pagination refreshes.
+`(source_system, external_key)` must be **unique**. Because `report_no` is **non-unique** across product rows (§5), bare `report_no` is **not** a safe default identity when the same 신고번호 appears on multiple pack sizes / barcodes.
 
-**Fallback composite (fixtures + until live confirmed):**
+**Priority (normative):**
 
-```text
-external_key = report_no
-  if report_no non-empty
-  else sha256( lower(trim(name)) || '|' || lower(trim(manufacturer_name||'')) || '|' || barcode_norm )
-     first 32 hex chars, prefix "comp:"
-```
+1. **Stable API primary key** if the feed documents one and it is stable across pagination refreshes.  
+2. Else if `report_no` is present **and** uniqueness within the ingest batch/source is assured for that row → `external_key = report_no`.  
+3. Else if `report_no` present but **not** unique (or uniqueness unknown) → composite with a pack discriminator, e.g.  
+   `report_no || ':' || barcode_norm` (fixtures: `20140010001:8801234567001`). Prefer form/pack id from API when barcode is null.  
+4. Else →  
+   `comp:` + first 32 hex of  
+   `sha256( lower(trim(name)) || '|' || lower(trim(manufacturer_name||'')) || '|' || barcode_norm )`.
+
+**Not identity:** non-unique `report_no` remains a **secondary merge lookup** (§3.3) and the Confirmed issue join key — it must not double as `external_key` when 1 report_no → N products.
 
 **Content hash (separate):** `products.content_hash` = SHA-256 of ingest-owned fields only (see design § content_hash). Used for change detection, **not** identity.
 
@@ -180,11 +183,11 @@ Aligned with KD23 / KD25.
 | UNIQUE constraint? | **Do not add** until live audit shows 1:1 with high confidence |
 | Multi-product Confirmed push? | Enqueue per `(user, issue, product)` for each stacked product with matching report_no |
 
-**Fixture cases covering cardinality:**
+**Fixture cases covering cardinality / merge:**
 
-- `report_no` shared by two products (different barcodes) — both Confirmed-linked to one recall  
+- `report_no` shared by two products (different barcodes, **distinct** `external_key` = `report_no:barcode`) — both Confirmed-linked to one recall  
 - Product with null `report_no` — only Possible or unlinked  
-- Barcode collision path tested separately (unique barcode index: second source must attach via source link / merge, not second barcode row)
+- **Barcode collide (dual source):** same barcode, two `external_key`s (`mfds_catalog` + `barcode_map`) → **one** `products.id` with two `product_source_links` rows (`scripts/fixtures/product_source_links.json` tags `barcode_collide_*`). Unique barcode index forbids a second product row; lower-priority source must not wipe MFDS claims.
 
 ---
 
@@ -234,18 +237,21 @@ Aligned with KD23 / KD25.
    - **Possible-only:** no Confirmed, but ≥1 `name_brand` with sim ≥ 0.80 **and** manufacturer match  
    - **Unlinked:** neither  
 4. Report % of issues in each bucket (not % of product links).  
-5. Secondary: mean products linked per Confirmed issue (fan-out).
+5. Secondary: **mean products linked per Confirmed issue** (fan-out) =  
+   `(count of Confirmed product_issue_links) / (count of issues with ≥1 Confirmed link)`.
 
 ### 7.2 Hypothesis table (fixture-based stand-in)
 
 > **hypothesis / needs live verification**  
-> Source of numbers: `scripts/fixtures/` synthetic set (`meta.coverage_hypothesis`), **not** live MFDS.
+> Source of numbers: `scripts/fixtures/` synthetic set (`meta.coverage_hypothesis`), **not** live MFDS.  
+> User-facing buckets only: Confirmed / Possible (name_brand≥0.80 + manufacturer_matched) / Unlinked. Ops-only links (`manufacturer_matched=false` or sim &lt; 0.80) count as **Unlinked** for coverage %.
 
 | Metric | Fixture sample (N=56 issues) | Live target |
 |--------|------------------------------|-------------|
 | % Confirmed-linkable | **14.3%** (8 / 56) | Measure on live N≥50 |
 | % Possible-only | **33.9%** (19 / 56) | Measure |
 | % Unlinked | **51.8%** (29 / 56) | Measure |
+| Mean products / Confirmed issue (fan-out) | **1.125** (9 Confirmed links / 8 issues) | Measure |
 | Confirmed &lt; 20%? | **Yes** (14.3% &lt; 20%) | If yes → KD31 narrow store copy **mandatory** (already default) |
 | Possible UI required? | **Yes** (KD25) — silent Confirmed-empty forbidden | Ship Possible |
 
@@ -288,10 +294,13 @@ Regardless of live %, launch copy stays **narrow**:
 |------|---------|
 | `scripts/fixtures/products.normalized.json` | ≥100 `NormalizedProduct`-shaped rows + claims/ingredients |
 | `scripts/fixtures/issues.normalized.json` | ≥50 issues with join keys for coverage methodology |
-| `scripts/fixtures/product_issue_links.json` | confirmed / possible / intentionally unlinked samples |
+| `scripts/fixtures/product_issue_links.json` | confirmed / possible / ops_only samples; unlinked IDs listed |
+| `scripts/fixtures/product_source_links.json` | Dual-source barcode collide + shared-report source keys |
 | `scripts/fixtures/raw_mfds_catalog_samples.json` | Masked catalog-shaped raw payloads (adapter input samples) |
 | `scripts/fixtures/raw_mfds_issue_samples.json` | Masked issue-shaped raw payloads |
-| `scripts/fixtures/meta.json` | Fixture version, counts, coverage_hypothesis |
+| `scripts/fixtures/meta.json` | Fixture version, counts, coverage_hypothesis (incl. fan-out) |
+
+**Special tags (non-exhaustive):** `report_no_shared_*`, `free_text_blob`, `no_report_no`, `barcode_confirmed`, `claims_authority_mfds`, `barcode_collide_*`, `possible_near_match_*`, `ops_name_no_mfr`, `ops_low_sim`.
 
 **Not included:** live API keys, unmasked personal data, production dumps.
 

@@ -1,7 +1,7 @@
 {
   "meta": {
-    "description": "Sample product_issue_links: confirmed + possible. Unlinked issues intentionally omitted.",
-    "count": 28,
+    "description": "Sample product_issue_links: confirmed + possible + ops_only (non-UI). Unlinked issues listed separately.",
+    "count": 30,
     "unlinkedIssueIdsSample": [
       "330880c0-e808-4b60-ae3e-9910a3457563",
       "acf93ec9-24eb-425d-8a71-44003b50f396",
@@ -98,19 +98,19 @@
       "productId": "dda8ca10-da41-4540-b8fe-791cd57f8a45",
       "issueId": "c387f33d-fc28-45bb-857f-439033072a43",
       "linkMethod": "name_brand",
-      "confidence": 0.88,
+      "confidence": 0.83,
       "manufacturerMatched": true,
       "trustTier": "possible",
-      "fixtureNote": "possible name_brand + mfr"
+      "fixtureNote": "possible near-match name (sim≈0.83) + manufacturer match"
     },
     {
       "productId": "924ec958-c07b-4b2d-9294-5db09397691f",
       "issueId": "a8a61676-1136-4ee0-9454-0f508efe08fb",
       "linkMethod": "name_brand",
-      "confidence": 0.8,
+      "confidence": 0.82,
       "manufacturerMatched": true,
       "trustTier": "possible",
-      "fixtureNote": "possible extra 0"
+      "fixtureNote": "possible near-match name variant + mfr"
     },
     {
       "productId": "2611eb09-7543-4a0c-a7ac-e4c3f481f5d0",
@@ -125,7 +125,7 @@
       "productId": "9a7ddeb2-c04c-4764-8963-487067c16d40",
       "issueId": "aca6bfd9-c547-475b-815b-dfea440324a2",
       "linkMethod": "name_brand",
-      "confidence": 0.8200000000000001,
+      "confidence": 0.82,
       "manufacturerMatched": true,
       "trustTier": "possible",
       "fixtureNote": "possible extra 2"
@@ -134,7 +134,7 @@
       "productId": "3541d190-282c-40c9-8779-d58e801a8bac",
       "issueId": "951118f7-0b9d-42c2-b798-320201d55f3d",
       "linkMethod": "name_brand",
-      "confidence": 0.8300000000000001,
+      "confidence": 0.83,
       "manufacturerMatched": true,
       "trustTier": "possible",
       "fixtureNote": "possible extra 3"
@@ -143,7 +143,7 @@
       "productId": "b2e3ae8f-af4f-42c2-a16a-590bff7732f5",
       "issueId": "2ee817e8-af9f-4d09-8389-15ffbd042c13",
       "linkMethod": "name_brand",
-      "confidence": 0.8400000000000001,
+      "confidence": 0.84,
       "manufacturerMatched": true,
       "trustTier": "possible",
       "fixtureNote": "possible extra 4"
@@ -170,7 +170,7 @@
       "productId": "16b62ea5-2bcd-4e07-87f3-846cb24df270",
       "issueId": "3cca41ef-aee6-4e1c-8a3d-6099f737ae86",
       "linkMethod": "name_brand",
-      "confidence": 0.8200000000000001,
+      "confidence": 0.82,
       "manufacturerMatched": true,
       "trustTier": "possible",
       "fixtureNote": "possible extra 7"
@@ -179,7 +179,7 @@
       "productId": "a613ae2f-4447-430e-a8d8-e0c18ff17e3d",
       "issueId": "6a3675cd-01a0-4fbe-b515-4cb7cd6e8f8a",
       "linkMethod": "name_brand",
-      "confidence": 0.8300000000000001,
+      "confidence": 0.83,
       "manufacturerMatched": true,
       "trustTier": "possible",
       "fixtureNote": "possible extra 8"
@@ -188,7 +188,7 @@
       "productId": "fb28b124-a936-4b2a-aea8-b3416dd98c91",
       "issueId": "d8008951-1b13-4381-aef8-bba32c37e95b",
       "linkMethod": "name_brand",
-      "confidence": 0.8400000000000001,
+      "confidence": 0.84,
       "manufacturerMatched": true,
       "trustTier": "possible",
       "fixtureNote": "possible extra 9"
@@ -215,7 +215,7 @@
       "productId": "c7b0a71d-4ef6-4c74-8f42-da8f140e7105",
       "issueId": "aea1cfed-191a-4e1e-a544-800d7f908807",
       "linkMethod": "name_brand",
-      "confidence": 0.8200000000000001,
+      "confidence": 0.82,
       "manufacturerMatched": true,
       "trustTier": "possible",
       "fixtureNote": "possible extra 12"
@@ -224,7 +224,7 @@
       "productId": "9e79679d-e1a1-4f34-b891-614c8dbb8eb7",
       "issueId": "3c36ff7a-a17e-4b91-9dea-871d00fc6b01",
       "linkMethod": "name_brand",
-      "confidence": 0.8300000000000001,
+      "confidence": 0.83,
       "manufacturerMatched": true,
       "trustTier": "possible",
       "fixtureNote": "possible extra 13"
@@ -233,7 +233,7 @@
       "productId": "f19bdaa4-9bc3-4aef-bfde-b898639f4270",
       "issueId": "45eb0e5d-bacf-46f0-91d1-fa31245a2369",
       "linkMethod": "name_brand",
-      "confidence": 0.8400000000000001,
+      "confidence": 0.84,
       "manufacturerMatched": true,
       "trustTier": "possible",
       "fixtureNote": "possible extra 14"
@@ -260,10 +260,28 @@
       "productId": "fdf8d63d-b0f5-4408-8b58-e63c549ba70f",
       "issueId": "461b7f1d-e2a3-4fde-a8da-cdcd977e95d4",
       "linkMethod": "name_brand",
-      "confidence": 0.8200000000000001,
+      "confidence": 0.82,
       "manufacturerMatched": true,
       "trustTier": "possible",
       "fixtureNote": "possible extra 17"
+    },
+    {
+      "productId": "dda8ca10-da41-4540-b8fe-791cd57f8a45",
+      "issueId": "330880c0-e808-4b60-ae3e-9910a3457563",
+      "linkMethod": "name_brand",
+      "confidence": 0.85,
+      "manufacturerMatched": false,
+      "trustTier": "ops_only",
+      "fixtureNote": "ops-only: high name sim, manufacturer_matched=false (not user-facing Possible)"
+    },
+    {
+      "productId": "f0225d05-7555-4646-8cad-d9b6a899bf80",
+      "issueId": "acf93ec9-24eb-425d-8a71-44003b50f396",
+      "linkMethod": "name_brand",
+      "confidence": 0.55,
+      "manufacturerMatched": true,
+      "trustTier": "ops_only",
+      "fixtureNote": "ops-only: name_brand sim 0.55 < 0.80 (hidden)"
     }
   ],
   "unlinkedIssueIds": [

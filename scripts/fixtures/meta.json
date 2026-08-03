@@ -1,12 +1,14 @@
 {
-  "version": 1,
+  "version": 2,
   "createdAt": "2026-08-03",
+  "updatedAt": "2026-08-03",
   "note": "Synthetic fixtures only. Do NOT claim live MFDS dump was completed.",
   "counts": {
     "products": 100,
     "issues": 56,
-    "productIssueLinks": 28,
-    "unlinkedIssues": 29
+    "productIssueLinks": 30,
+    "unlinkedIssues": 29,
+    "productSourceLinks": 4
   },
   "coverage_hypothesis": {
     "label": "hypothesis / needs live verification",
@@ -14,10 +16,13 @@
     "confirmedLinkable": 8,
     "possibleOnly": 19,
     "unlinked": 29,
-    "pctConfirmed": 14.3,
-    "pctPossible": 33.9,
-    "pctUnlinked": 51.8,
+    "pctConfirmed": 14.29,
+    "pctPossible": 33.93,
+    "pctUnlinked": 51.79,
     "confirmedBelow20pct": true,
+    "confirmedLinksCount": 9,
+    "confirmedIssuesWithLinks": 8,
+    "meanProductsPerConfirmedIssue": 1.125,
     "storeCopyRule": "KD31 narrow: 공표 모니터링 + 가능 매칭 안내"
   },
   "specialTags": [
@@ -26,6 +31,11 @@
     "free_text_blob",
     "no_report_no",
     "barcode_confirmed",
-    "claims_authority_mfds"
+    "claims_authority_mfds",
+    "barcode_collide_primary",
+    "barcode_collide_secondary",
+    "possible_near_match_name",
+    "ops_name_no_mfr",
+    "ops_low_sim"
   ]
 }

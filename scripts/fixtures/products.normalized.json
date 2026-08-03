@@ -8,7 +8,7 @@
   "products": [
     {
       "id": "166ecee8-41b4-4d23-be9e-ec6f87aaadf5",
-      "externalKey": "20140010001",
+      "externalKey": "20140010001:8801234567001",
       "name": "칼슘 프리미엄 츄어블",
       "brandName": "본사브랜드A",
       "manufacturerName": "테스트헬스케어",
@@ -46,12 +46,13 @@
         "PRDLST_REPORT_NO": "20140010001",
         "BAR_CD": "8801234567001",
         "fixture": true,
-        "masked": true
+        "masked": true,
+        "SOURCE_RECORD_ID": "20140010001:8801234567001"
       }
     },
     {
       "id": "ef24f690-2cc7-4175-8e9e-ccc660df0914",
-      "externalKey": "20140010001",
+      "externalKey": "20140010001:8801234567002",
       "name": "칼슘 프리미엄 정제",
       "brandName": "본사브랜드A",
       "manufacturerName": "테스트헬스케어",
@@ -89,20 +90,21 @@
         "PRDLST_REPORT_NO": "20140010001",
         "BAR_CD": "8801234567002",
         "fixture": true,
-        "masked": true
+        "masked": true,
+        "SOURCE_RECORD_ID": "20140010001:8801234567002"
       }
     },
     {
       "id": "97226ccf-713c-4e17-a152-eb62aad35928",
-      "externalKey": "20180019999",
+      "externalKey": "comp:0cc3092cdd9974b2baa6f8a59a4dd76b",
       "name": "종합 건강 밸런스 (자유텍스트 전용)",
       "brandName": "픽스처브랜드",
       "manufacturerName": "샘플제조",
       "barcode": null,
-      "reportNo": "20180019999",
+      "reportNo": null,
       "dailyDoseText": null,
       "howToTakeText": null,
-      "timingText": "표시사항 참조",
+      "timingText": null,
       "minIntervalHours": null,
       "form": null,
       "claims": [
@@ -112,8 +114,8 @@
         }
       ],
       "ingredients": [],
-      "contentHash": "188ebc4bc65c37e465f068dfe18a117b4c93a3efb2b9386649c2e329a1aa3f51",
-      "dataCompleteness": 70,
+      "contentHash": "87ba7342d915d0bf0cffd9b71f72824bf2079d2cec8dec543e1014a26fbb989e",
+      "dataCompleteness": 40,
       "isActive": true,
       "isSearchable": true,
       "sourceSystem": "mfds_catalog",
@@ -121,10 +123,11 @@
       "raw": {
         "PRDLST_NM": "종합 건강 밸런스 (자유텍스트 전용)",
         "BSSH_NM": "샘플제조",
-        "PRDLST_REPORT_NO": "20180019999",
+        "PRDLST_REPORT_NO": null,
         "BAR_CD": null,
         "fixture": true,
-        "masked": true
+        "masked": true,
+        "SOURCE_RECORD_ID": "comp:0cc3092cdd9974b2baa6f8a59a4dd76b"
       }
     },
     {
@@ -262,7 +265,19 @@
         "BAR_CD": "8807777123456",
         "fixture": true,
         "masked": true
-      }
+      },
+      "additionalSourceLinks": [
+        {
+          "sourceSystem": "mfds_catalog",
+          "externalKey": "20200018888",
+          "note": "primary catalog identity"
+        },
+        {
+          "sourceSystem": "barcode_map",
+          "externalKey": "bcmap:8807777123456",
+          "note": "second source same barcode → attach via source link / merge; do NOT create second products row (unique barcode index)"
+        }
+      ]
     },
     {
       "id": "f0225d05-7555-4646-8cad-d9b6a899bf80",

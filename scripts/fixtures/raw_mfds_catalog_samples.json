@@ -7,7 +7,7 @@
   "samples": [
     {
       "source": "mfds_catalog",
-      "sourceRecordId": "20140010001",
+      "sourceRecordId": "20140010001:8801234567001",
       "fetchedAt": "2026-08-03T00:00:00.000Z",
       "payload": {
         "PRDLST_NM": "칼슘 프리미엄 츄어블",
@@ -15,12 +15,13 @@
         "PRDLST_REPORT_NO": "20140010001",
         "BAR_CD": "8801234567001",
         "fixture": true,
-        "masked": true
+        "masked": true,
+        "SOURCE_RECORD_ID": "20140010001:8801234567001"
       }
     },
     {
       "source": "mfds_catalog",
-      "sourceRecordId": "20140010001",
+      "sourceRecordId": "20140010001:8801234567002",
       "fetchedAt": "2026-08-03T00:00:00.000Z",
       "payload": {
         "PRDLST_NM": "칼슘 프리미엄 정제",
@@ -28,20 +29,22 @@
         "PRDLST_REPORT_NO": "20140010001",
         "BAR_CD": "8801234567002",
         "fixture": true,
-        "masked": true
+        "masked": true,
+        "SOURCE_RECORD_ID": "20140010001:8801234567002"
       }
     },
     {
       "source": "mfds_catalog",
-      "sourceRecordId": "20180019999",
+      "sourceRecordId": "comp:0cc3092cdd9974b2baa6f8a59a4dd76b",
       "fetchedAt": "2026-08-03T00:00:00.000Z",
       "payload": {
         "PRDLST_NM": "종합 건강 밸런스 (자유텍스트 전용)",
         "BSSH_NM": "샘플제조",
-        "PRDLST_REPORT_NO": "20180019999",
+        "PRDLST_REPORT_NO": null,
         "BAR_CD": null,
         "fixture": true,
-        "masked": true
+        "masked": true,
+        "SOURCE_RECORD_ID": "comp:0cc3092cdd9974b2baa6f8a59a4dd76b"
       }
     },
     {
@@ -54,7 +57,8 @@
         "PRDLST_REPORT_NO": null,
         "BAR_CD": "8809999000001",
         "fixture": true,
-        "masked": true
+        "masked": true,
+        "SOURCE_RECORD_ID": "comp:42640c88fb0de61b66490815921ad8fa"
       }
     },
     {
@@ -67,7 +71,21 @@
         "PRDLST_REPORT_NO": "20190015555",
         "BAR_CD": "8805555012345",
         "fixture": true,
-        "masked": true
+        "masked": true,
+        "SOURCE_RECORD_ID": "20190015555"
+      }
+    },
+    {
+      "source": "barcode_map",
+      "sourceRecordId": "bcmap:8807777123456",
+      "fetchedAt": "2026-08-03T00:00:00.000Z",
+      "payload": {
+        "BAR_CD": "8807777123456",
+        "PRDLST_NM": "비타민D 2000IU",
+        "SOURCE_RECORD_ID": "bcmap:8807777123456",
+        "fixture": true,
+        "masked": true,
+        "note": "secondary source same barcode → merge into existing product; claims retained (mfds authority)"
       }
     }
   ]
