@@ -1,0 +1,74 @@
+{
+  "meta": {
+    "description": "Masked MFDS-ish catalog API sample payloads. NOT live dump.",
+    "source": "synthetic",
+    "adapter": "mfds_catalog"
+  },
+  "samples": [
+    {
+      "source": "mfds_catalog",
+      "sourceRecordId": "20140010001",
+      "fetchedAt": "2026-08-03T00:00:00.000Z",
+      "payload": {
+        "PRDLST_NM": "칼슘 프리미엄 츄어블",
+        "BSSH_NM": "테스트헬스케어",
+        "PRDLST_REPORT_NO": "20140010001",
+        "BAR_CD": "8801234567001",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "source": "mfds_catalog",
+      "sourceRecordId": "20140010001",
+      "fetchedAt": "2026-08-03T00:00:00.000Z",
+      "payload": {
+        "PRDLST_NM": "칼슘 프리미엄 정제",
+        "BSSH_NM": "테스트헬스케어",
+        "PRDLST_REPORT_NO": "20140010001",
+        "BAR_CD": "8801234567002",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "source": "mfds_catalog",
+      "sourceRecordId": "20180019999",
+      "fetchedAt": "2026-08-03T00:00:00.000Z",
+      "payload": {
+        "PRDLST_NM": "종합 건강 밸런스 (자유텍스트 전용)",
+        "BSSH_NM": "샘플제조",
+        "PRDLST_REPORT_NO": "20180019999",
+        "BAR_CD": null,
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "source": "mfds_catalog",
+      "sourceRecordId": "comp:42640c88fb0de61b66490815921ad8fa",
+      "fetchedAt": "2026-08-03T00:00:00.000Z",
+      "payload": {
+        "PRDLST_NM": "눈 건강 루테인 플러스",
+        "BSSH_NM": "비전헬스케어",
+        "PRDLST_REPORT_NO": null,
+        "BAR_CD": "8809999000001",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "source": "mfds_catalog",
+      "sourceRecordId": "20190015555",
+      "fetchedAt": "2026-08-03T00:00:00.000Z",
+      "payload": {
+        "PRDLST_NM": "프로폴리스 아연",
+        "BSSH_NM": "이뮨바이오",
+        "PRDLST_REPORT_NO": "20190015555",
+        "BAR_CD": "8805555012345",
+        "fixture": true,
+        "masked": true
+      }
+    }
+  ]
+}

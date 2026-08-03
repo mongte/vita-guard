@@ -1,0 +1,5134 @@
+{
+  "meta": {
+    "adapterShape": "NormalizedProduct",
+    "sourceSystem": "mfds_catalog",
+    "count": 100,
+    "synthetic": true
+  },
+  "products": [
+    {
+      "id": "166ecee8-41b4-4d23-be9e-ec6f87aaadf5",
+      "externalKey": "20140010001",
+      "name": "칼슘 프리미엄 츄어블",
+      "brandName": "본사브랜드A",
+      "manufacturerName": "테스트헬스케어",
+      "barcode": "8801234567001",
+      "reportNo": "20140010001",
+      "dailyDoseText": "1일 2회, 1회 2정",
+      "howToTakeText": "씹어서 섭취",
+      "timingText": "식후",
+      "minIntervalHours": 8,
+      "form": "chewable",
+      "claims": [
+        {
+          "claimText": "뼈와 치아 형성에 필요",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "칼슘",
+          "amountValue": 200,
+          "amountUnit": "mg",
+          "amountText": "200mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "d73869ee49c3a1541b53e25f3fa5b6e443b0c734a0abf76749ffd29916057143",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "report_no_shared_a",
+      "raw": {
+        "PRDLST_NM": "칼슘 프리미엄 츄어블",
+        "BSSH_NM": "테스트헬스케어",
+        "PRDLST_REPORT_NO": "20140010001",
+        "BAR_CD": "8801234567001",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "ef24f690-2cc7-4175-8e9e-ccc660df0914",
+      "externalKey": "20140010001",
+      "name": "칼슘 프리미엄 정제",
+      "brandName": "본사브랜드A",
+      "manufacturerName": "테스트헬스케어",
+      "barcode": "8801234567002",
+      "reportNo": "20140010001",
+      "dailyDoseText": "1일 1회, 1회 1정",
+      "howToTakeText": "물과 함께",
+      "timingText": "식후",
+      "minIntervalHours": 24,
+      "form": "tablet",
+      "claims": [
+        {
+          "claimText": "뼈와 치아 형성에 필요",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "칼슘",
+          "amountValue": 300,
+          "amountUnit": "mg",
+          "amountText": "300mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "d57d58d449d01b90f1c4b9a23d1a6b1b2f2ab16c03095982be544bc07dd3648a",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "report_no_shared_b",
+      "raw": {
+        "PRDLST_NM": "칼슘 프리미엄 정제",
+        "BSSH_NM": "테스트헬스케어",
+        "PRDLST_REPORT_NO": "20140010001",
+        "BAR_CD": "8801234567002",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "97226ccf-713c-4e17-a152-eb62aad35928",
+      "externalKey": "20180019999",
+      "name": "종합 건강 밸런스 (자유텍스트 전용)",
+      "brandName": "픽스처브랜드",
+      "manufacturerName": "샘플제조",
+      "barcode": null,
+      "reportNo": "20180019999",
+      "dailyDoseText": null,
+      "howToTakeText": null,
+      "timingText": "표시사항 참조",
+      "minIntervalHours": null,
+      "form": null,
+      "claims": [
+        {
+          "claimText": "본 제품은 비타민 및 무기질 보충용 건강기능식품으로 일일 권장량에 맞게 섭취하시기 바랍니다. 원료 상세는 표시사항 참조.",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [],
+      "contentHash": "188ebc4bc65c37e465f068dfe18a117b4c93a3efb2b9386649c2e329a1aa3f51",
+      "dataCompleteness": 70,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "free_text_blob",
+      "raw": {
+        "PRDLST_NM": "종합 건강 밸런스 (자유텍스트 전용)",
+        "BSSH_NM": "샘플제조",
+        "PRDLST_REPORT_NO": "20180019999",
+        "BAR_CD": null,
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "dda8ca10-da41-4540-b8fe-791cd57f8a45",
+      "externalKey": "comp:42640c88fb0de61b66490815921ad8fa",
+      "name": "눈 건강 루테인 플러스",
+      "brandName": "비전케어",
+      "manufacturerName": "비전헬스케어",
+      "barcode": "8809999000001",
+      "reportNo": null,
+      "dailyDoseText": "1일 1회, 1회 1캡슐",
+      "howToTakeText": "식후",
+      "timingText": "식후",
+      "minIntervalHours": 24,
+      "form": "softgel",
+      "claims": [
+        {
+          "claimText": "눈 건강에 도움을 줄 수 있음",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "루테인",
+          "amountValue": 20,
+          "amountUnit": "mg",
+          "amountText": "20mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "e0dc3ed42fc62ef6f3619c550ca502317391f2c4d55236fe8d3379979706d0cf",
+      "dataCompleteness": 80,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "no_report_no",
+      "raw": {
+        "PRDLST_NM": "눈 건강 루테인 플러스",
+        "BSSH_NM": "비전헬스케어",
+        "PRDLST_REPORT_NO": null,
+        "BAR_CD": "8809999000001",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "85f7c283-2d5d-4ffd-8735-ffc0f566f309",
+      "externalKey": "20190015555",
+      "name": "프로폴리스 아연",
+      "brandName": "이뮨랩",
+      "manufacturerName": "이뮨바이오",
+      "barcode": "8805555012345",
+      "reportNo": "20190015555",
+      "dailyDoseText": "1일 1회, 1회 1캡슐",
+      "howToTakeText": "물과 함께",
+      "timingText": "식후",
+      "minIntervalHours": 24,
+      "form": "capsule",
+      "claims": [
+        {
+          "claimText": "항산화·구강 건강에 도움을 줄 수 있음",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "프로폴리스 추출물",
+          "amountValue": 100,
+          "amountUnit": "mg",
+          "amountText": "100mg",
+          "isPrimary": true
+        },
+        {
+          "name": "아연",
+          "amountValue": 8.5,
+          "amountUnit": "mg",
+          "amountText": "8.5mg",
+          "isPrimary": false
+        }
+      ],
+      "contentHash": "38e12fffe3c8ff63d3127c53ea44b0533a9ef73a6aba028653d972943409bd77",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "barcode_confirmed",
+      "raw": {
+        "PRDLST_NM": "프로폴리스 아연",
+        "BSSH_NM": "이뮨바이오",
+        "PRDLST_REPORT_NO": "20190015555",
+        "BAR_CD": "8805555012345",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "5a59ebb1-1d33-4472-a0f5-24084985d756",
+      "externalKey": "20200018888",
+      "name": "비타민D 2000IU",
+      "brandName": "본(Bone)케어",
+      "manufacturerName": "본헬스케어",
+      "barcode": "8807777123456",
+      "reportNo": "20200018888",
+      "dailyDoseText": "1일 1회, 1회 1캡슐",
+      "howToTakeText": "식사와 함께",
+      "timingText": "아침 식후",
+      "minIntervalHours": 24,
+      "form": "softgel",
+      "claims": [
+        {
+          "claimText": "칼슘과 인이 흡수·이용되는데 필요",
+          "claimCode": "VD-BONE",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "비타민D3",
+          "amountValue": 50,
+          "amountUnit": "µg",
+          "amountText": "2000IU",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "60195805fd0464cf821326db13fcbcfee0f327173c1610cc80dceab2fd567c05",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "claims_authority_mfds",
+      "raw": {
+        "PRDLST_NM": "비타민D 2000IU",
+        "BSSH_NM": "본헬스케어",
+        "PRDLST_REPORT_NO": "20200018888",
+        "BAR_CD": "8807777123456",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "f0225d05-7555-4646-8cad-d9b6a899bf80",
+      "externalKey": "2017010007",
+      "name": "밀크씨슬 간 건강",
+      "brandName": "대웅",
+      "manufacturerName": "대웅제약",
+      "barcode": null,
+      "reportNo": "2017010007",
+      "dailyDoseText": "1일 1회, 1회 1캡슐",
+      "howToTakeText": "식후 섭취",
+      "timingText": "저녁",
+      "minIntervalHours": 24,
+      "form": "capsule",
+      "claims": [
+        {
+          "claimText": "간 건강에 도움을 줄 수 있음",
+          "claimCode": "MS-LIVER",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "밀크씨슬 추출물",
+          "amountValue": 130,
+          "amountUnit": "mg",
+          "amountText": "130mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "e146e55844e17386708cf881761a4385672b87d97df79c9f6be1705e939bb260",
+      "dataCompleteness": 95,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "밀크씨슬 간 건강",
+        "BSSH_NM": "대웅제약",
+        "PRDLST_REPORT_NO": "2017010007",
+        "BAR_CD": null,
+        "PRIMARY_FNCLTY": "간 건강에 도움을 줄 수 있음",
+        "NTK_MTHD": "식후 섭취",
+        "DAY_NTK_CNT": "1일 1회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "c4e55ff0-52a0-4897-ae10-7342c35e04c2",
+      "externalKey": "2018010008",
+      "name": "칼슘 마그네슘 비타민D",
+      "brandName": "한미",
+      "manufacturerName": "한미약품",
+      "barcode": "8801000000136",
+      "reportNo": "2018010008",
+      "dailyDoseText": "1일 2회, 1회 1정",
+      "howToTakeText": "식사와 함께",
+      "timingText": "아침·저녁 식후",
+      "minIntervalHours": 8,
+      "form": "tablet",
+      "claims": [
+        {
+          "claimText": "뼈와 치아 형성에 필요",
+          "sourceSystem": "mfds_catalog"
+        },
+        {
+          "claimText": "골다공증 발생 위험 감소에 도움을 줄 수 있음",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "칼슘",
+          "amountValue": 300,
+          "amountUnit": "mg",
+          "amountText": "300mg",
+          "isPrimary": true
+        },
+        {
+          "name": "마그네슘",
+          "amountValue": 150,
+          "amountUnit": "mg",
+          "amountText": "150mg",
+          "isPrimary": true
+        },
+        {
+          "name": "비타민D",
+          "amountValue": 10,
+          "amountUnit": "µg",
+          "amountText": "400IU",
+          "isPrimary": false
+        }
+      ],
+      "contentHash": "fc8ea91f966c2d14a2bd907246f3849b1181a14451ad54fc23828b549ba10308",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "칼슘 마그네슘 비타민D",
+        "BSSH_NM": "한미약품",
+        "PRDLST_REPORT_NO": "2018010008",
+        "BAR_CD": "8801000000136",
+        "PRIMARY_FNCLTY": "뼈와 치아 형성에 필요 / 골다공증 발생 위험 감소에 도움을 줄 수 있음",
+        "NTK_MTHD": "식사와 함께",
+        "DAY_NTK_CNT": "1일 2회, 1회 1정",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "80288e55-8d8b-4491-b766-5df80a6d82dd",
+      "externalKey": "2019010009",
+      "name": "코엔자임Q10 100mg",
+      "brandName": "일동",
+      "manufacturerName": "일동제약",
+      "barcode": "8801000000153",
+      "reportNo": "2019010009",
+      "dailyDoseText": "1일 1회, 1회 1캡슐",
+      "howToTakeText": "식사와 함께",
+      "timingText": "아침 식후",
+      "minIntervalHours": 24,
+      "form": "softgel",
+      "claims": [
+        {
+          "claimText": "항산화 작용에 도움을 줄 수 있음",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "코엔자임Q10",
+          "amountValue": 100,
+          "amountUnit": "mg",
+          "amountText": "100mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "115364508ff957aba471c81bd189e2572a13892aeeb7cacea9eb532517e06eac",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "코엔자임Q10 100mg",
+        "BSSH_NM": "일동제약",
+        "PRDLST_REPORT_NO": "2019010009",
+        "BAR_CD": "8801000000153",
+        "PRIMARY_FNCLTY": "항산화 작용에 도움을 줄 수 있음",
+        "NTK_MTHD": "식사와 함께",
+        "DAY_NTK_CNT": "1일 1회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "4de2328e-9985-4f4d-92ea-086a459d8555",
+      "externalKey": "2020010010",
+      "name": "홍삼정 스틱",
+      "brandName": "동아",
+      "manufacturerName": "동아제약",
+      "barcode": "8801000000170",
+      "reportNo": "2020010010",
+      "dailyDoseText": "1일 1회, 1회 1포",
+      "howToTakeText": "그대로 또는 물에 희석",
+      "timingText": "공복 권장",
+      "minIntervalHours": 24,
+      "form": "liquid",
+      "claims": [
+        {
+          "claimText": "면역력 증진·피로 개선·혈소판 응집 억제를 통한 혈액흐름·기억력 개선·항산화에 도움을 줄 수 있음",
+          "claimCode": "RG-MULTI",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "홍삼농축액",
+          "amountValue": 3,
+          "amountUnit": "g",
+          "amountText": "3g (진세노사이드 합 5.5mg)",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "838ff54834bf4edcba8dac49b2b4500817002b1ed88dfd008b25ffa67018ddc2",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "홍삼정 스틱",
+        "BSSH_NM": "동아제약",
+        "PRDLST_REPORT_NO": "2020010010",
+        "BAR_CD": "8801000000170",
+        "PRIMARY_FNCLTY": "면역력 증진·피로 개선·혈소판 응집 억제를 통한 혈액흐름·기억력 개선·항산화에 도움을 줄 수 있음",
+        "NTK_MTHD": "그대로 또는 물에 희석",
+        "DAY_NTK_CNT": "1일 1회, 1회 1포",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "ced827d0-8153-4a3a-8dda-94d9e84c1414",
+      "externalKey": "comp:9cc2e2a9e62a5ef22e0b49641f50b8f8",
+      "name": "비타민C 1000mg L0",
+      "brandName": "뉴트리라이트",
+      "manufacturerName": "암웨이",
+      "barcode": "8801000000187",
+      "reportNo": null,
+      "dailyDoseText": "1일 1회, 1회 1정",
+      "howToTakeText": "충분한 물과 함께 섭취",
+      "timingText": "식후",
+      "minIntervalHours": 24,
+      "form": "tablet",
+      "claims": [
+        {
+          "claimText": "항산화 작용에 도움을 줄 수 있음",
+          "claimCode": "VC-ANTIOX",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "비타민C",
+          "amountValue": 1000,
+          "amountUnit": "mg",
+          "amountText": "1000mg",
+          "isPrimary": true
+        },
+        {
+          "name": "로즈힙 분말",
+          "amountValue": 50,
+          "amountUnit": "mg",
+          "amountText": "50mg",
+          "isPrimary": false
+        }
+      ],
+      "contentHash": "2aed216d366e2b2aff6c1a7213f23531df014f4ee128d765843bdac93018daeb",
+      "dataCompleteness": 80,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated_no_report",
+      "raw": {
+        "PRDLST_NM": "비타민C 1000mg L0",
+        "BSSH_NM": "암웨이",
+        "PRDLST_REPORT_NO": null,
+        "BAR_CD": "8801000000187",
+        "PRIMARY_FNCLTY": "항산화 작용에 도움을 줄 수 있음",
+        "NTK_MTHD": "충분한 물과 함께 섭취",
+        "DAY_NTK_CNT": "1일 1회, 1회 1정",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "ec0ce7b2-0da1-4e93-9dc0-bdf9cb0aec41",
+      "externalKey": "2022010012",
+      "name": "오메가3 프리미엄 M0",
+      "brandName": "허벌라이프",
+      "manufacturerName": "허벌라이프",
+      "barcode": "8801000000204",
+      "reportNo": "2022010012",
+      "dailyDoseText": "1일 2회, 1회 1캡슐",
+      "howToTakeText": "식사와 함께 섭취",
+      "timingText": "아침·저녁 식후",
+      "minIntervalHours": 8,
+      "form": "softgel",
+      "claims": [
+        {
+          "claimText": "혈중 중성지질 개선·혈행 개선에 도움을 줄 수 있음",
+          "claimCode": "OM3-LIPID",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "EPA",
+          "amountValue": 500,
+          "amountUnit": "mg",
+          "amountText": "EPA 500mg",
+          "isPrimary": true
+        },
+        {
+          "name": "DHA",
+          "amountValue": 200,
+          "amountUnit": "mg",
+          "amountText": "DHA 200mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "726bd0e1521f5500a69f42d4c793f36ccf790b670a78624edc510e5eb426e726",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "오메가3 프리미엄 M0",
+        "BSSH_NM": "허벌라이프",
+        "PRDLST_REPORT_NO": "2022010012",
+        "BAR_CD": "8801000000204",
+        "PRIMARY_FNCLTY": "혈중 중성지질 개선·혈행 개선에 도움을 줄 수 있음",
+        "NTK_MTHD": "식사와 함께 섭취",
+        "DAY_NTK_CNT": "1일 2회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "974d1657-86e8-4e3a-b4e4-8b4ec259a957",
+      "externalKey": "2023010013",
+      "name": "프로바이오틱스 50억 N0",
+      "brandName": "화이자",
+      "manufacturerName": "센트룸",
+      "barcode": "8801000000221",
+      "reportNo": "2023010013",
+      "dailyDoseText": "1일 1회, 1회 1캡슐",
+      "howToTakeText": "실온 보관, 물과 함께",
+      "timingText": "공복 또는 식전",
+      "minIntervalHours": 24,
+      "form": "capsule",
+      "claims": [
+        {
+          "claimText": "유산균 증식 및 유해균 억제·배변 활동 원활에 도움을 줄 수 있음",
+          "claimCode": "PB-GUT",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "Lactobacillus plantarum",
+          "amountValue": 5000000000,
+          "amountUnit": "CFU",
+          "amountText": "50억 CFU",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "30e7fe3b1a3919e09b9cbcad5a70c22217684cc639d5941a132ac53699ed3e33",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "프로바이오틱스 50억 N0",
+        "BSSH_NM": "센트룸",
+        "PRDLST_REPORT_NO": "2023010013",
+        "BAR_CD": "8801000000221",
+        "PRIMARY_FNCLTY": "유산균 증식 및 유해균 억제·배변 활동 원활에 도움을 줄 수 있음",
+        "NTK_MTHD": "실온 보관, 물과 함께",
+        "DAY_NTK_CNT": "1일 1회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "165339c5-073a-4dce-a37b-95c88cd0aa08",
+      "externalKey": "2024010014",
+      "name": "멀티비타민 맨 O0",
+      "brandName": "고려은단",
+      "manufacturerName": "고려은단",
+      "barcode": null,
+      "reportNo": "2024010014",
+      "dailyDoseText": "1일 1회, 1회 1정",
+      "howToTakeText": "식사 후 섭취",
+      "timingText": "아침 식후",
+      "minIntervalHours": 24,
+      "form": "tablet",
+      "claims": [
+        {
+          "claimText": "피로 개선에 도움을 줄 수 있음",
+          "sourceSystem": "mfds_catalog"
+        },
+        {
+          "claimText": "정상적인 면역기능에 필요",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "비타민B1",
+          "amountValue": 12,
+          "amountUnit": "mg",
+          "amountText": "12mg",
+          "isPrimary": true
+        },
+        {
+          "name": "비타민B2",
+          "amountValue": 14,
+          "amountUnit": "mg",
+          "amountText": "14mg",
+          "isPrimary": false
+        },
+        {
+          "name": "아연",
+          "amountValue": 10,
+          "amountUnit": "mg",
+          "amountText": "10mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "b92436ab6ff3a1474960d9d5aa5924a0f66cb3a9ba02b0eed2b457dd1529e369",
+      "dataCompleteness": 95,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "멀티비타민 맨 O0",
+        "BSSH_NM": "고려은단",
+        "PRDLST_REPORT_NO": "2024010014",
+        "BAR_CD": null,
+        "PRIMARY_FNCLTY": "피로 개선에 도움을 줄 수 있음 / 정상적인 면역기능에 필요",
+        "NTK_MTHD": "식사 후 섭취",
+        "DAY_NTK_CNT": "1일 1회, 1회 1정",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "3403bb83-e8e3-48aa-8d23-0f52d2d61b2e",
+      "externalKey": "2010010015",
+      "name": "루테인 지아잔틴 20mg P0",
+      "brandName": "휴온스",
+      "manufacturerName": "휴온스",
+      "barcode": "8801000000255",
+      "reportNo": "2010010015",
+      "dailyDoseText": "1일 1회, 1회 1캡슐",
+      "howToTakeText": "식사와 함께",
+      "timingText": "식후",
+      "minIntervalHours": 24,
+      "form": "softgel",
+      "claims": [
+        {
+          "claimText": "눈 건강에 도움을 줄 수 있음",
+          "claimCode": "LUT-EYE",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "루테인",
+          "amountValue": 20,
+          "amountUnit": "mg",
+          "amountText": "20mg",
+          "isPrimary": true
+        },
+        {
+          "name": "지아잔틴",
+          "amountValue": 4,
+          "amountUnit": "mg",
+          "amountText": "4mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "c326786729f36a1f44adbf2db1738961781efb7079c1933346e28a1e38e9166e",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "루테인 지아잔틴 20mg P0",
+        "BSSH_NM": "휴온스",
+        "PRDLST_REPORT_NO": "2010010015",
+        "BAR_CD": "8801000000255",
+        "PRIMARY_FNCLTY": "눈 건강에 도움을 줄 수 있음",
+        "NTK_MTHD": "식사와 함께",
+        "DAY_NTK_CNT": "1일 1회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "8ccbae43-a2e3-4f14-9a4c-a2d3b252427d",
+      "externalKey": "2011010016",
+      "name": "마그네슘 400 Q0",
+      "brandName": "보령",
+      "manufacturerName": "보령",
+      "barcode": "8801000000272",
+      "reportNo": "2011010016",
+      "dailyDoseText": "1일 1회, 1회 1정",
+      "howToTakeText": "물과 함께 섭취",
+      "timingText": "저녁 식후",
+      "minIntervalHours": 24,
+      "form": "tablet",
+      "claims": [
+        {
+          "claimText": "에너지 이용·신경과 근육 기능 유지에 필요",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "산화마그네슘",
+          "amountValue": 400,
+          "amountUnit": "mg",
+          "amountText": "마그네슘으로서 400mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "c0db4bb2b63ee5a295ebe226efb669a64e7b0dd2a725739becf7d9084c927051",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "마그네슘 400 Q0",
+        "BSSH_NM": "보령",
+        "PRDLST_REPORT_NO": "2011010016",
+        "BAR_CD": "8801000000272",
+        "PRIMARY_FNCLTY": "에너지 이용·신경과 근육 기능 유지에 필요",
+        "NTK_MTHD": "물과 함께 섭취",
+        "DAY_NTK_CNT": "1일 1회, 1회 1정",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "924ec958-c07b-4b2d-9294-5db09397691f",
+      "externalKey": "2012010017",
+      "name": "밀크씨슬 간 건강 R0",
+      "brandName": "셀트리온",
+      "manufacturerName": "셀트리온스킨큐어",
+      "barcode": "8801000000289",
+      "reportNo": "2012010017",
+      "dailyDoseText": "1일 1회, 1회 1캡슐",
+      "howToTakeText": "식후 섭취",
+      "timingText": "저녁",
+      "minIntervalHours": 24,
+      "form": "capsule",
+      "claims": [
+        {
+          "claimText": "간 건강에 도움을 줄 수 있음",
+          "claimCode": "MS-LIVER",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "밀크씨슬 추출물",
+          "amountValue": 130,
+          "amountUnit": "mg",
+          "amountText": "130mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "0aa2722aefd9fe13fa503d1f195b023ee60d5d4a170205dc262ba6ef477d2025",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "밀크씨슬 간 건강 R0",
+        "BSSH_NM": "셀트리온스킨큐어",
+        "PRDLST_REPORT_NO": "2012010017",
+        "BAR_CD": "8801000000289",
+        "PRIMARY_FNCLTY": "간 건강에 도움을 줄 수 있음",
+        "NTK_MTHD": "식후 섭취",
+        "DAY_NTK_CNT": "1일 1회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "2611eb09-7543-4a0c-a7ac-e4c3f481f5d0",
+      "externalKey": "2013010018",
+      "name": "칼슘 마그네슘 비타민D S0",
+      "brandName": "풀무원",
+      "manufacturerName": "풀무원건강생활",
+      "barcode": "8801000000306",
+      "reportNo": "2013010018",
+      "dailyDoseText": "1일 2회, 1회 1정",
+      "howToTakeText": "식사와 함께",
+      "timingText": "아침·저녁 식후",
+      "minIntervalHours": 8,
+      "form": "tablet",
+      "claims": [
+        {
+          "claimText": "뼈와 치아 형성에 필요",
+          "sourceSystem": "mfds_catalog"
+        },
+        {
+          "claimText": "골다공증 발생 위험 감소에 도움을 줄 수 있음",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "칼슘",
+          "amountValue": 300,
+          "amountUnit": "mg",
+          "amountText": "300mg",
+          "isPrimary": true
+        },
+        {
+          "name": "마그네슘",
+          "amountValue": 150,
+          "amountUnit": "mg",
+          "amountText": "150mg",
+          "isPrimary": true
+        },
+        {
+          "name": "비타민D",
+          "amountValue": 10,
+          "amountUnit": "µg",
+          "amountText": "400IU",
+          "isPrimary": false
+        }
+      ],
+      "contentHash": "875c557924b67241c2711bcb9e4a3923381a882441c2e7e57eb904c512161a75",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "칼슘 마그네슘 비타민D S0",
+        "BSSH_NM": "풀무원건강생활",
+        "PRDLST_REPORT_NO": "2013010018",
+        "BAR_CD": "8801000000306",
+        "PRIMARY_FNCLTY": "뼈와 치아 형성에 필요 / 골다공증 발생 위험 감소에 도움을 줄 수 있음",
+        "NTK_MTHD": "식사와 함께",
+        "DAY_NTK_CNT": "1일 2회, 1회 1정",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "9a7ddeb2-c04c-4764-8963-487067c16d40",
+      "externalKey": "2014010019",
+      "name": "코엔자임Q10 100mg T0",
+      "brandName": "CJ",
+      "manufacturerName": "CJ웰케어",
+      "barcode": "8801000000323",
+      "reportNo": "2014010019",
+      "dailyDoseText": "1일 1회, 1회 1캡슐",
+      "howToTakeText": "식사와 함께",
+      "timingText": "아침 식후",
+      "minIntervalHours": 24,
+      "form": "softgel",
+      "claims": [
+        {
+          "claimText": "항산화 작용에 도움을 줄 수 있음",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "코엔자임Q10",
+          "amountValue": 100,
+          "amountUnit": "mg",
+          "amountText": "100mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "3ee7e3231defd23ebfee5ba782167c6f3929d49cd7749063955ae5fe6c8819d1",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "코엔자임Q10 100mg T0",
+        "BSSH_NM": "CJ웰케어",
+        "PRDLST_REPORT_NO": "2014010019",
+        "BAR_CD": "8801000000323",
+        "PRIMARY_FNCLTY": "항산화 작용에 도움을 줄 수 있음",
+        "NTK_MTHD": "식사와 함께",
+        "DAY_NTK_CNT": "1일 1회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "11b36af0-13ca-450a-88ec-fc389b1aa455",
+      "externalKey": "2015010020",
+      "name": "홍삼정 스틱 U0",
+      "brandName": "대상",
+      "manufacturerName": "대상웰라이프",
+      "barcode": "8801000000340",
+      "reportNo": "2015010020",
+      "dailyDoseText": "1일 1회, 1회 1포",
+      "howToTakeText": "그대로 또는 물에 희석",
+      "timingText": "공복 권장",
+      "minIntervalHours": 24,
+      "form": "liquid",
+      "claims": [
+        {
+          "claimText": "면역력 증진·피로 개선·혈소판 응집 억제를 통한 혈액흐름·기억력 개선·항산화에 도움을 줄 수 있음",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [],
+      "contentHash": "6e4522434a47c67f8cbbee3bbc405677e050d460cfe332100bafb8232bb4aced",
+      "dataCompleteness": 85,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated_claims_only",
+      "raw": {
+        "PRDLST_NM": "홍삼정 스틱 U0",
+        "BSSH_NM": "대상웰라이프",
+        "PRDLST_REPORT_NO": "2015010020",
+        "BAR_CD": "8801000000340",
+        "PRIMARY_FNCLTY": "면역력 증진·피로 개선·혈소판 응집 억제를 통한 혈액흐름·기억력 개선·항산화에 도움을 줄 수 있음",
+        "NTK_MTHD": "그대로 또는 물에 희석",
+        "DAY_NTK_CNT": "1일 1회, 1회 1포",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "3541d190-282c-40c9-8779-d58e801a8bac",
+      "externalKey": "2016010021",
+      "name": "비타민C 1000mg V0",
+      "brandName": "뉴트리원",
+      "manufacturerName": "뉴트리원",
+      "barcode": null,
+      "reportNo": "2016010021",
+      "dailyDoseText": "1일 1회, 1회 1정",
+      "howToTakeText": "충분한 물과 함께 섭취",
+      "timingText": "식후",
+      "minIntervalHours": 24,
+      "form": "tablet",
+      "claims": [
+        {
+          "claimText": "항산화 작용에 도움을 줄 수 있음",
+          "claimCode": "VC-ANTIOX",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "비타민C",
+          "amountValue": 1000,
+          "amountUnit": "mg",
+          "amountText": "1000mg",
+          "isPrimary": true
+        },
+        {
+          "name": "로즈힙 분말",
+          "amountValue": 50,
+          "amountUnit": "mg",
+          "amountText": "50mg",
+          "isPrimary": false
+        }
+      ],
+      "contentHash": "5d68e3122de82cb4782167d7c58ed837dd1f51a16d7e3168ccda964819fdbaad",
+      "dataCompleteness": 95,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "비타민C 1000mg V0",
+        "BSSH_NM": "뉴트리원",
+        "PRDLST_REPORT_NO": "2016010021",
+        "BAR_CD": null,
+        "PRIMARY_FNCLTY": "항산화 작용에 도움을 줄 수 있음",
+        "NTK_MTHD": "충분한 물과 함께 섭취",
+        "DAY_NTK_CNT": "1일 1회, 1회 1정",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "b2e3ae8f-af4f-42c2-a16a-590bff7732f5",
+      "externalKey": "comp:009ec12448121c06c4f28d6483b0837c",
+      "name": "오메가3 프리미엄 W0",
+      "brandName": "종근당건강",
+      "manufacturerName": "종근당건강",
+      "barcode": "8801000000374",
+      "reportNo": null,
+      "dailyDoseText": "1일 2회, 1회 1캡슐",
+      "howToTakeText": "식사와 함께 섭취",
+      "timingText": "아침·저녁 식후",
+      "minIntervalHours": 8,
+      "form": "softgel",
+      "claims": [
+        {
+          "claimText": "혈중 중성지질 개선·혈행 개선에 도움을 줄 수 있음",
+          "claimCode": "OM3-LIPID",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "EPA",
+          "amountValue": 500,
+          "amountUnit": "mg",
+          "amountText": "EPA 500mg",
+          "isPrimary": true
+        },
+        {
+          "name": "DHA",
+          "amountValue": 200,
+          "amountUnit": "mg",
+          "amountText": "DHA 200mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "e1a833336965602b4314f19af4140ebfe8d5d74473a5c641a4e384d2a8cab103",
+      "dataCompleteness": 80,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated_no_report",
+      "raw": {
+        "PRDLST_NM": "오메가3 프리미엄 W0",
+        "BSSH_NM": "종근당건강",
+        "PRDLST_REPORT_NO": null,
+        "BAR_CD": "8801000000374",
+        "PRIMARY_FNCLTY": "혈중 중성지질 개선·혈행 개선에 도움을 줄 수 있음",
+        "NTK_MTHD": "식사와 함께 섭취",
+        "DAY_NTK_CNT": "1일 2회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "3f7ee4be-52ce-46e8-83d4-bb4eb85e23b1",
+      "externalKey": "2018010023",
+      "name": "프로바이오틱스 50억 X0",
+      "brandName": "녹십자",
+      "manufacturerName": "GC녹십자",
+      "barcode": "8801000000391",
+      "reportNo": "2018010023",
+      "dailyDoseText": "1일 1회, 1회 1캡슐",
+      "howToTakeText": "실온 보관, 물과 함께",
+      "timingText": "공복 또는 식전",
+      "minIntervalHours": 24,
+      "form": "capsule",
+      "claims": [
+        {
+          "claimText": "유산균 증식 및 유해균 억제·배변 활동 원활에 도움을 줄 수 있음",
+          "claimCode": "PB-GUT",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "Lactobacillus plantarum",
+          "amountValue": 5000000000,
+          "amountUnit": "CFU",
+          "amountText": "50억 CFU",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "22d7ad56223efa81503465fd401a1004ed8c8c7d907feebdf28fdd8dcc513603",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "프로바이오틱스 50억 X0",
+        "BSSH_NM": "GC녹십자",
+        "PRDLST_REPORT_NO": "2018010023",
+        "BAR_CD": "8801000000391",
+        "PRIMARY_FNCLTY": "유산균 증식 및 유해균 억제·배변 활동 원활에 도움을 줄 수 있음",
+        "NTK_MTHD": "실온 보관, 물과 함께",
+        "DAY_NTK_CNT": "1일 1회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "0893f51f-3670-4e82-8aff-4823296e2e8a",
+      "externalKey": "2019010024",
+      "name": "멀티비타민 맨 Y0",
+      "brandName": "유한",
+      "manufacturerName": "유한양행",
+      "barcode": "8801000000408",
+      "reportNo": "2019010024",
+      "dailyDoseText": "1일 1회, 1회 1정",
+      "howToTakeText": "식사 후 섭취",
+      "timingText": "아침 식후",
+      "minIntervalHours": 24,
+      "form": "tablet",
+      "claims": [
+        {
+          "claimText": "피로 개선에 도움을 줄 수 있음",
+          "sourceSystem": "mfds_catalog"
+        },
+        {
+          "claimText": "정상적인 면역기능에 필요",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "비타민B1",
+          "amountValue": 12,
+          "amountUnit": "mg",
+          "amountText": "12mg",
+          "isPrimary": true
+        },
+        {
+          "name": "비타민B2",
+          "amountValue": 14,
+          "amountUnit": "mg",
+          "amountText": "14mg",
+          "isPrimary": false
+        },
+        {
+          "name": "아연",
+          "amountValue": 10,
+          "amountUnit": "mg",
+          "amountText": "10mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "23ab374a5a6d4c94b18b12daec3e0362e25d15ed7df2454e5011622de2f3b60a",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "멀티비타민 맨 Y0",
+        "BSSH_NM": "유한양행",
+        "PRDLST_REPORT_NO": "2019010024",
+        "BAR_CD": "8801000000408",
+        "PRIMARY_FNCLTY": "피로 개선에 도움을 줄 수 있음 / 정상적인 면역기능에 필요",
+        "NTK_MTHD": "식사 후 섭취",
+        "DAY_NTK_CNT": "1일 1회, 1회 1정",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "16b62ea5-2bcd-4e07-87f3-846cb24df270",
+      "externalKey": "2020010025",
+      "name": "루테인 지아잔틴 20mg Z0",
+      "brandName": "동국",
+      "manufacturerName": "동국제약",
+      "barcode": "8801000000425",
+      "reportNo": "2020010025",
+      "dailyDoseText": "1일 1회, 1회 1캡슐",
+      "howToTakeText": "식사와 함께",
+      "timingText": "식후",
+      "minIntervalHours": 24,
+      "form": "softgel",
+      "claims": [
+        {
+          "claimText": "눈 건강에 도움을 줄 수 있음",
+          "claimCode": "LUT-EYE",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "루테인",
+          "amountValue": 20,
+          "amountUnit": "mg",
+          "amountText": "20mg",
+          "isPrimary": true
+        },
+        {
+          "name": "지아잔틴",
+          "amountValue": 4,
+          "amountUnit": "mg",
+          "amountText": "4mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "ad95784371c512376268818d8c3cd50dac14d2df660eb9b881df046e710664c0",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "루테인 지아잔틴 20mg Z0",
+        "BSSH_NM": "동국제약",
+        "PRDLST_REPORT_NO": "2020010025",
+        "BAR_CD": "8801000000425",
+        "PRIMARY_FNCLTY": "눈 건강에 도움을 줄 수 있음",
+        "NTK_MTHD": "식사와 함께",
+        "DAY_NTK_CNT": "1일 1회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "a613ae2f-4447-430e-a8d8-e0c18ff17e3d",
+      "externalKey": "2021010026",
+      "name": "마그네슘 400 A1",
+      "brandName": "광동",
+      "manufacturerName": "광동제약",
+      "barcode": "8801000000442",
+      "reportNo": "2021010026",
+      "dailyDoseText": "1일 1회, 1회 1정",
+      "howToTakeText": "물과 함께 섭취",
+      "timingText": "저녁 식후",
+      "minIntervalHours": 24,
+      "form": "tablet",
+      "claims": [
+        {
+          "claimText": "에너지 이용·신경과 근육 기능 유지에 필요",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "산화마그네슘",
+          "amountValue": 400,
+          "amountUnit": "mg",
+          "amountText": "마그네슘으로서 400mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "ef547e8e46bbe66b39480edc54d2002479273fcdb5e37a573dccde83163d9024",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "마그네슘 400 A1",
+        "BSSH_NM": "광동제약",
+        "PRDLST_REPORT_NO": "2021010026",
+        "BAR_CD": "8801000000442",
+        "PRIMARY_FNCLTY": "에너지 이용·신경과 근육 기능 유지에 필요",
+        "NTK_MTHD": "물과 함께 섭취",
+        "DAY_NTK_CNT": "1일 1회, 1회 1정",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "fb28b124-a936-4b2a-aea8-b3416dd98c91",
+      "externalKey": "2022010027",
+      "name": "밀크씨슬 간 건강 B1",
+      "brandName": "대웅",
+      "manufacturerName": "대웅제약",
+      "barcode": "8801000000459",
+      "reportNo": "2022010027",
+      "dailyDoseText": "1일 1회, 1회 1캡슐",
+      "howToTakeText": "식후 섭취",
+      "timingText": "저녁",
+      "minIntervalHours": 24,
+      "form": "capsule",
+      "claims": [
+        {
+          "claimText": "간 건강에 도움을 줄 수 있음",
+          "claimCode": "MS-LIVER",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "밀크씨슬 추출물",
+          "amountValue": 130,
+          "amountUnit": "mg",
+          "amountText": "130mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "4bffbb9bff309da4f45bc18dfe041b8b688143afabaeb589940eaa4a3d38d29a",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "밀크씨슬 간 건강 B1",
+        "BSSH_NM": "대웅제약",
+        "PRDLST_REPORT_NO": "2022010027",
+        "BAR_CD": "8801000000459",
+        "PRIMARY_FNCLTY": "간 건강에 도움을 줄 수 있음",
+        "NTK_MTHD": "식후 섭취",
+        "DAY_NTK_CNT": "1일 1회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "3941d67a-03ba-4c0b-b5b8-c70f9999bd4d",
+      "externalKey": "2023010028",
+      "name": "칼슘 마그네슘 비타민D C1",
+      "brandName": "한미",
+      "manufacturerName": "한미약품",
+      "barcode": null,
+      "reportNo": "2023010028",
+      "dailyDoseText": "1일 2회, 1회 1정",
+      "howToTakeText": "식사와 함께",
+      "timingText": "아침·저녁 식후",
+      "minIntervalHours": 8,
+      "form": "tablet",
+      "claims": [
+        {
+          "claimText": "뼈와 치아 형성에 필요",
+          "sourceSystem": "mfds_catalog"
+        },
+        {
+          "claimText": "골다공증 발생 위험 감소에 도움을 줄 수 있음",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "칼슘",
+          "amountValue": 300,
+          "amountUnit": "mg",
+          "amountText": "300mg",
+          "isPrimary": true
+        },
+        {
+          "name": "마그네슘",
+          "amountValue": 150,
+          "amountUnit": "mg",
+          "amountText": "150mg",
+          "isPrimary": true
+        },
+        {
+          "name": "비타민D",
+          "amountValue": 10,
+          "amountUnit": "µg",
+          "amountText": "400IU",
+          "isPrimary": false
+        }
+      ],
+      "contentHash": "4fbc603b465eb784a367dd2b3c6ccd44981655f620036b570309d473b9c02223",
+      "dataCompleteness": 95,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "칼슘 마그네슘 비타민D C1",
+        "BSSH_NM": "한미약품",
+        "PRDLST_REPORT_NO": "2023010028",
+        "BAR_CD": null,
+        "PRIMARY_FNCLTY": "뼈와 치아 형성에 필요 / 골다공증 발생 위험 감소에 도움을 줄 수 있음",
+        "NTK_MTHD": "식사와 함께",
+        "DAY_NTK_CNT": "1일 2회, 1회 1정",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "23da7a15-4064-48d6-a955-cacb6774d8d6",
+      "externalKey": "2024010029",
+      "name": "코엔자임Q10 100mg D1",
+      "brandName": "일동",
+      "manufacturerName": "일동제약",
+      "barcode": "8801000000493",
+      "reportNo": "2024010029",
+      "dailyDoseText": "1일 1회, 1회 1캡슐",
+      "howToTakeText": "식사와 함께",
+      "timingText": "아침 식후",
+      "minIntervalHours": 24,
+      "form": "softgel",
+      "claims": [
+        {
+          "claimText": "항산화 작용에 도움을 줄 수 있음",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "코엔자임Q10",
+          "amountValue": 100,
+          "amountUnit": "mg",
+          "amountText": "100mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "bb2eb55941f12e1424ed897fef41dc1d6de8effef61522a1cae44236a58810a6",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "코엔자임Q10 100mg D1",
+        "BSSH_NM": "일동제약",
+        "PRDLST_REPORT_NO": "2024010029",
+        "BAR_CD": "8801000000493",
+        "PRIMARY_FNCLTY": "항산화 작용에 도움을 줄 수 있음",
+        "NTK_MTHD": "식사와 함께",
+        "DAY_NTK_CNT": "1일 1회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "c7b0a71d-4ef6-4c74-8f42-da8f140e7105",
+      "externalKey": "2010010030",
+      "name": "홍삼정 스틱 E1",
+      "brandName": "동아",
+      "manufacturerName": "동아제약",
+      "barcode": "8801000000510",
+      "reportNo": "2010010030",
+      "dailyDoseText": "1일 1회, 1회 1포",
+      "howToTakeText": "그대로 또는 물에 희석",
+      "timingText": "공복 권장",
+      "minIntervalHours": 24,
+      "form": "liquid",
+      "claims": [
+        {
+          "claimText": "면역력 증진·피로 개선·혈소판 응집 억제를 통한 혈액흐름·기억력 개선·항산화에 도움을 줄 수 있음",
+          "claimCode": "RG-MULTI",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "홍삼농축액",
+          "amountValue": 3,
+          "amountUnit": "g",
+          "amountText": "3g (진세노사이드 합 5.5mg)",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "700830ce423db329b65468962cd8bf02686d439241dc1a9712c58cb751696c1f",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "홍삼정 스틱 E1",
+        "BSSH_NM": "동아제약",
+        "PRDLST_REPORT_NO": "2010010030",
+        "BAR_CD": "8801000000510",
+        "PRIMARY_FNCLTY": "면역력 증진·피로 개선·혈소판 응집 억제를 통한 혈액흐름·기억력 개선·항산화에 도움을 줄 수 있음",
+        "NTK_MTHD": "그대로 또는 물에 희석",
+        "DAY_NTK_CNT": "1일 1회, 1회 1포",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "9e79679d-e1a1-4f34-b891-614c8dbb8eb7",
+      "externalKey": "2011010031",
+      "name": "비타민C 1000mg F1",
+      "brandName": "뉴트리라이트",
+      "manufacturerName": "암웨이",
+      "barcode": "8801000000527",
+      "reportNo": "2011010031",
+      "dailyDoseText": "1일 1회, 1회 1정",
+      "howToTakeText": "충분한 물과 함께 섭취",
+      "timingText": "식후",
+      "minIntervalHours": 24,
+      "form": "tablet",
+      "claims": [
+        {
+          "claimText": "항산화 작용에 도움을 줄 수 있음",
+          "claimCode": "VC-ANTIOX",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "비타민C",
+          "amountValue": 1000,
+          "amountUnit": "mg",
+          "amountText": "1000mg",
+          "isPrimary": true
+        },
+        {
+          "name": "로즈힙 분말",
+          "amountValue": 50,
+          "amountUnit": "mg",
+          "amountText": "50mg",
+          "isPrimary": false
+        }
+      ],
+      "contentHash": "2d36dccb7d7141f58403d6f116ef7119631b8241b74095793e8f6cf1d05bff7a",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "비타민C 1000mg F1",
+        "BSSH_NM": "암웨이",
+        "PRDLST_REPORT_NO": "2011010031",
+        "BAR_CD": "8801000000527",
+        "PRIMARY_FNCLTY": "항산화 작용에 도움을 줄 수 있음",
+        "NTK_MTHD": "충분한 물과 함께 섭취",
+        "DAY_NTK_CNT": "1일 1회, 1회 1정",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "f19bdaa4-9bc3-4aef-bfde-b898639f4270",
+      "externalKey": "2012010032",
+      "name": "오메가3 프리미엄 G1",
+      "brandName": "허벌라이프",
+      "manufacturerName": "허벌라이프",
+      "barcode": "8801000000544",
+      "reportNo": "2012010032",
+      "dailyDoseText": "1일 2회, 1회 1캡슐",
+      "howToTakeText": "식사와 함께 섭취",
+      "timingText": "아침·저녁 식후",
+      "minIntervalHours": 8,
+      "form": "softgel",
+      "claims": [
+        {
+          "claimText": "혈중 중성지질 개선·혈행 개선에 도움을 줄 수 있음",
+          "claimCode": "OM3-LIPID",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "EPA",
+          "amountValue": 500,
+          "amountUnit": "mg",
+          "amountText": "EPA 500mg",
+          "isPrimary": true
+        },
+        {
+          "name": "DHA",
+          "amountValue": 200,
+          "amountUnit": "mg",
+          "amountText": "DHA 200mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "28dd384fa6d282a6e2ff0b930c3dfd8ef7eba2a63bc16cc3e2cf6adb52a097f1",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "오메가3 프리미엄 G1",
+        "BSSH_NM": "허벌라이프",
+        "PRDLST_REPORT_NO": "2012010032",
+        "BAR_CD": "8801000000544",
+        "PRIMARY_FNCLTY": "혈중 중성지질 개선·혈행 개선에 도움을 줄 수 있음",
+        "NTK_MTHD": "식사와 함께 섭취",
+        "DAY_NTK_CNT": "1일 2회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "2bfff48a-51ca-4121-9361-9e15707b64e6",
+      "externalKey": "comp:934eae87200b28b5e3de02e049bfb294",
+      "name": "프로바이오틱스 50억 H1",
+      "brandName": "화이자",
+      "manufacturerName": "센트룸",
+      "barcode": "8801000000561",
+      "reportNo": null,
+      "dailyDoseText": "1일 1회, 1회 1캡슐",
+      "howToTakeText": "실온 보관, 물과 함께",
+      "timingText": "공복 또는 식전",
+      "minIntervalHours": 24,
+      "form": "capsule",
+      "claims": [
+        {
+          "claimText": "유산균 증식 및 유해균 억제·배변 활동 원활에 도움을 줄 수 있음",
+          "claimCode": "PB-GUT",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "Lactobacillus plantarum",
+          "amountValue": 5000000000,
+          "amountUnit": "CFU",
+          "amountText": "50억 CFU",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "4e7b16db6ddcebbbe69224c5a7573077d8d99818dffb3f88e8a881b019de8e3d",
+      "dataCompleteness": 80,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated_no_report",
+      "raw": {
+        "PRDLST_NM": "프로바이오틱스 50억 H1",
+        "BSSH_NM": "센트룸",
+        "PRDLST_REPORT_NO": null,
+        "BAR_CD": "8801000000561",
+        "PRIMARY_FNCLTY": "유산균 증식 및 유해균 억제·배변 활동 원활에 도움을 줄 수 있음",
+        "NTK_MTHD": "실온 보관, 물과 함께",
+        "DAY_NTK_CNT": "1일 1회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "1ab8edfb-e458-4c09-adc0-c4fe6dbf753a",
+      "externalKey": "2014010034",
+      "name": "멀티비타민 맨 I1",
+      "brandName": "고려은단",
+      "manufacturerName": "고려은단",
+      "barcode": "8801000000578",
+      "reportNo": "2014010034",
+      "dailyDoseText": "1일 1회, 1회 1정",
+      "howToTakeText": "식사 후 섭취",
+      "timingText": "아침 식후",
+      "minIntervalHours": 24,
+      "form": "tablet",
+      "claims": [
+        {
+          "claimText": "피로 개선에 도움을 줄 수 있음",
+          "sourceSystem": "mfds_catalog"
+        },
+        {
+          "claimText": "정상적인 면역기능에 필요",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "비타민B1",
+          "amountValue": 12,
+          "amountUnit": "mg",
+          "amountText": "12mg",
+          "isPrimary": true
+        },
+        {
+          "name": "비타민B2",
+          "amountValue": 14,
+          "amountUnit": "mg",
+          "amountText": "14mg",
+          "isPrimary": false
+        },
+        {
+          "name": "아연",
+          "amountValue": 10,
+          "amountUnit": "mg",
+          "amountText": "10mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "1307bae8667a47bc702a8088d2449eac7edb1f4fbf4502cc894a05f74bb10d97",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "멀티비타민 맨 I1",
+        "BSSH_NM": "고려은단",
+        "PRDLST_REPORT_NO": "2014010034",
+        "BAR_CD": "8801000000578",
+        "PRIMARY_FNCLTY": "피로 개선에 도움을 줄 수 있음 / 정상적인 면역기능에 필요",
+        "NTK_MTHD": "식사 후 섭취",
+        "DAY_NTK_CNT": "1일 1회, 1회 1정",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "fdf8d63d-b0f5-4408-8b58-e63c549ba70f",
+      "externalKey": "2015010035",
+      "name": "루테인 지아잔틴 20mg J1",
+      "brandName": "휴온스",
+      "manufacturerName": "휴온스",
+      "barcode": null,
+      "reportNo": "2015010035",
+      "dailyDoseText": "1일 1회, 1회 1캡슐",
+      "howToTakeText": "식사와 함께",
+      "timingText": "식후",
+      "minIntervalHours": 24,
+      "form": "softgel",
+      "claims": [
+        {
+          "claimText": "눈 건강에 도움을 줄 수 있음",
+          "claimCode": "LUT-EYE",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "루테인",
+          "amountValue": 20,
+          "amountUnit": "mg",
+          "amountText": "20mg",
+          "isPrimary": true
+        },
+        {
+          "name": "지아잔틴",
+          "amountValue": 4,
+          "amountUnit": "mg",
+          "amountText": "4mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "180490c8717d1e8e06b9f08d241f67c6882bf2d0e695d53c77206c0012640e08",
+      "dataCompleteness": 95,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "루테인 지아잔틴 20mg J1",
+        "BSSH_NM": "휴온스",
+        "PRDLST_REPORT_NO": "2015010035",
+        "BAR_CD": null,
+        "PRIMARY_FNCLTY": "눈 건강에 도움을 줄 수 있음",
+        "NTK_MTHD": "식사와 함께",
+        "DAY_NTK_CNT": "1일 1회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "6aa9a899-c906-4f38-99f2-2013ae6b0fa1",
+      "externalKey": "2016010036",
+      "name": "마그네슘 400 K1",
+      "brandName": "보령",
+      "manufacturerName": "보령",
+      "barcode": "8801000000612",
+      "reportNo": "2016010036",
+      "dailyDoseText": "1일 1회, 1회 1정",
+      "howToTakeText": "물과 함께 섭취",
+      "timingText": "저녁 식후",
+      "minIntervalHours": 24,
+      "form": "tablet",
+      "claims": [
+        {
+          "claimText": "에너지 이용·신경과 근육 기능 유지에 필요",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "산화마그네슘",
+          "amountValue": 400,
+          "amountUnit": "mg",
+          "amountText": "마그네슘으로서 400mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "3ef6be84f0960eda61caf391e28f67c60b37c208519139a42daf0b8896a0d647",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "마그네슘 400 K1",
+        "BSSH_NM": "보령",
+        "PRDLST_REPORT_NO": "2016010036",
+        "BAR_CD": "8801000000612",
+        "PRIMARY_FNCLTY": "에너지 이용·신경과 근육 기능 유지에 필요",
+        "NTK_MTHD": "물과 함께 섭취",
+        "DAY_NTK_CNT": "1일 1회, 1회 1정",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "f29b570f-de39-41b0-ad2e-ec29cae3abea",
+      "externalKey": "2017010037",
+      "name": "밀크씨슬 간 건강 L1",
+      "brandName": "셀트리온",
+      "manufacturerName": "셀트리온스킨큐어",
+      "barcode": "8801000000629",
+      "reportNo": "2017010037",
+      "dailyDoseText": "1일 1회, 1회 1캡슐",
+      "howToTakeText": "식후 섭취",
+      "timingText": "저녁",
+      "minIntervalHours": 24,
+      "form": "capsule",
+      "claims": [
+        {
+          "claimText": "간 건강에 도움을 줄 수 있음",
+          "claimCode": "MS-LIVER",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "밀크씨슬 추출물",
+          "amountValue": 130,
+          "amountUnit": "mg",
+          "amountText": "130mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "71639311e33c0d29e92b8d187137d824f38a0686d6eeabd66cb29bdad4cf8241",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "밀크씨슬 간 건강 L1",
+        "BSSH_NM": "셀트리온스킨큐어",
+        "PRDLST_REPORT_NO": "2017010037",
+        "BAR_CD": "8801000000629",
+        "PRIMARY_FNCLTY": "간 건강에 도움을 줄 수 있음",
+        "NTK_MTHD": "식후 섭취",
+        "DAY_NTK_CNT": "1일 1회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "4d7b9f0d-3312-4929-9121-ac15cb0f5dea",
+      "externalKey": "2018010038",
+      "name": "칼슘 마그네슘 비타민D M1",
+      "brandName": "풀무원",
+      "manufacturerName": "풀무원건강생활",
+      "barcode": "8801000000646",
+      "reportNo": "2018010038",
+      "dailyDoseText": "1일 2회, 1회 1정",
+      "howToTakeText": "식사와 함께",
+      "timingText": "아침·저녁 식후",
+      "minIntervalHours": 8,
+      "form": "tablet",
+      "claims": [
+        {
+          "claimText": "뼈와 치아 형성에 필요",
+          "sourceSystem": "mfds_catalog"
+        },
+        {
+          "claimText": "골다공증 발생 위험 감소에 도움을 줄 수 있음",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "칼슘",
+          "amountValue": 300,
+          "amountUnit": "mg",
+          "amountText": "300mg",
+          "isPrimary": true
+        },
+        {
+          "name": "마그네슘",
+          "amountValue": 150,
+          "amountUnit": "mg",
+          "amountText": "150mg",
+          "isPrimary": true
+        },
+        {
+          "name": "비타민D",
+          "amountValue": 10,
+          "amountUnit": "µg",
+          "amountText": "400IU",
+          "isPrimary": false
+        }
+      ],
+      "contentHash": "5a51626f5c849a609b4ebbc04702408de7d8f00de244fe3888dfa259b6f0ec4d",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "칼슘 마그네슘 비타민D M1",
+        "BSSH_NM": "풀무원건강생활",
+        "PRDLST_REPORT_NO": "2018010038",
+        "BAR_CD": "8801000000646",
+        "PRIMARY_FNCLTY": "뼈와 치아 형성에 필요 / 골다공증 발생 위험 감소에 도움을 줄 수 있음",
+        "NTK_MTHD": "식사와 함께",
+        "DAY_NTK_CNT": "1일 2회, 1회 1정",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "ca2e6fdb-57af-475c-9f64-567c04f28386",
+      "externalKey": "2019010039",
+      "name": "코엔자임Q10 100mg N1",
+      "brandName": "CJ",
+      "manufacturerName": "CJ웰케어",
+      "barcode": "8801000000663",
+      "reportNo": "2019010039",
+      "dailyDoseText": "1일 1회, 1회 1캡슐",
+      "howToTakeText": "식사와 함께",
+      "timingText": "아침 식후",
+      "minIntervalHours": 24,
+      "form": "softgel",
+      "claims": [
+        {
+          "claimText": "항산화 작용에 도움을 줄 수 있음",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "코엔자임Q10",
+          "amountValue": 100,
+          "amountUnit": "mg",
+          "amountText": "100mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "5b4164cabdb687991a0392ba888134999599947ff0149c5e8fea28551b2ff895",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "코엔자임Q10 100mg N1",
+        "BSSH_NM": "CJ웰케어",
+        "PRDLST_REPORT_NO": "2019010039",
+        "BAR_CD": "8801000000663",
+        "PRIMARY_FNCLTY": "항산화 작용에 도움을 줄 수 있음",
+        "NTK_MTHD": "식사와 함께",
+        "DAY_NTK_CNT": "1일 1회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "d715bc09-73db-4251-9592-4570ce64b83c",
+      "externalKey": "2020010040",
+      "name": "홍삼정 스틱 O1",
+      "brandName": "대상",
+      "manufacturerName": "대상웰라이프",
+      "barcode": "8801000000680",
+      "reportNo": "2020010040",
+      "dailyDoseText": "1일 1회, 1회 1포",
+      "howToTakeText": "그대로 또는 물에 희석",
+      "timingText": "공복 권장",
+      "minIntervalHours": 24,
+      "form": "liquid",
+      "claims": [
+        {
+          "claimText": "면역력 증진·피로 개선·혈소판 응집 억제를 통한 혈액흐름·기억력 개선·항산화에 도움을 줄 수 있음",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [],
+      "contentHash": "521084818bc586e8c6a32caf0e66ddc33d25bcd572b94b4903015ab7b0c06b9e",
+      "dataCompleteness": 85,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated_claims_only",
+      "raw": {
+        "PRDLST_NM": "홍삼정 스틱 O1",
+        "BSSH_NM": "대상웰라이프",
+        "PRDLST_REPORT_NO": "2020010040",
+        "BAR_CD": "8801000000680",
+        "PRIMARY_FNCLTY": "면역력 증진·피로 개선·혈소판 응집 억제를 통한 혈액흐름·기억력 개선·항산화에 도움을 줄 수 있음",
+        "NTK_MTHD": "그대로 또는 물에 희석",
+        "DAY_NTK_CNT": "1일 1회, 1회 1포",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "8af45ecc-bcb5-48f5-bba2-3244dc78e520",
+      "externalKey": "2021010041",
+      "name": "비타민C 1000mg P1",
+      "brandName": "뉴트리원",
+      "manufacturerName": "뉴트리원",
+      "barcode": "8801000000697",
+      "reportNo": "2021010041",
+      "dailyDoseText": "1일 1회, 1회 1정",
+      "howToTakeText": "충분한 물과 함께 섭취",
+      "timingText": "식후",
+      "minIntervalHours": 24,
+      "form": "tablet",
+      "claims": [
+        {
+          "claimText": "항산화 작용에 도움을 줄 수 있음",
+          "claimCode": "VC-ANTIOX",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "비타민C",
+          "amountValue": 1000,
+          "amountUnit": "mg",
+          "amountText": "1000mg",
+          "isPrimary": true
+        },
+        {
+          "name": "로즈힙 분말",
+          "amountValue": 50,
+          "amountUnit": "mg",
+          "amountText": "50mg",
+          "isPrimary": false
+        }
+      ],
+      "contentHash": "c0284b3158e2777bd89ac1f29277b1ad83dfa67c2c0ad928fc6dd6ab6cbb3aa7",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "비타민C 1000mg P1",
+        "BSSH_NM": "뉴트리원",
+        "PRDLST_REPORT_NO": "2021010041",
+        "BAR_CD": "8801000000697",
+        "PRIMARY_FNCLTY": "항산화 작용에 도움을 줄 수 있음",
+        "NTK_MTHD": "충분한 물과 함께 섭취",
+        "DAY_NTK_CNT": "1일 1회, 1회 1정",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "69b7116d-5d56-4a08-b481-c537687ddb6f",
+      "externalKey": "2022010042",
+      "name": "오메가3 프리미엄 Q1",
+      "brandName": "종근당건강",
+      "manufacturerName": "종근당건강",
+      "barcode": null,
+      "reportNo": "2022010042",
+      "dailyDoseText": "1일 2회, 1회 1캡슐",
+      "howToTakeText": "식사와 함께 섭취",
+      "timingText": "아침·저녁 식후",
+      "minIntervalHours": 8,
+      "form": "softgel",
+      "claims": [
+        {
+          "claimText": "혈중 중성지질 개선·혈행 개선에 도움을 줄 수 있음",
+          "claimCode": "OM3-LIPID",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "EPA",
+          "amountValue": 500,
+          "amountUnit": "mg",
+          "amountText": "EPA 500mg",
+          "isPrimary": true
+        },
+        {
+          "name": "DHA",
+          "amountValue": 200,
+          "amountUnit": "mg",
+          "amountText": "DHA 200mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "1339d8766e745daf18cbec21a1b8b1978e59d2269e7e23e3d5852ad714fab5f9",
+      "dataCompleteness": 95,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "오메가3 프리미엄 Q1",
+        "BSSH_NM": "종근당건강",
+        "PRDLST_REPORT_NO": "2022010042",
+        "BAR_CD": null,
+        "PRIMARY_FNCLTY": "혈중 중성지질 개선·혈행 개선에 도움을 줄 수 있음",
+        "NTK_MTHD": "식사와 함께 섭취",
+        "DAY_NTK_CNT": "1일 2회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "1c4b3023-ecb5-4777-b333-df49cd604e6a",
+      "externalKey": "2023010043",
+      "name": "프로바이오틱스 50억 R1",
+      "brandName": "녹십자",
+      "manufacturerName": "GC녹십자",
+      "barcode": "8801000000731",
+      "reportNo": "2023010043",
+      "dailyDoseText": "1일 1회, 1회 1캡슐",
+      "howToTakeText": "실온 보관, 물과 함께",
+      "timingText": "공복 또는 식전",
+      "minIntervalHours": 24,
+      "form": "capsule",
+      "claims": [
+        {
+          "claimText": "유산균 증식 및 유해균 억제·배변 활동 원활에 도움을 줄 수 있음",
+          "claimCode": "PB-GUT",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "Lactobacillus plantarum",
+          "amountValue": 5000000000,
+          "amountUnit": "CFU",
+          "amountText": "50억 CFU",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "020f57476c191955e389066701def48ab43c21b7f377826a4b8ee6420868cccf",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "프로바이오틱스 50억 R1",
+        "BSSH_NM": "GC녹십자",
+        "PRDLST_REPORT_NO": "2023010043",
+        "BAR_CD": "8801000000731",
+        "PRIMARY_FNCLTY": "유산균 증식 및 유해균 억제·배변 활동 원활에 도움을 줄 수 있음",
+        "NTK_MTHD": "실온 보관, 물과 함께",
+        "DAY_NTK_CNT": "1일 1회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "226a6743-21d9-48ce-8ca3-f2790aa7ef87",
+      "externalKey": "comp:bfbb072d17150622614a18e6b60abd9e",
+      "name": "멀티비타민 맨 S1",
+      "brandName": "유한",
+      "manufacturerName": "유한양행",
+      "barcode": "8801000000748",
+      "reportNo": null,
+      "dailyDoseText": "1일 1회, 1회 1정",
+      "howToTakeText": "식사 후 섭취",
+      "timingText": "아침 식후",
+      "minIntervalHours": 24,
+      "form": "tablet",
+      "claims": [
+        {
+          "claimText": "피로 개선에 도움을 줄 수 있음",
+          "sourceSystem": "mfds_catalog"
+        },
+        {
+          "claimText": "정상적인 면역기능에 필요",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "비타민B1",
+          "amountValue": 12,
+          "amountUnit": "mg",
+          "amountText": "12mg",
+          "isPrimary": true
+        },
+        {
+          "name": "비타민B2",
+          "amountValue": 14,
+          "amountUnit": "mg",
+          "amountText": "14mg",
+          "isPrimary": false
+        },
+        {
+          "name": "아연",
+          "amountValue": 10,
+          "amountUnit": "mg",
+          "amountText": "10mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "1e528c6c525aa7a123c832afa03b3875eb40425c4d05f4042cb8d70cc400a657",
+      "dataCompleteness": 80,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated_no_report",
+      "raw": {
+        "PRDLST_NM": "멀티비타민 맨 S1",
+        "BSSH_NM": "유한양행",
+        "PRDLST_REPORT_NO": null,
+        "BAR_CD": "8801000000748",
+        "PRIMARY_FNCLTY": "피로 개선에 도움을 줄 수 있음 / 정상적인 면역기능에 필요",
+        "NTK_MTHD": "식사 후 섭취",
+        "DAY_NTK_CNT": "1일 1회, 1회 1정",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "25175223-f935-4d9a-b9cf-2ce4195411cf",
+      "externalKey": "2010010045",
+      "name": "루테인 지아잔틴 20mg T1",
+      "brandName": "동국",
+      "manufacturerName": "동국제약",
+      "barcode": "8801000000765",
+      "reportNo": "2010010045",
+      "dailyDoseText": "1일 1회, 1회 1캡슐",
+      "howToTakeText": "식사와 함께",
+      "timingText": "식후",
+      "minIntervalHours": 24,
+      "form": "softgel",
+      "claims": [
+        {
+          "claimText": "눈 건강에 도움을 줄 수 있음",
+          "claimCode": "LUT-EYE",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "루테인",
+          "amountValue": 20,
+          "amountUnit": "mg",
+          "amountText": "20mg",
+          "isPrimary": true
+        },
+        {
+          "name": "지아잔틴",
+          "amountValue": 4,
+          "amountUnit": "mg",
+          "amountText": "4mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "7439d59b77e478ffabbd58e014f09c32aebe193826e6a0a160881f1489e6142b",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "루테인 지아잔틴 20mg T1",
+        "BSSH_NM": "동국제약",
+        "PRDLST_REPORT_NO": "2010010045",
+        "BAR_CD": "8801000000765",
+        "PRIMARY_FNCLTY": "눈 건강에 도움을 줄 수 있음",
+        "NTK_MTHD": "식사와 함께",
+        "DAY_NTK_CNT": "1일 1회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "5e3e8e43-cde8-4878-8834-a0bdba7c5e4b",
+      "externalKey": "2011010046",
+      "name": "마그네슘 400 U1",
+      "brandName": "광동",
+      "manufacturerName": "광동제약",
+      "barcode": "8801000000782",
+      "reportNo": "2011010046",
+      "dailyDoseText": "1일 1회, 1회 1정",
+      "howToTakeText": "물과 함께 섭취",
+      "timingText": "저녁 식후",
+      "minIntervalHours": 24,
+      "form": "tablet",
+      "claims": [
+        {
+          "claimText": "에너지 이용·신경과 근육 기능 유지에 필요",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "산화마그네슘",
+          "amountValue": 400,
+          "amountUnit": "mg",
+          "amountText": "마그네슘으로서 400mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "226a4e03f4692b0d234a560f7c3c53fc5d7245f9a8280af3e2be8781dd49ad5a",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "마그네슘 400 U1",
+        "BSSH_NM": "광동제약",
+        "PRDLST_REPORT_NO": "2011010046",
+        "BAR_CD": "8801000000782",
+        "PRIMARY_FNCLTY": "에너지 이용·신경과 근육 기능 유지에 필요",
+        "NTK_MTHD": "물과 함께 섭취",
+        "DAY_NTK_CNT": "1일 1회, 1회 1정",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "9ea1748d-3295-4f0e-9540-791c4bc529e1",
+      "externalKey": "2012010047",
+      "name": "밀크씨슬 간 건강 V1",
+      "brandName": "대웅",
+      "manufacturerName": "대웅제약",
+      "barcode": "8801000000799",
+      "reportNo": "2012010047",
+      "dailyDoseText": "1일 1회, 1회 1캡슐",
+      "howToTakeText": "식후 섭취",
+      "timingText": "저녁",
+      "minIntervalHours": 24,
+      "form": "capsule",
+      "claims": [
+        {
+          "claimText": "간 건강에 도움을 줄 수 있음",
+          "claimCode": "MS-LIVER",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "밀크씨슬 추출물",
+          "amountValue": 130,
+          "amountUnit": "mg",
+          "amountText": "130mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "d590939c1ffb60a12832dcd1045333c71ea219c07116a1431b49f7a2e2df9a21",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "밀크씨슬 간 건강 V1",
+        "BSSH_NM": "대웅제약",
+        "PRDLST_REPORT_NO": "2012010047",
+        "BAR_CD": "8801000000799",
+        "PRIMARY_FNCLTY": "간 건강에 도움을 줄 수 있음",
+        "NTK_MTHD": "식후 섭취",
+        "DAY_NTK_CNT": "1일 1회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "02b735e5-5901-422b-aaa1-64ae84104ea0",
+      "externalKey": "2013010048",
+      "name": "칼슘 마그네슘 비타민D W1",
+      "brandName": "한미",
+      "manufacturerName": "한미약품",
+      "barcode": "8801000000816",
+      "reportNo": "2013010048",
+      "dailyDoseText": "1일 2회, 1회 1정",
+      "howToTakeText": "식사와 함께",
+      "timingText": "아침·저녁 식후",
+      "minIntervalHours": 8,
+      "form": "tablet",
+      "claims": [
+        {
+          "claimText": "뼈와 치아 형성에 필요",
+          "sourceSystem": "mfds_catalog"
+        },
+        {
+          "claimText": "골다공증 발생 위험 감소에 도움을 줄 수 있음",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "칼슘",
+          "amountValue": 300,
+          "amountUnit": "mg",
+          "amountText": "300mg",
+          "isPrimary": true
+        },
+        {
+          "name": "마그네슘",
+          "amountValue": 150,
+          "amountUnit": "mg",
+          "amountText": "150mg",
+          "isPrimary": true
+        },
+        {
+          "name": "비타민D",
+          "amountValue": 10,
+          "amountUnit": "µg",
+          "amountText": "400IU",
+          "isPrimary": false
+        }
+      ],
+      "contentHash": "db68287076bcd5bdb007a1e31a9004f7d1229a28ec489a85d12c5844ce8deb85",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "칼슘 마그네슘 비타민D W1",
+        "BSSH_NM": "한미약품",
+        "PRDLST_REPORT_NO": "2013010048",
+        "BAR_CD": "8801000000816",
+        "PRIMARY_FNCLTY": "뼈와 치아 형성에 필요 / 골다공증 발생 위험 감소에 도움을 줄 수 있음",
+        "NTK_MTHD": "식사와 함께",
+        "DAY_NTK_CNT": "1일 2회, 1회 1정",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "1fbd3b2c-85c8-433e-b3e9-97370fc1c2c5",
+      "externalKey": "2014010049",
+      "name": "코엔자임Q10 100mg X1",
+      "brandName": "일동",
+      "manufacturerName": "일동제약",
+      "barcode": null,
+      "reportNo": "2014010049",
+      "dailyDoseText": "1일 1회, 1회 1캡슐",
+      "howToTakeText": "식사와 함께",
+      "timingText": "아침 식후",
+      "minIntervalHours": 24,
+      "form": "softgel",
+      "claims": [
+        {
+          "claimText": "항산화 작용에 도움을 줄 수 있음",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "코엔자임Q10",
+          "amountValue": 100,
+          "amountUnit": "mg",
+          "amountText": "100mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "b718239988bc33f1a6cbaea9fc99932ba416c432317e84eb1498f689da6c3491",
+      "dataCompleteness": 95,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "코엔자임Q10 100mg X1",
+        "BSSH_NM": "일동제약",
+        "PRDLST_REPORT_NO": "2014010049",
+        "BAR_CD": null,
+        "PRIMARY_FNCLTY": "항산화 작용에 도움을 줄 수 있음",
+        "NTK_MTHD": "식사와 함께",
+        "DAY_NTK_CNT": "1일 1회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "7bd98661-9c71-4047-8a69-27f0319e6e3a",
+      "externalKey": "2015010050",
+      "name": "홍삼정 스틱 Y1",
+      "brandName": "동아",
+      "manufacturerName": "동아제약",
+      "barcode": "8801000000850",
+      "reportNo": "2015010050",
+      "dailyDoseText": "1일 1회, 1회 1포",
+      "howToTakeText": "그대로 또는 물에 희석",
+      "timingText": "공복 권장",
+      "minIntervalHours": 24,
+      "form": "liquid",
+      "claims": [
+        {
+          "claimText": "면역력 증진·피로 개선·혈소판 응집 억제를 통한 혈액흐름·기억력 개선·항산화에 도움을 줄 수 있음",
+          "claimCode": "RG-MULTI",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "홍삼농축액",
+          "amountValue": 3,
+          "amountUnit": "g",
+          "amountText": "3g (진세노사이드 합 5.5mg)",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "155b0d1adc06e1ef385541d615df7a93e66a167e2acdf314bea9cd5e7209cb85",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "홍삼정 스틱 Y1",
+        "BSSH_NM": "동아제약",
+        "PRDLST_REPORT_NO": "2015010050",
+        "BAR_CD": "8801000000850",
+        "PRIMARY_FNCLTY": "면역력 증진·피로 개선·혈소판 응집 억제를 통한 혈액흐름·기억력 개선·항산화에 도움을 줄 수 있음",
+        "NTK_MTHD": "그대로 또는 물에 희석",
+        "DAY_NTK_CNT": "1일 1회, 1회 1포",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "9d0b2bba-fbf8-4107-96d7-56b046e38a72",
+      "externalKey": "2016010051",
+      "name": "비타민C 1000mg Z1",
+      "brandName": "뉴트리라이트",
+      "manufacturerName": "암웨이",
+      "barcode": "8801000000867",
+      "reportNo": "2016010051",
+      "dailyDoseText": "1일 1회, 1회 1정",
+      "howToTakeText": "충분한 물과 함께 섭취",
+      "timingText": "식후",
+      "minIntervalHours": 24,
+      "form": "tablet",
+      "claims": [
+        {
+          "claimText": "항산화 작용에 도움을 줄 수 있음",
+          "claimCode": "VC-ANTIOX",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "비타민C",
+          "amountValue": 1000,
+          "amountUnit": "mg",
+          "amountText": "1000mg",
+          "isPrimary": true
+        },
+        {
+          "name": "로즈힙 분말",
+          "amountValue": 50,
+          "amountUnit": "mg",
+          "amountText": "50mg",
+          "isPrimary": false
+        }
+      ],
+      "contentHash": "e7b99934b74f7dd723e0b90fdc921df907a0d311f80389d5afd2a4a3ea8d76fa",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "비타민C 1000mg Z1",
+        "BSSH_NM": "암웨이",
+        "PRDLST_REPORT_NO": "2016010051",
+        "BAR_CD": "8801000000867",
+        "PRIMARY_FNCLTY": "항산화 작용에 도움을 줄 수 있음",
+        "NTK_MTHD": "충분한 물과 함께 섭취",
+        "DAY_NTK_CNT": "1일 1회, 1회 1정",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "3c0296c9-427c-4c10-91c8-f782f78c3956",
+      "externalKey": "2017010052",
+      "name": "오메가3 프리미엄 A2",
+      "brandName": "허벌라이프",
+      "manufacturerName": "허벌라이프",
+      "barcode": "8801000000884",
+      "reportNo": "2017010052",
+      "dailyDoseText": "1일 2회, 1회 1캡슐",
+      "howToTakeText": "식사와 함께 섭취",
+      "timingText": "아침·저녁 식후",
+      "minIntervalHours": 8,
+      "form": "softgel",
+      "claims": [
+        {
+          "claimText": "혈중 중성지질 개선·혈행 개선에 도움을 줄 수 있음",
+          "claimCode": "OM3-LIPID",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "EPA",
+          "amountValue": 500,
+          "amountUnit": "mg",
+          "amountText": "EPA 500mg",
+          "isPrimary": true
+        },
+        {
+          "name": "DHA",
+          "amountValue": 200,
+          "amountUnit": "mg",
+          "amountText": "DHA 200mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "8ce5dfad31a0d39decd2a7a5fe5f29506414f45eba1df07ae23f8c453b8967e9",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "오메가3 프리미엄 A2",
+        "BSSH_NM": "허벌라이프",
+        "PRDLST_REPORT_NO": "2017010052",
+        "BAR_CD": "8801000000884",
+        "PRIMARY_FNCLTY": "혈중 중성지질 개선·혈행 개선에 도움을 줄 수 있음",
+        "NTK_MTHD": "식사와 함께 섭취",
+        "DAY_NTK_CNT": "1일 2회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "81fbbe9a-e35e-4439-9af3-dd98c4c18b7f",
+      "externalKey": "2018010053",
+      "name": "프로바이오틱스 50억 B2",
+      "brandName": "화이자",
+      "manufacturerName": "센트룸",
+      "barcode": "8801000000901",
+      "reportNo": "2018010053",
+      "dailyDoseText": "1일 1회, 1회 1캡슐",
+      "howToTakeText": "실온 보관, 물과 함께",
+      "timingText": "공복 또는 식전",
+      "minIntervalHours": 24,
+      "form": "capsule",
+      "claims": [
+        {
+          "claimText": "유산균 증식 및 유해균 억제·배변 활동 원활에 도움을 줄 수 있음",
+          "claimCode": "PB-GUT",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "Lactobacillus plantarum",
+          "amountValue": 5000000000,
+          "amountUnit": "CFU",
+          "amountText": "50억 CFU",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "4b776fd4af9f12c988636f47ab27eb4528d14c17717a29353e417409ce9f5197",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "프로바이오틱스 50억 B2",
+        "BSSH_NM": "센트룸",
+        "PRDLST_REPORT_NO": "2018010053",
+        "BAR_CD": "8801000000901",
+        "PRIMARY_FNCLTY": "유산균 증식 및 유해균 억제·배변 활동 원활에 도움을 줄 수 있음",
+        "NTK_MTHD": "실온 보관, 물과 함께",
+        "DAY_NTK_CNT": "1일 1회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "7e95cf5d-8d36-4253-a92d-21ba038d4670",
+      "externalKey": "2019010054",
+      "name": "멀티비타민 맨 C2",
+      "brandName": "고려은단",
+      "manufacturerName": "고려은단",
+      "barcode": "8801000000918",
+      "reportNo": "2019010054",
+      "dailyDoseText": "1일 1회, 1회 1정",
+      "howToTakeText": "식사 후 섭취",
+      "timingText": "아침 식후",
+      "minIntervalHours": 24,
+      "form": "tablet",
+      "claims": [
+        {
+          "claimText": "피로 개선에 도움을 줄 수 있음",
+          "sourceSystem": "mfds_catalog"
+        },
+        {
+          "claimText": "정상적인 면역기능에 필요",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "비타민B1",
+          "amountValue": 12,
+          "amountUnit": "mg",
+          "amountText": "12mg",
+          "isPrimary": true
+        },
+        {
+          "name": "비타민B2",
+          "amountValue": 14,
+          "amountUnit": "mg",
+          "amountText": "14mg",
+          "isPrimary": false
+        },
+        {
+          "name": "아연",
+          "amountValue": 10,
+          "amountUnit": "mg",
+          "amountText": "10mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "036c4b6fa3bde702e0e0d1f3953f51873d270145fa5a2efcc6922b61acff4860",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "멀티비타민 맨 C2",
+        "BSSH_NM": "고려은단",
+        "PRDLST_REPORT_NO": "2019010054",
+        "BAR_CD": "8801000000918",
+        "PRIMARY_FNCLTY": "피로 개선에 도움을 줄 수 있음 / 정상적인 면역기능에 필요",
+        "NTK_MTHD": "식사 후 섭취",
+        "DAY_NTK_CNT": "1일 1회, 1회 1정",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "48fbc6b0-35ce-4814-ad2a-0ded9deaa7ff",
+      "externalKey": "comp:485ca33a9a35bcee4cc5caaa182142d0",
+      "name": "루테인 지아잔틴 20mg D2",
+      "brandName": "휴온스",
+      "manufacturerName": "휴온스",
+      "barcode": "8801000000935",
+      "reportNo": null,
+      "dailyDoseText": "1일 1회, 1회 1캡슐",
+      "howToTakeText": "식사와 함께",
+      "timingText": "식후",
+      "minIntervalHours": 24,
+      "form": "softgel",
+      "claims": [
+        {
+          "claimText": "눈 건강에 도움을 줄 수 있음",
+          "claimCode": "LUT-EYE",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "루테인",
+          "amountValue": 20,
+          "amountUnit": "mg",
+          "amountText": "20mg",
+          "isPrimary": true
+        },
+        {
+          "name": "지아잔틴",
+          "amountValue": 4,
+          "amountUnit": "mg",
+          "amountText": "4mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "3bb37986b054ec751e34f346e58fe849b6b90ae95df07cb4c8a4af6ea6ad7841",
+      "dataCompleteness": 80,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated_no_report",
+      "raw": {
+        "PRDLST_NM": "루테인 지아잔틴 20mg D2",
+        "BSSH_NM": "휴온스",
+        "PRDLST_REPORT_NO": null,
+        "BAR_CD": "8801000000935",
+        "PRIMARY_FNCLTY": "눈 건강에 도움을 줄 수 있음",
+        "NTK_MTHD": "식사와 함께",
+        "DAY_NTK_CNT": "1일 1회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "ae518ef4-bd04-42dc-9508-74f55785b472",
+      "externalKey": "2021010056",
+      "name": "마그네슘 400 E2",
+      "brandName": "보령",
+      "manufacturerName": "보령",
+      "barcode": null,
+      "reportNo": "2021010056",
+      "dailyDoseText": "1일 1회, 1회 1정",
+      "howToTakeText": "물과 함께 섭취",
+      "timingText": "저녁 식후",
+      "minIntervalHours": 24,
+      "form": "tablet",
+      "claims": [
+        {
+          "claimText": "에너지 이용·신경과 근육 기능 유지에 필요",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "산화마그네슘",
+          "amountValue": 400,
+          "amountUnit": "mg",
+          "amountText": "마그네슘으로서 400mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "2e0df752de11d366f7dc78ae3eeb1bb2bc57206c67cdcad69355742fb0404c1b",
+      "dataCompleteness": 95,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "마그네슘 400 E2",
+        "BSSH_NM": "보령",
+        "PRDLST_REPORT_NO": "2021010056",
+        "BAR_CD": null,
+        "PRIMARY_FNCLTY": "에너지 이용·신경과 근육 기능 유지에 필요",
+        "NTK_MTHD": "물과 함께 섭취",
+        "DAY_NTK_CNT": "1일 1회, 1회 1정",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "09220fdc-7a35-466d-b862-e78d9ecef43f",
+      "externalKey": "2022010057",
+      "name": "밀크씨슬 간 건강 F2",
+      "brandName": "셀트리온",
+      "manufacturerName": "셀트리온스킨큐어",
+      "barcode": "8801000000969",
+      "reportNo": "2022010057",
+      "dailyDoseText": "1일 1회, 1회 1캡슐",
+      "howToTakeText": "식후 섭취",
+      "timingText": "저녁",
+      "minIntervalHours": 24,
+      "form": "capsule",
+      "claims": [
+        {
+          "claimText": "간 건강에 도움을 줄 수 있음",
+          "claimCode": "MS-LIVER",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "밀크씨슬 추출물",
+          "amountValue": 130,
+          "amountUnit": "mg",
+          "amountText": "130mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "b0eeb63197eb93ab9cc236a3bc41ceeb0adc9564377e4501bc99ec3afa4baf33",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "밀크씨슬 간 건강 F2",
+        "BSSH_NM": "셀트리온스킨큐어",
+        "PRDLST_REPORT_NO": "2022010057",
+        "BAR_CD": "8801000000969",
+        "PRIMARY_FNCLTY": "간 건강에 도움을 줄 수 있음",
+        "NTK_MTHD": "식후 섭취",
+        "DAY_NTK_CNT": "1일 1회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "5f7ee360-a6ae-4caf-8938-afd714245dfb",
+      "externalKey": "2023010058",
+      "name": "칼슘 마그네슘 비타민D G2",
+      "brandName": "풀무원",
+      "manufacturerName": "풀무원건강생활",
+      "barcode": "8801000000986",
+      "reportNo": "2023010058",
+      "dailyDoseText": "1일 2회, 1회 1정",
+      "howToTakeText": "식사와 함께",
+      "timingText": "아침·저녁 식후",
+      "minIntervalHours": 8,
+      "form": "tablet",
+      "claims": [
+        {
+          "claimText": "뼈와 치아 형성에 필요",
+          "sourceSystem": "mfds_catalog"
+        },
+        {
+          "claimText": "골다공증 발생 위험 감소에 도움을 줄 수 있음",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "칼슘",
+          "amountValue": 300,
+          "amountUnit": "mg",
+          "amountText": "300mg",
+          "isPrimary": true
+        },
+        {
+          "name": "마그네슘",
+          "amountValue": 150,
+          "amountUnit": "mg",
+          "amountText": "150mg",
+          "isPrimary": true
+        },
+        {
+          "name": "비타민D",
+          "amountValue": 10,
+          "amountUnit": "µg",
+          "amountText": "400IU",
+          "isPrimary": false
+        }
+      ],
+      "contentHash": "fcdbcae46e6bd76d456b832cf32788afdd02bf17ff6a7e71868a7cd61d22acb0",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "칼슘 마그네슘 비타민D G2",
+        "BSSH_NM": "풀무원건강생활",
+        "PRDLST_REPORT_NO": "2023010058",
+        "BAR_CD": "8801000000986",
+        "PRIMARY_FNCLTY": "뼈와 치아 형성에 필요 / 골다공증 발생 위험 감소에 도움을 줄 수 있음",
+        "NTK_MTHD": "식사와 함께",
+        "DAY_NTK_CNT": "1일 2회, 1회 1정",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "b07a1e70-4863-4f17-b378-4f40ea469537",
+      "externalKey": "2024010059",
+      "name": "코엔자임Q10 100mg H2",
+      "brandName": "CJ",
+      "manufacturerName": "CJ웰케어",
+      "barcode": "8801000001003",
+      "reportNo": "2024010059",
+      "dailyDoseText": "1일 1회, 1회 1캡슐",
+      "howToTakeText": "식사와 함께",
+      "timingText": "아침 식후",
+      "minIntervalHours": 24,
+      "form": "softgel",
+      "claims": [
+        {
+          "claimText": "항산화 작용에 도움을 줄 수 있음",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "코엔자임Q10",
+          "amountValue": 100,
+          "amountUnit": "mg",
+          "amountText": "100mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "1280babaa7cac7259d6444b59ded5964d5490da8c74dea1ef2183aa0a9596713",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "코엔자임Q10 100mg H2",
+        "BSSH_NM": "CJ웰케어",
+        "PRDLST_REPORT_NO": "2024010059",
+        "BAR_CD": "8801000001003",
+        "PRIMARY_FNCLTY": "항산화 작용에 도움을 줄 수 있음",
+        "NTK_MTHD": "식사와 함께",
+        "DAY_NTK_CNT": "1일 1회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "48e3329d-d179-4ce2-8841-359628f05b51",
+      "externalKey": "2010010060",
+      "name": "홍삼정 스틱 I2",
+      "brandName": "대상",
+      "manufacturerName": "대상웰라이프",
+      "barcode": "8801000001020",
+      "reportNo": "2010010060",
+      "dailyDoseText": "1일 1회, 1회 1포",
+      "howToTakeText": "그대로 또는 물에 희석",
+      "timingText": "공복 권장",
+      "minIntervalHours": 24,
+      "form": "liquid",
+      "claims": [
+        {
+          "claimText": "면역력 증진·피로 개선·혈소판 응집 억제를 통한 혈액흐름·기억력 개선·항산화에 도움을 줄 수 있음",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [],
+      "contentHash": "c850bb1f5d8f783b559802be24794fe313a581c3a82605eb3b7611901660cce6",
+      "dataCompleteness": 85,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated_claims_only",
+      "raw": {
+        "PRDLST_NM": "홍삼정 스틱 I2",
+        "BSSH_NM": "대상웰라이프",
+        "PRDLST_REPORT_NO": "2010010060",
+        "BAR_CD": "8801000001020",
+        "PRIMARY_FNCLTY": "면역력 증진·피로 개선·혈소판 응집 억제를 통한 혈액흐름·기억력 개선·항산화에 도움을 줄 수 있음",
+        "NTK_MTHD": "그대로 또는 물에 희석",
+        "DAY_NTK_CNT": "1일 1회, 1회 1포",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "17c5567f-56fa-4b77-878b-eb520c81539a",
+      "externalKey": "2011010061",
+      "name": "비타민C 1000mg J2",
+      "brandName": "뉴트리원",
+      "manufacturerName": "뉴트리원",
+      "barcode": "8801000001037",
+      "reportNo": "2011010061",
+      "dailyDoseText": "1일 1회, 1회 1정",
+      "howToTakeText": "충분한 물과 함께 섭취",
+      "timingText": "식후",
+      "minIntervalHours": 24,
+      "form": "tablet",
+      "claims": [
+        {
+          "claimText": "항산화 작용에 도움을 줄 수 있음",
+          "claimCode": "VC-ANTIOX",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "비타민C",
+          "amountValue": 1000,
+          "amountUnit": "mg",
+          "amountText": "1000mg",
+          "isPrimary": true
+        },
+        {
+          "name": "로즈힙 분말",
+          "amountValue": 50,
+          "amountUnit": "mg",
+          "amountText": "50mg",
+          "isPrimary": false
+        }
+      ],
+      "contentHash": "cf2666fce1811927919eb3491fff1e1fead28a378ea1313e92d9a03a9efced9e",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "비타민C 1000mg J2",
+        "BSSH_NM": "뉴트리원",
+        "PRDLST_REPORT_NO": "2011010061",
+        "BAR_CD": "8801000001037",
+        "PRIMARY_FNCLTY": "항산화 작용에 도움을 줄 수 있음",
+        "NTK_MTHD": "충분한 물과 함께 섭취",
+        "DAY_NTK_CNT": "1일 1회, 1회 1정",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "4acde497-b128-4c35-b19f-f5ff8efd1093",
+      "externalKey": "2012010062",
+      "name": "오메가3 프리미엄 K2",
+      "brandName": "종근당건강",
+      "manufacturerName": "종근당건강",
+      "barcode": "8801000001054",
+      "reportNo": "2012010062",
+      "dailyDoseText": "1일 2회, 1회 1캡슐",
+      "howToTakeText": "식사와 함께 섭취",
+      "timingText": "아침·저녁 식후",
+      "minIntervalHours": 8,
+      "form": "softgel",
+      "claims": [
+        {
+          "claimText": "혈중 중성지질 개선·혈행 개선에 도움을 줄 수 있음",
+          "claimCode": "OM3-LIPID",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "EPA",
+          "amountValue": 500,
+          "amountUnit": "mg",
+          "amountText": "EPA 500mg",
+          "isPrimary": true
+        },
+        {
+          "name": "DHA",
+          "amountValue": 200,
+          "amountUnit": "mg",
+          "amountText": "DHA 200mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "0636b0d6ff755f3a2fa86a8c41037a7b393cdc73ca88b52735a7e73a8eb95145",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "오메가3 프리미엄 K2",
+        "BSSH_NM": "종근당건강",
+        "PRDLST_REPORT_NO": "2012010062",
+        "BAR_CD": "8801000001054",
+        "PRIMARY_FNCLTY": "혈중 중성지질 개선·혈행 개선에 도움을 줄 수 있음",
+        "NTK_MTHD": "식사와 함께 섭취",
+        "DAY_NTK_CNT": "1일 2회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "f174827e-385e-4dae-96c6-d79dd09595f4",
+      "externalKey": "2013010063",
+      "name": "프로바이오틱스 50억 L2",
+      "brandName": "녹십자",
+      "manufacturerName": "GC녹십자",
+      "barcode": null,
+      "reportNo": "2013010063",
+      "dailyDoseText": "1일 1회, 1회 1캡슐",
+      "howToTakeText": "실온 보관, 물과 함께",
+      "timingText": "공복 또는 식전",
+      "minIntervalHours": 24,
+      "form": "capsule",
+      "claims": [
+        {
+          "claimText": "유산균 증식 및 유해균 억제·배변 활동 원활에 도움을 줄 수 있음",
+          "claimCode": "PB-GUT",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "Lactobacillus plantarum",
+          "amountValue": 5000000000,
+          "amountUnit": "CFU",
+          "amountText": "50억 CFU",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "63e4a24c2225455fa710a17772824dc6c87c67611aa822414f257a0811d1e967",
+      "dataCompleteness": 95,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "프로바이오틱스 50억 L2",
+        "BSSH_NM": "GC녹십자",
+        "PRDLST_REPORT_NO": "2013010063",
+        "BAR_CD": null,
+        "PRIMARY_FNCLTY": "유산균 증식 및 유해균 억제·배변 활동 원활에 도움을 줄 수 있음",
+        "NTK_MTHD": "실온 보관, 물과 함께",
+        "DAY_NTK_CNT": "1일 1회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "b6dd7841-38a3-4f4a-9e8d-091fe3d73f6b",
+      "externalKey": "2014010064",
+      "name": "멀티비타민 맨 M2",
+      "brandName": "유한",
+      "manufacturerName": "유한양행",
+      "barcode": "8801000001088",
+      "reportNo": "2014010064",
+      "dailyDoseText": "1일 1회, 1회 1정",
+      "howToTakeText": "식사 후 섭취",
+      "timingText": "아침 식후",
+      "minIntervalHours": 24,
+      "form": "tablet",
+      "claims": [
+        {
+          "claimText": "피로 개선에 도움을 줄 수 있음",
+          "sourceSystem": "mfds_catalog"
+        },
+        {
+          "claimText": "정상적인 면역기능에 필요",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "비타민B1",
+          "amountValue": 12,
+          "amountUnit": "mg",
+          "amountText": "12mg",
+          "isPrimary": true
+        },
+        {
+          "name": "비타민B2",
+          "amountValue": 14,
+          "amountUnit": "mg",
+          "amountText": "14mg",
+          "isPrimary": false
+        },
+        {
+          "name": "아연",
+          "amountValue": 10,
+          "amountUnit": "mg",
+          "amountText": "10mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "497bd37b7e1fa8def03b8c37d35a2b8275705cfc04334b91091dc78bde553c69",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "멀티비타민 맨 M2",
+        "BSSH_NM": "유한양행",
+        "PRDLST_REPORT_NO": "2014010064",
+        "BAR_CD": "8801000001088",
+        "PRIMARY_FNCLTY": "피로 개선에 도움을 줄 수 있음 / 정상적인 면역기능에 필요",
+        "NTK_MTHD": "식사 후 섭취",
+        "DAY_NTK_CNT": "1일 1회, 1회 1정",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "8e59b9da-9d6c-422d-a7c5-5e69e6f5615d",
+      "externalKey": "2015010065",
+      "name": "루테인 지아잔틴 20mg N2",
+      "brandName": "동국",
+      "manufacturerName": "동국제약",
+      "barcode": "8801000001105",
+      "reportNo": "2015010065",
+      "dailyDoseText": "1일 1회, 1회 1캡슐",
+      "howToTakeText": "식사와 함께",
+      "timingText": "식후",
+      "minIntervalHours": 24,
+      "form": "softgel",
+      "claims": [
+        {
+          "claimText": "눈 건강에 도움을 줄 수 있음",
+          "claimCode": "LUT-EYE",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "루테인",
+          "amountValue": 20,
+          "amountUnit": "mg",
+          "amountText": "20mg",
+          "isPrimary": true
+        },
+        {
+          "name": "지아잔틴",
+          "amountValue": 4,
+          "amountUnit": "mg",
+          "amountText": "4mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "345093021cdd433e7569b35b5f1cd6c8432b87e9c200d47de2621c7508fdb562",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "루테인 지아잔틴 20mg N2",
+        "BSSH_NM": "동국제약",
+        "PRDLST_REPORT_NO": "2015010065",
+        "BAR_CD": "8801000001105",
+        "PRIMARY_FNCLTY": "눈 건강에 도움을 줄 수 있음",
+        "NTK_MTHD": "식사와 함께",
+        "DAY_NTK_CNT": "1일 1회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "02250304-53ba-4bfd-912a-797756421611",
+      "externalKey": "comp:36209080c76a245b86fbeef99afb7619",
+      "name": "마그네슘 400 O2",
+      "brandName": "광동",
+      "manufacturerName": "광동제약",
+      "barcode": "8801000001122",
+      "reportNo": null,
+      "dailyDoseText": "1일 1회, 1회 1정",
+      "howToTakeText": "물과 함께 섭취",
+      "timingText": "저녁 식후",
+      "minIntervalHours": 24,
+      "form": "tablet",
+      "claims": [
+        {
+          "claimText": "에너지 이용·신경과 근육 기능 유지에 필요",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "산화마그네슘",
+          "amountValue": 400,
+          "amountUnit": "mg",
+          "amountText": "마그네슘으로서 400mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "9758b5728d361563a63068a5bc2b3c7ed0e7ada4e1701ada0e18b19b76412899",
+      "dataCompleteness": 80,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated_no_report",
+      "raw": {
+        "PRDLST_NM": "마그네슘 400 O2",
+        "BSSH_NM": "광동제약",
+        "PRDLST_REPORT_NO": null,
+        "BAR_CD": "8801000001122",
+        "PRIMARY_FNCLTY": "에너지 이용·신경과 근육 기능 유지에 필요",
+        "NTK_MTHD": "물과 함께 섭취",
+        "DAY_NTK_CNT": "1일 1회, 1회 1정",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "1147fe86-dcd4-46f0-aae2-5105b3df782f",
+      "externalKey": "2017010067",
+      "name": "밀크씨슬 간 건강 P2",
+      "brandName": "대웅",
+      "manufacturerName": "대웅제약",
+      "barcode": "8801000001139",
+      "reportNo": "2017010067",
+      "dailyDoseText": "1일 1회, 1회 1캡슐",
+      "howToTakeText": "식후 섭취",
+      "timingText": "저녁",
+      "minIntervalHours": 24,
+      "form": "capsule",
+      "claims": [
+        {
+          "claimText": "간 건강에 도움을 줄 수 있음",
+          "claimCode": "MS-LIVER",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "밀크씨슬 추출물",
+          "amountValue": 130,
+          "amountUnit": "mg",
+          "amountText": "130mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "ddcdd4bdb22880dbf98082f454168fea3f85edca5a884bd6d7b73dd3ac1dd90d",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "밀크씨슬 간 건강 P2",
+        "BSSH_NM": "대웅제약",
+        "PRDLST_REPORT_NO": "2017010067",
+        "BAR_CD": "8801000001139",
+        "PRIMARY_FNCLTY": "간 건강에 도움을 줄 수 있음",
+        "NTK_MTHD": "식후 섭취",
+        "DAY_NTK_CNT": "1일 1회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "5dd50df5-c5e4-42e2-bddb-ea9b8998a976",
+      "externalKey": "2018010068",
+      "name": "칼슘 마그네슘 비타민D Q2",
+      "brandName": "한미",
+      "manufacturerName": "한미약품",
+      "barcode": "8801000001156",
+      "reportNo": "2018010068",
+      "dailyDoseText": "1일 2회, 1회 1정",
+      "howToTakeText": "식사와 함께",
+      "timingText": "아침·저녁 식후",
+      "minIntervalHours": 8,
+      "form": "tablet",
+      "claims": [
+        {
+          "claimText": "뼈와 치아 형성에 필요",
+          "sourceSystem": "mfds_catalog"
+        },
+        {
+          "claimText": "골다공증 발생 위험 감소에 도움을 줄 수 있음",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "칼슘",
+          "amountValue": 300,
+          "amountUnit": "mg",
+          "amountText": "300mg",
+          "isPrimary": true
+        },
+        {
+          "name": "마그네슘",
+          "amountValue": 150,
+          "amountUnit": "mg",
+          "amountText": "150mg",
+          "isPrimary": true
+        },
+        {
+          "name": "비타민D",
+          "amountValue": 10,
+          "amountUnit": "µg",
+          "amountText": "400IU",
+          "isPrimary": false
+        }
+      ],
+      "contentHash": "fd6b9ce63e4aaf3b13d1e9b014245c70517f783cc159e9175c73983093bed701",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "칼슘 마그네슘 비타민D Q2",
+        "BSSH_NM": "한미약품",
+        "PRDLST_REPORT_NO": "2018010068",
+        "BAR_CD": "8801000001156",
+        "PRIMARY_FNCLTY": "뼈와 치아 형성에 필요 / 골다공증 발생 위험 감소에 도움을 줄 수 있음",
+        "NTK_MTHD": "식사와 함께",
+        "DAY_NTK_CNT": "1일 2회, 1회 1정",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "846a77a4-a439-4c86-8f83-24105b428dad",
+      "externalKey": "2019010069",
+      "name": "코엔자임Q10 100mg R2",
+      "brandName": "일동",
+      "manufacturerName": "일동제약",
+      "barcode": "8801000001173",
+      "reportNo": "2019010069",
+      "dailyDoseText": "1일 1회, 1회 1캡슐",
+      "howToTakeText": "식사와 함께",
+      "timingText": "아침 식후",
+      "minIntervalHours": 24,
+      "form": "softgel",
+      "claims": [
+        {
+          "claimText": "항산화 작용에 도움을 줄 수 있음",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "코엔자임Q10",
+          "amountValue": 100,
+          "amountUnit": "mg",
+          "amountText": "100mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "4f55900fd1ea5e8d9ea7c0cf8d749abdac002d8991a06a693e6c9e5b8d990a52",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "코엔자임Q10 100mg R2",
+        "BSSH_NM": "일동제약",
+        "PRDLST_REPORT_NO": "2019010069",
+        "BAR_CD": "8801000001173",
+        "PRIMARY_FNCLTY": "항산화 작용에 도움을 줄 수 있음",
+        "NTK_MTHD": "식사와 함께",
+        "DAY_NTK_CNT": "1일 1회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "2652d697-c212-4a26-ab5f-791ef222dd8c",
+      "externalKey": "2020010070",
+      "name": "홍삼정 스틱 S2",
+      "brandName": "동아",
+      "manufacturerName": "동아제약",
+      "barcode": null,
+      "reportNo": "2020010070",
+      "dailyDoseText": "1일 1회, 1회 1포",
+      "howToTakeText": "그대로 또는 물에 희석",
+      "timingText": "공복 권장",
+      "minIntervalHours": 24,
+      "form": "liquid",
+      "claims": [
+        {
+          "claimText": "면역력 증진·피로 개선·혈소판 응집 억제를 통한 혈액흐름·기억력 개선·항산화에 도움을 줄 수 있음",
+          "claimCode": "RG-MULTI",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "홍삼농축액",
+          "amountValue": 3,
+          "amountUnit": "g",
+          "amountText": "3g (진세노사이드 합 5.5mg)",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "159158df73b03a8800d3a818c59e03bbae795443e70bad936539801f14aa1f73",
+      "dataCompleteness": 95,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "홍삼정 스틱 S2",
+        "BSSH_NM": "동아제약",
+        "PRDLST_REPORT_NO": "2020010070",
+        "BAR_CD": null,
+        "PRIMARY_FNCLTY": "면역력 증진·피로 개선·혈소판 응집 억제를 통한 혈액흐름·기억력 개선·항산화에 도움을 줄 수 있음",
+        "NTK_MTHD": "그대로 또는 물에 희석",
+        "DAY_NTK_CNT": "1일 1회, 1회 1포",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "3e50909a-88de-4a97-8b65-0c8dba52df32",
+      "externalKey": "2021010071",
+      "name": "비타민C 1000mg T2",
+      "brandName": "뉴트리라이트",
+      "manufacturerName": "암웨이",
+      "barcode": "8801000001207",
+      "reportNo": "2021010071",
+      "dailyDoseText": "1일 1회, 1회 1정",
+      "howToTakeText": "충분한 물과 함께 섭취",
+      "timingText": "식후",
+      "minIntervalHours": 24,
+      "form": "tablet",
+      "claims": [
+        {
+          "claimText": "항산화 작용에 도움을 줄 수 있음",
+          "claimCode": "VC-ANTIOX",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "비타민C",
+          "amountValue": 1000,
+          "amountUnit": "mg",
+          "amountText": "1000mg",
+          "isPrimary": true
+        },
+        {
+          "name": "로즈힙 분말",
+          "amountValue": 50,
+          "amountUnit": "mg",
+          "amountText": "50mg",
+          "isPrimary": false
+        }
+      ],
+      "contentHash": "3a43e0951a0179f9b4e926529cd063a1c7f05366c538b65653ffc8c590cc9a57",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "비타민C 1000mg T2",
+        "BSSH_NM": "암웨이",
+        "PRDLST_REPORT_NO": "2021010071",
+        "BAR_CD": "8801000001207",
+        "PRIMARY_FNCLTY": "항산화 작용에 도움을 줄 수 있음",
+        "NTK_MTHD": "충분한 물과 함께 섭취",
+        "DAY_NTK_CNT": "1일 1회, 1회 1정",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "31f1f5a6-f6c6-4436-89ad-13fe09ecbe54",
+      "externalKey": "2022010072",
+      "name": "오메가3 프리미엄 U2",
+      "brandName": "허벌라이프",
+      "manufacturerName": "허벌라이프",
+      "barcode": "8801000001224",
+      "reportNo": "2022010072",
+      "dailyDoseText": "1일 2회, 1회 1캡슐",
+      "howToTakeText": "식사와 함께 섭취",
+      "timingText": "아침·저녁 식후",
+      "minIntervalHours": 8,
+      "form": "softgel",
+      "claims": [
+        {
+          "claimText": "혈중 중성지질 개선·혈행 개선에 도움을 줄 수 있음",
+          "claimCode": "OM3-LIPID",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "EPA",
+          "amountValue": 500,
+          "amountUnit": "mg",
+          "amountText": "EPA 500mg",
+          "isPrimary": true
+        },
+        {
+          "name": "DHA",
+          "amountValue": 200,
+          "amountUnit": "mg",
+          "amountText": "DHA 200mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "8e6000b8d9fdbf6ee462462331188a396b1a65d1ffa70e64e37d28e472dbe8c6",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "오메가3 프리미엄 U2",
+        "BSSH_NM": "허벌라이프",
+        "PRDLST_REPORT_NO": "2022010072",
+        "BAR_CD": "8801000001224",
+        "PRIMARY_FNCLTY": "혈중 중성지질 개선·혈행 개선에 도움을 줄 수 있음",
+        "NTK_MTHD": "식사와 함께 섭취",
+        "DAY_NTK_CNT": "1일 2회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "f6e65346-c7af-4058-a6f7-277bee23d3c5",
+      "externalKey": "2023010073",
+      "name": "프로바이오틱스 50억 V2",
+      "brandName": "화이자",
+      "manufacturerName": "센트룸",
+      "barcode": "8801000001241",
+      "reportNo": "2023010073",
+      "dailyDoseText": "1일 1회, 1회 1캡슐",
+      "howToTakeText": "실온 보관, 물과 함께",
+      "timingText": "공복 또는 식전",
+      "minIntervalHours": 24,
+      "form": "capsule",
+      "claims": [
+        {
+          "claimText": "유산균 증식 및 유해균 억제·배변 활동 원활에 도움을 줄 수 있음",
+          "claimCode": "PB-GUT",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "Lactobacillus plantarum",
+          "amountValue": 5000000000,
+          "amountUnit": "CFU",
+          "amountText": "50억 CFU",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "aef01df6871eb34b26182b1a833d9b21c40eec8cf2b98b02622080229fbc2643",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "프로바이오틱스 50억 V2",
+        "BSSH_NM": "센트룸",
+        "PRDLST_REPORT_NO": "2023010073",
+        "BAR_CD": "8801000001241",
+        "PRIMARY_FNCLTY": "유산균 증식 및 유해균 억제·배변 활동 원활에 도움을 줄 수 있음",
+        "NTK_MTHD": "실온 보관, 물과 함께",
+        "DAY_NTK_CNT": "1일 1회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "2cb38024-1115-4b7f-be15-990337fdbf59",
+      "externalKey": "2024010074",
+      "name": "멀티비타민 맨 W2",
+      "brandName": "고려은단",
+      "manufacturerName": "고려은단",
+      "barcode": "8801000001258",
+      "reportNo": "2024010074",
+      "dailyDoseText": "1일 1회, 1회 1정",
+      "howToTakeText": "식사 후 섭취",
+      "timingText": "아침 식후",
+      "minIntervalHours": 24,
+      "form": "tablet",
+      "claims": [
+        {
+          "claimText": "피로 개선에 도움을 줄 수 있음",
+          "sourceSystem": "mfds_catalog"
+        },
+        {
+          "claimText": "정상적인 면역기능에 필요",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "비타민B1",
+          "amountValue": 12,
+          "amountUnit": "mg",
+          "amountText": "12mg",
+          "isPrimary": true
+        },
+        {
+          "name": "비타민B2",
+          "amountValue": 14,
+          "amountUnit": "mg",
+          "amountText": "14mg",
+          "isPrimary": false
+        },
+        {
+          "name": "아연",
+          "amountValue": 10,
+          "amountUnit": "mg",
+          "amountText": "10mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "84c38f41aa8093aff6869f6c8f9a691cd3f2f8d26e79ad80e1206af6a74ebdf3",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "멀티비타민 맨 W2",
+        "BSSH_NM": "고려은단",
+        "PRDLST_REPORT_NO": "2024010074",
+        "BAR_CD": "8801000001258",
+        "PRIMARY_FNCLTY": "피로 개선에 도움을 줄 수 있음 / 정상적인 면역기능에 필요",
+        "NTK_MTHD": "식사 후 섭취",
+        "DAY_NTK_CNT": "1일 1회, 1회 1정",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "5e9e9863-fe35-4937-916a-6f7a95caf564",
+      "externalKey": "2010010075",
+      "name": "루테인 지아잔틴 20mg X2",
+      "brandName": "휴온스",
+      "manufacturerName": "휴온스",
+      "barcode": "8801000001275",
+      "reportNo": "2010010075",
+      "dailyDoseText": "1일 1회, 1회 1캡슐",
+      "howToTakeText": "식사와 함께",
+      "timingText": "식후",
+      "minIntervalHours": 24,
+      "form": "softgel",
+      "claims": [
+        {
+          "claimText": "눈 건강에 도움을 줄 수 있음",
+          "claimCode": "LUT-EYE",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "루테인",
+          "amountValue": 20,
+          "amountUnit": "mg",
+          "amountText": "20mg",
+          "isPrimary": true
+        },
+        {
+          "name": "지아잔틴",
+          "amountValue": 4,
+          "amountUnit": "mg",
+          "amountText": "4mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "19250b3f1f23b1ac860c5095e66670959bc8d88080f6f8e253fa13520e49fbf8",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "루테인 지아잔틴 20mg X2",
+        "BSSH_NM": "휴온스",
+        "PRDLST_REPORT_NO": "2010010075",
+        "BAR_CD": "8801000001275",
+        "PRIMARY_FNCLTY": "눈 건강에 도움을 줄 수 있음",
+        "NTK_MTHD": "식사와 함께",
+        "DAY_NTK_CNT": "1일 1회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "a076151f-d154-4a76-aa45-952041a2fd06",
+      "externalKey": "2011010076",
+      "name": "마그네슘 400 Y2",
+      "brandName": "보령",
+      "manufacturerName": "보령",
+      "barcode": "8801000001292",
+      "reportNo": "2011010076",
+      "dailyDoseText": "1일 1회, 1회 1정",
+      "howToTakeText": "물과 함께 섭취",
+      "timingText": "저녁 식후",
+      "minIntervalHours": 24,
+      "form": "tablet",
+      "claims": [
+        {
+          "claimText": "에너지 이용·신경과 근육 기능 유지에 필요",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "산화마그네슘",
+          "amountValue": 400,
+          "amountUnit": "mg",
+          "amountText": "마그네슘으로서 400mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "d69c5bd92fc5c9aedeca72628ab8102d8aedbe5303d4fbfd9cf167cd7bac5220",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "마그네슘 400 Y2",
+        "BSSH_NM": "보령",
+        "PRDLST_REPORT_NO": "2011010076",
+        "BAR_CD": "8801000001292",
+        "PRIMARY_FNCLTY": "에너지 이용·신경과 근육 기능 유지에 필요",
+        "NTK_MTHD": "물과 함께 섭취",
+        "DAY_NTK_CNT": "1일 1회, 1회 1정",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "06183498-5235-41ff-80bf-665f7940776c",
+      "externalKey": "comp:2cb105c4a5ae2e718d7764aeb9fd2dd5",
+      "name": "밀크씨슬 간 건강 Z2",
+      "brandName": "셀트리온",
+      "manufacturerName": "셀트리온스킨큐어",
+      "barcode": null,
+      "reportNo": null,
+      "dailyDoseText": "1일 1회, 1회 1캡슐",
+      "howToTakeText": "식후 섭취",
+      "timingText": "저녁",
+      "minIntervalHours": 24,
+      "form": "capsule",
+      "claims": [
+        {
+          "claimText": "간 건강에 도움을 줄 수 있음",
+          "claimCode": "MS-LIVER",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "밀크씨슬 추출물",
+          "amountValue": 130,
+          "amountUnit": "mg",
+          "amountText": "130mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "e972da87a9c797e82490fe33aeda26d35a2cfd384162b5eb61e1bb6a32e7ca0d",
+      "dataCompleteness": 75,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated_no_report",
+      "raw": {
+        "PRDLST_NM": "밀크씨슬 간 건강 Z2",
+        "BSSH_NM": "셀트리온스킨큐어",
+        "PRDLST_REPORT_NO": null,
+        "BAR_CD": null,
+        "PRIMARY_FNCLTY": "간 건강에 도움을 줄 수 있음",
+        "NTK_MTHD": "식후 섭취",
+        "DAY_NTK_CNT": "1일 1회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "2b313422-eb3b-453b-bd79-799cf26211bc",
+      "externalKey": "2013010078",
+      "name": "칼슘 마그네슘 비타민D A3",
+      "brandName": "풀무원",
+      "manufacturerName": "풀무원건강생활",
+      "barcode": "8801000001326",
+      "reportNo": "2013010078",
+      "dailyDoseText": "1일 2회, 1회 1정",
+      "howToTakeText": "식사와 함께",
+      "timingText": "아침·저녁 식후",
+      "minIntervalHours": 8,
+      "form": "tablet",
+      "claims": [
+        {
+          "claimText": "뼈와 치아 형성에 필요",
+          "sourceSystem": "mfds_catalog"
+        },
+        {
+          "claimText": "골다공증 발생 위험 감소에 도움을 줄 수 있음",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "칼슘",
+          "amountValue": 300,
+          "amountUnit": "mg",
+          "amountText": "300mg",
+          "isPrimary": true
+        },
+        {
+          "name": "마그네슘",
+          "amountValue": 150,
+          "amountUnit": "mg",
+          "amountText": "150mg",
+          "isPrimary": true
+        },
+        {
+          "name": "비타민D",
+          "amountValue": 10,
+          "amountUnit": "µg",
+          "amountText": "400IU",
+          "isPrimary": false
+        }
+      ],
+      "contentHash": "1715ae6e39cef0a2e3fa30ffaf5f8f749a0b67274fcab6f2ca7a8cf168bcc619",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "칼슘 마그네슘 비타민D A3",
+        "BSSH_NM": "풀무원건강생활",
+        "PRDLST_REPORT_NO": "2013010078",
+        "BAR_CD": "8801000001326",
+        "PRIMARY_FNCLTY": "뼈와 치아 형성에 필요 / 골다공증 발생 위험 감소에 도움을 줄 수 있음",
+        "NTK_MTHD": "식사와 함께",
+        "DAY_NTK_CNT": "1일 2회, 1회 1정",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "286fd707-1c8a-4fb5-961e-25b1d5541600",
+      "externalKey": "2014010079",
+      "name": "코엔자임Q10 100mg B3",
+      "brandName": "CJ",
+      "manufacturerName": "CJ웰케어",
+      "barcode": "8801000001343",
+      "reportNo": "2014010079",
+      "dailyDoseText": "1일 1회, 1회 1캡슐",
+      "howToTakeText": "식사와 함께",
+      "timingText": "아침 식후",
+      "minIntervalHours": 24,
+      "form": "softgel",
+      "claims": [
+        {
+          "claimText": "항산화 작용에 도움을 줄 수 있음",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "코엔자임Q10",
+          "amountValue": 100,
+          "amountUnit": "mg",
+          "amountText": "100mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "8c2c46c690467ddba2260cf06a3273a08b6659cfe2feed1a50ac135fea5c0159",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "코엔자임Q10 100mg B3",
+        "BSSH_NM": "CJ웰케어",
+        "PRDLST_REPORT_NO": "2014010079",
+        "BAR_CD": "8801000001343",
+        "PRIMARY_FNCLTY": "항산화 작용에 도움을 줄 수 있음",
+        "NTK_MTHD": "식사와 함께",
+        "DAY_NTK_CNT": "1일 1회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "4b4a4220-de9e-4155-ad50-ab644545db98",
+      "externalKey": "2015010080",
+      "name": "홍삼정 스틱 C3",
+      "brandName": "대상",
+      "manufacturerName": "대상웰라이프",
+      "barcode": "8801000001360",
+      "reportNo": "2015010080",
+      "dailyDoseText": "1일 1회, 1회 1포",
+      "howToTakeText": "그대로 또는 물에 희석",
+      "timingText": "공복 권장",
+      "minIntervalHours": 24,
+      "form": "liquid",
+      "claims": [
+        {
+          "claimText": "면역력 증진·피로 개선·혈소판 응집 억제를 통한 혈액흐름·기억력 개선·항산화에 도움을 줄 수 있음",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [],
+      "contentHash": "29f88fd331898d9c3770f495e96cf111676f0e3b6acef9993cefb6621aeb2054",
+      "dataCompleteness": 85,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated_claims_only",
+      "raw": {
+        "PRDLST_NM": "홍삼정 스틱 C3",
+        "BSSH_NM": "대상웰라이프",
+        "PRDLST_REPORT_NO": "2015010080",
+        "BAR_CD": "8801000001360",
+        "PRIMARY_FNCLTY": "면역력 증진·피로 개선·혈소판 응집 억제를 통한 혈액흐름·기억력 개선·항산화에 도움을 줄 수 있음",
+        "NTK_MTHD": "그대로 또는 물에 희석",
+        "DAY_NTK_CNT": "1일 1회, 1회 1포",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "58b18548-1869-46a8-97ea-15a178d4be98",
+      "externalKey": "2016010081",
+      "name": "비타민C 1000mg D3",
+      "brandName": "뉴트리원",
+      "manufacturerName": "뉴트리원",
+      "barcode": "8801000001377",
+      "reportNo": "2016010081",
+      "dailyDoseText": "1일 1회, 1회 1정",
+      "howToTakeText": "충분한 물과 함께 섭취",
+      "timingText": "식후",
+      "minIntervalHours": 24,
+      "form": "tablet",
+      "claims": [
+        {
+          "claimText": "항산화 작용에 도움을 줄 수 있음",
+          "claimCode": "VC-ANTIOX",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "비타민C",
+          "amountValue": 1000,
+          "amountUnit": "mg",
+          "amountText": "1000mg",
+          "isPrimary": true
+        },
+        {
+          "name": "로즈힙 분말",
+          "amountValue": 50,
+          "amountUnit": "mg",
+          "amountText": "50mg",
+          "isPrimary": false
+        }
+      ],
+      "contentHash": "cd40c51de1f48627f3db86c3d8f7133a365e5d4922cad9cc8d0e6551c86133a1",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "비타민C 1000mg D3",
+        "BSSH_NM": "뉴트리원",
+        "PRDLST_REPORT_NO": "2016010081",
+        "BAR_CD": "8801000001377",
+        "PRIMARY_FNCLTY": "항산화 작용에 도움을 줄 수 있음",
+        "NTK_MTHD": "충분한 물과 함께 섭취",
+        "DAY_NTK_CNT": "1일 1회, 1회 1정",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "34476bc2-b585-462f-972c-782f6ecad631",
+      "externalKey": "2017010082",
+      "name": "오메가3 프리미엄 E3",
+      "brandName": "종근당건강",
+      "manufacturerName": "종근당건강",
+      "barcode": "8801000001394",
+      "reportNo": "2017010082",
+      "dailyDoseText": "1일 2회, 1회 1캡슐",
+      "howToTakeText": "식사와 함께 섭취",
+      "timingText": "아침·저녁 식후",
+      "minIntervalHours": 8,
+      "form": "softgel",
+      "claims": [
+        {
+          "claimText": "혈중 중성지질 개선·혈행 개선에 도움을 줄 수 있음",
+          "claimCode": "OM3-LIPID",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "EPA",
+          "amountValue": 500,
+          "amountUnit": "mg",
+          "amountText": "EPA 500mg",
+          "isPrimary": true
+        },
+        {
+          "name": "DHA",
+          "amountValue": 200,
+          "amountUnit": "mg",
+          "amountText": "DHA 200mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "08b78ed947cd5ecf9d71606bf08bf9930f504bc104d0d8ecd4637f106290c6f1",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "오메가3 프리미엄 E3",
+        "BSSH_NM": "종근당건강",
+        "PRDLST_REPORT_NO": "2017010082",
+        "BAR_CD": "8801000001394",
+        "PRIMARY_FNCLTY": "혈중 중성지질 개선·혈행 개선에 도움을 줄 수 있음",
+        "NTK_MTHD": "식사와 함께 섭취",
+        "DAY_NTK_CNT": "1일 2회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "88320ac8-f6e9-4433-a9cc-7f3c9eacc578",
+      "externalKey": "2018010083",
+      "name": "프로바이오틱스 50억 F3",
+      "brandName": "녹십자",
+      "manufacturerName": "GC녹십자",
+      "barcode": "8801000001411",
+      "reportNo": "2018010083",
+      "dailyDoseText": "1일 1회, 1회 1캡슐",
+      "howToTakeText": "실온 보관, 물과 함께",
+      "timingText": "공복 또는 식전",
+      "minIntervalHours": 24,
+      "form": "capsule",
+      "claims": [
+        {
+          "claimText": "유산균 증식 및 유해균 억제·배변 활동 원활에 도움을 줄 수 있음",
+          "claimCode": "PB-GUT",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "Lactobacillus plantarum",
+          "amountValue": 5000000000,
+          "amountUnit": "CFU",
+          "amountText": "50억 CFU",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "3f0dbe5904b4ece60ba8e805f3cbfa941b45bfbfd1317db560913e1348c6b55c",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "프로바이오틱스 50억 F3",
+        "BSSH_NM": "GC녹십자",
+        "PRDLST_REPORT_NO": "2018010083",
+        "BAR_CD": "8801000001411",
+        "PRIMARY_FNCLTY": "유산균 증식 및 유해균 억제·배변 활동 원활에 도움을 줄 수 있음",
+        "NTK_MTHD": "실온 보관, 물과 함께",
+        "DAY_NTK_CNT": "1일 1회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "06ac0649-d4d4-4be1-b074-b20ccdb48dde",
+      "externalKey": "2019010084",
+      "name": "멀티비타민 맨 G3",
+      "brandName": "유한",
+      "manufacturerName": "유한양행",
+      "barcode": null,
+      "reportNo": "2019010084",
+      "dailyDoseText": "1일 1회, 1회 1정",
+      "howToTakeText": "식사 후 섭취",
+      "timingText": "아침 식후",
+      "minIntervalHours": 24,
+      "form": "tablet",
+      "claims": [
+        {
+          "claimText": "피로 개선에 도움을 줄 수 있음",
+          "sourceSystem": "mfds_catalog"
+        },
+        {
+          "claimText": "정상적인 면역기능에 필요",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "비타민B1",
+          "amountValue": 12,
+          "amountUnit": "mg",
+          "amountText": "12mg",
+          "isPrimary": true
+        },
+        {
+          "name": "비타민B2",
+          "amountValue": 14,
+          "amountUnit": "mg",
+          "amountText": "14mg",
+          "isPrimary": false
+        },
+        {
+          "name": "아연",
+          "amountValue": 10,
+          "amountUnit": "mg",
+          "amountText": "10mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "7b3da254f9961e75f8dd0be03d529a6108e50b32ad0ddfa0f42028f338cb0829",
+      "dataCompleteness": 95,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "멀티비타민 맨 G3",
+        "BSSH_NM": "유한양행",
+        "PRDLST_REPORT_NO": "2019010084",
+        "BAR_CD": null,
+        "PRIMARY_FNCLTY": "피로 개선에 도움을 줄 수 있음 / 정상적인 면역기능에 필요",
+        "NTK_MTHD": "식사 후 섭취",
+        "DAY_NTK_CNT": "1일 1회, 1회 1정",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "cd4f611c-f7f2-4871-97f9-df318cf04fcc",
+      "externalKey": "2020010085",
+      "name": "루테인 지아잔틴 20mg H3",
+      "brandName": "동국",
+      "manufacturerName": "동국제약",
+      "barcode": "8801000001445",
+      "reportNo": "2020010085",
+      "dailyDoseText": "1일 1회, 1회 1캡슐",
+      "howToTakeText": "식사와 함께",
+      "timingText": "식후",
+      "minIntervalHours": 24,
+      "form": "softgel",
+      "claims": [
+        {
+          "claimText": "눈 건강에 도움을 줄 수 있음",
+          "claimCode": "LUT-EYE",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "루테인",
+          "amountValue": 20,
+          "amountUnit": "mg",
+          "amountText": "20mg",
+          "isPrimary": true
+        },
+        {
+          "name": "지아잔틴",
+          "amountValue": 4,
+          "amountUnit": "mg",
+          "amountText": "4mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "e5f3e08d329df0c5a252b75fa240e4a19d2e52fc88b4b2ab29792bdb065d3552",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "루테인 지아잔틴 20mg H3",
+        "BSSH_NM": "동국제약",
+        "PRDLST_REPORT_NO": "2020010085",
+        "BAR_CD": "8801000001445",
+        "PRIMARY_FNCLTY": "눈 건강에 도움을 줄 수 있음",
+        "NTK_MTHD": "식사와 함께",
+        "DAY_NTK_CNT": "1일 1회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "b1acc2a2-574a-4477-a07a-fa51b8453cac",
+      "externalKey": "2021010086",
+      "name": "마그네슘 400 I3",
+      "brandName": "광동",
+      "manufacturerName": "광동제약",
+      "barcode": "8801000001462",
+      "reportNo": "2021010086",
+      "dailyDoseText": "1일 1회, 1회 1정",
+      "howToTakeText": "물과 함께 섭취",
+      "timingText": "저녁 식후",
+      "minIntervalHours": 24,
+      "form": "tablet",
+      "claims": [
+        {
+          "claimText": "에너지 이용·신경과 근육 기능 유지에 필요",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "산화마그네슘",
+          "amountValue": 400,
+          "amountUnit": "mg",
+          "amountText": "마그네슘으로서 400mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "7da775884d04ea2341fa3514e735e9a335a64c756d75dd51aae158d99b56cf37",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "마그네슘 400 I3",
+        "BSSH_NM": "광동제약",
+        "PRDLST_REPORT_NO": "2021010086",
+        "BAR_CD": "8801000001462",
+        "PRIMARY_FNCLTY": "에너지 이용·신경과 근육 기능 유지에 필요",
+        "NTK_MTHD": "물과 함께 섭취",
+        "DAY_NTK_CNT": "1일 1회, 1회 1정",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "83b0df71-f660-4080-8619-e5f54466e6fc",
+      "externalKey": "2022010087",
+      "name": "밀크씨슬 간 건강 J3",
+      "brandName": "대웅",
+      "manufacturerName": "대웅제약",
+      "barcode": "8801000001479",
+      "reportNo": "2022010087",
+      "dailyDoseText": "1일 1회, 1회 1캡슐",
+      "howToTakeText": "식후 섭취",
+      "timingText": "저녁",
+      "minIntervalHours": 24,
+      "form": "capsule",
+      "claims": [
+        {
+          "claimText": "간 건강에 도움을 줄 수 있음",
+          "claimCode": "MS-LIVER",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "밀크씨슬 추출물",
+          "amountValue": 130,
+          "amountUnit": "mg",
+          "amountText": "130mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "6cdb0e567f8e27e8b842deab1f491a69952c19695f3d16ece6c52335a61c9ec4",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "밀크씨슬 간 건강 J3",
+        "BSSH_NM": "대웅제약",
+        "PRDLST_REPORT_NO": "2022010087",
+        "BAR_CD": "8801000001479",
+        "PRIMARY_FNCLTY": "간 건강에 도움을 줄 수 있음",
+        "NTK_MTHD": "식후 섭취",
+        "DAY_NTK_CNT": "1일 1회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "f9e796c5-f2f2-46e4-be53-a8c8d716be91",
+      "externalKey": "comp:1fc821fd19ebcc98b82b6bb468aac126",
+      "name": "칼슘 마그네슘 비타민D K3",
+      "brandName": "한미",
+      "manufacturerName": "한미약품",
+      "barcode": "8801000001496",
+      "reportNo": null,
+      "dailyDoseText": "1일 2회, 1회 1정",
+      "howToTakeText": "식사와 함께",
+      "timingText": "아침·저녁 식후",
+      "minIntervalHours": 8,
+      "form": "tablet",
+      "claims": [
+        {
+          "claimText": "뼈와 치아 형성에 필요",
+          "sourceSystem": "mfds_catalog"
+        },
+        {
+          "claimText": "골다공증 발생 위험 감소에 도움을 줄 수 있음",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "칼슘",
+          "amountValue": 300,
+          "amountUnit": "mg",
+          "amountText": "300mg",
+          "isPrimary": true
+        },
+        {
+          "name": "마그네슘",
+          "amountValue": 150,
+          "amountUnit": "mg",
+          "amountText": "150mg",
+          "isPrimary": true
+        },
+        {
+          "name": "비타민D",
+          "amountValue": 10,
+          "amountUnit": "µg",
+          "amountText": "400IU",
+          "isPrimary": false
+        }
+      ],
+      "contentHash": "4444a7e0daffc4e0c2f7477eff9897fea44ef40fc2c3a306217f071962d715bb",
+      "dataCompleteness": 80,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated_no_report",
+      "raw": {
+        "PRDLST_NM": "칼슘 마그네슘 비타민D K3",
+        "BSSH_NM": "한미약품",
+        "PRDLST_REPORT_NO": null,
+        "BAR_CD": "8801000001496",
+        "PRIMARY_FNCLTY": "뼈와 치아 형성에 필요 / 골다공증 발생 위험 감소에 도움을 줄 수 있음",
+        "NTK_MTHD": "식사와 함께",
+        "DAY_NTK_CNT": "1일 2회, 1회 1정",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "463e703f-aeeb-40e4-a032-c5877e7b8913",
+      "externalKey": "2024010089",
+      "name": "코엔자임Q10 100mg L3",
+      "brandName": "일동",
+      "manufacturerName": "일동제약",
+      "barcode": "8801000001513",
+      "reportNo": "2024010089",
+      "dailyDoseText": "1일 1회, 1회 1캡슐",
+      "howToTakeText": "식사와 함께",
+      "timingText": "아침 식후",
+      "minIntervalHours": 24,
+      "form": "softgel",
+      "claims": [
+        {
+          "claimText": "항산화 작용에 도움을 줄 수 있음",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "코엔자임Q10",
+          "amountValue": 100,
+          "amountUnit": "mg",
+          "amountText": "100mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "f7d770682f60e4e29dee4bf7a01077d0eff91aa3182020feae1971698c3a5b31",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "코엔자임Q10 100mg L3",
+        "BSSH_NM": "일동제약",
+        "PRDLST_REPORT_NO": "2024010089",
+        "BAR_CD": "8801000001513",
+        "PRIMARY_FNCLTY": "항산화 작용에 도움을 줄 수 있음",
+        "NTK_MTHD": "식사와 함께",
+        "DAY_NTK_CNT": "1일 1회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "948fd109-35c8-4a5a-bfbb-bda2cdf452db",
+      "externalKey": "2010010090",
+      "name": "홍삼정 스틱 M3",
+      "brandName": "동아",
+      "manufacturerName": "동아제약",
+      "barcode": "8801000001530",
+      "reportNo": "2010010090",
+      "dailyDoseText": "1일 1회, 1회 1포",
+      "howToTakeText": "그대로 또는 물에 희석",
+      "timingText": "공복 권장",
+      "minIntervalHours": 24,
+      "form": "liquid",
+      "claims": [
+        {
+          "claimText": "면역력 증진·피로 개선·혈소판 응집 억제를 통한 혈액흐름·기억력 개선·항산화에 도움을 줄 수 있음",
+          "claimCode": "RG-MULTI",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "홍삼농축액",
+          "amountValue": 3,
+          "amountUnit": "g",
+          "amountText": "3g (진세노사이드 합 5.5mg)",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "3981439b6de672d3db29b9dbc01bd4a1e3eaa18133ec36a156152802ee81891c",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "홍삼정 스틱 M3",
+        "BSSH_NM": "동아제약",
+        "PRDLST_REPORT_NO": "2010010090",
+        "BAR_CD": "8801000001530",
+        "PRIMARY_FNCLTY": "면역력 증진·피로 개선·혈소판 응집 억제를 통한 혈액흐름·기억력 개선·항산화에 도움을 줄 수 있음",
+        "NTK_MTHD": "그대로 또는 물에 희석",
+        "DAY_NTK_CNT": "1일 1회, 1회 1포",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "05a20c9e-85c4-4ab8-8122-0303de3b8b01",
+      "externalKey": "2011010091",
+      "name": "비타민C 1000mg N3",
+      "brandName": "뉴트리라이트",
+      "manufacturerName": "암웨이",
+      "barcode": null,
+      "reportNo": "2011010091",
+      "dailyDoseText": "1일 1회, 1회 1정",
+      "howToTakeText": "충분한 물과 함께 섭취",
+      "timingText": "식후",
+      "minIntervalHours": 24,
+      "form": "tablet",
+      "claims": [
+        {
+          "claimText": "항산화 작용에 도움을 줄 수 있음",
+          "claimCode": "VC-ANTIOX",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "비타민C",
+          "amountValue": 1000,
+          "amountUnit": "mg",
+          "amountText": "1000mg",
+          "isPrimary": true
+        },
+        {
+          "name": "로즈힙 분말",
+          "amountValue": 50,
+          "amountUnit": "mg",
+          "amountText": "50mg",
+          "isPrimary": false
+        }
+      ],
+      "contentHash": "1e1c0c278995f1354b844da8e1bcd59df53ec7c213b8f60efb5aff2d11095775",
+      "dataCompleteness": 95,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "비타민C 1000mg N3",
+        "BSSH_NM": "암웨이",
+        "PRDLST_REPORT_NO": "2011010091",
+        "BAR_CD": null,
+        "PRIMARY_FNCLTY": "항산화 작용에 도움을 줄 수 있음",
+        "NTK_MTHD": "충분한 물과 함께 섭취",
+        "DAY_NTK_CNT": "1일 1회, 1회 1정",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "3285b18a-843b-4e15-a854-0afb2d938fcc",
+      "externalKey": "2012010092",
+      "name": "오메가3 프리미엄 O3",
+      "brandName": "허벌라이프",
+      "manufacturerName": "허벌라이프",
+      "barcode": "8801000001564",
+      "reportNo": "2012010092",
+      "dailyDoseText": "1일 2회, 1회 1캡슐",
+      "howToTakeText": "식사와 함께 섭취",
+      "timingText": "아침·저녁 식후",
+      "minIntervalHours": 8,
+      "form": "softgel",
+      "claims": [
+        {
+          "claimText": "혈중 중성지질 개선·혈행 개선에 도움을 줄 수 있음",
+          "claimCode": "OM3-LIPID",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "EPA",
+          "amountValue": 500,
+          "amountUnit": "mg",
+          "amountText": "EPA 500mg",
+          "isPrimary": true
+        },
+        {
+          "name": "DHA",
+          "amountValue": 200,
+          "amountUnit": "mg",
+          "amountText": "DHA 200mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "5f6d99e751cc5989cfc4176dbb9bbd23a22c305669f3eb5fc69c33a056ab205a",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "오메가3 프리미엄 O3",
+        "BSSH_NM": "허벌라이프",
+        "PRDLST_REPORT_NO": "2012010092",
+        "BAR_CD": "8801000001564",
+        "PRIMARY_FNCLTY": "혈중 중성지질 개선·혈행 개선에 도움을 줄 수 있음",
+        "NTK_MTHD": "식사와 함께 섭취",
+        "DAY_NTK_CNT": "1일 2회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "7df7b4ac-93af-4bf7-b25f-6834d2930482",
+      "externalKey": "2013010093",
+      "name": "프로바이오틱스 50억 P3",
+      "brandName": "화이자",
+      "manufacturerName": "센트룸",
+      "barcode": "8801000001581",
+      "reportNo": "2013010093",
+      "dailyDoseText": "1일 1회, 1회 1캡슐",
+      "howToTakeText": "실온 보관, 물과 함께",
+      "timingText": "공복 또는 식전",
+      "minIntervalHours": 24,
+      "form": "capsule",
+      "claims": [
+        {
+          "claimText": "유산균 증식 및 유해균 억제·배변 활동 원활에 도움을 줄 수 있음",
+          "claimCode": "PB-GUT",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "Lactobacillus plantarum",
+          "amountValue": 5000000000,
+          "amountUnit": "CFU",
+          "amountText": "50억 CFU",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "04ef0055138ce9ffcad0844b8499227b29c9afde89121db0ca80d35ed25e6009",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "프로바이오틱스 50억 P3",
+        "BSSH_NM": "센트룸",
+        "PRDLST_REPORT_NO": "2013010093",
+        "BAR_CD": "8801000001581",
+        "PRIMARY_FNCLTY": "유산균 증식 및 유해균 억제·배변 활동 원활에 도움을 줄 수 있음",
+        "NTK_MTHD": "실온 보관, 물과 함께",
+        "DAY_NTK_CNT": "1일 1회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "dfbcc5b3-c8b1-4ea0-9996-c95b78b3b21e",
+      "externalKey": "2014010094",
+      "name": "멀티비타민 맨 Q3",
+      "brandName": "고려은단",
+      "manufacturerName": "고려은단",
+      "barcode": "8801000001598",
+      "reportNo": "2014010094",
+      "dailyDoseText": "1일 1회, 1회 1정",
+      "howToTakeText": "식사 후 섭취",
+      "timingText": "아침 식후",
+      "minIntervalHours": 24,
+      "form": "tablet",
+      "claims": [
+        {
+          "claimText": "피로 개선에 도움을 줄 수 있음",
+          "sourceSystem": "mfds_catalog"
+        },
+        {
+          "claimText": "정상적인 면역기능에 필요",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "비타민B1",
+          "amountValue": 12,
+          "amountUnit": "mg",
+          "amountText": "12mg",
+          "isPrimary": true
+        },
+        {
+          "name": "비타민B2",
+          "amountValue": 14,
+          "amountUnit": "mg",
+          "amountText": "14mg",
+          "isPrimary": false
+        },
+        {
+          "name": "아연",
+          "amountValue": 10,
+          "amountUnit": "mg",
+          "amountText": "10mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "b9a5663904d0bbc09f9dc82d0f787a05fed02c6a1c71c10e3b9204ea32b5ac0d",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "멀티비타민 맨 Q3",
+        "BSSH_NM": "고려은단",
+        "PRDLST_REPORT_NO": "2014010094",
+        "BAR_CD": "8801000001598",
+        "PRIMARY_FNCLTY": "피로 개선에 도움을 줄 수 있음 / 정상적인 면역기능에 필요",
+        "NTK_MTHD": "식사 후 섭취",
+        "DAY_NTK_CNT": "1일 1회, 1회 1정",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "441804f8-e801-4365-a1af-097d5c42f541",
+      "externalKey": "2015010095",
+      "name": "루테인 지아잔틴 20mg R3",
+      "brandName": "휴온스",
+      "manufacturerName": "휴온스",
+      "barcode": "8801000001615",
+      "reportNo": "2015010095",
+      "dailyDoseText": "1일 1회, 1회 1캡슐",
+      "howToTakeText": "식사와 함께",
+      "timingText": "식후",
+      "minIntervalHours": 24,
+      "form": "softgel",
+      "claims": [
+        {
+          "claimText": "눈 건강에 도움을 줄 수 있음",
+          "claimCode": "LUT-EYE",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "루테인",
+          "amountValue": 20,
+          "amountUnit": "mg",
+          "amountText": "20mg",
+          "isPrimary": true
+        },
+        {
+          "name": "지아잔틴",
+          "amountValue": 4,
+          "amountUnit": "mg",
+          "amountText": "4mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "4255cbaf45860a408f329b09530e1670e0a721b0514bca9902f8550ef70177b8",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "루테인 지아잔틴 20mg R3",
+        "BSSH_NM": "휴온스",
+        "PRDLST_REPORT_NO": "2015010095",
+        "BAR_CD": "8801000001615",
+        "PRIMARY_FNCLTY": "눈 건강에 도움을 줄 수 있음",
+        "NTK_MTHD": "식사와 함께",
+        "DAY_NTK_CNT": "1일 1회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "1007a543-68c3-4ae4-8627-2bcbd7cbb2a5",
+      "externalKey": "2016010096",
+      "name": "마그네슘 400 S3",
+      "brandName": "보령",
+      "manufacturerName": "보령",
+      "barcode": "8801000001632",
+      "reportNo": "2016010096",
+      "dailyDoseText": "1일 1회, 1회 1정",
+      "howToTakeText": "물과 함께 섭취",
+      "timingText": "저녁 식후",
+      "minIntervalHours": 24,
+      "form": "tablet",
+      "claims": [
+        {
+          "claimText": "에너지 이용·신경과 근육 기능 유지에 필요",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "산화마그네슘",
+          "amountValue": 400,
+          "amountUnit": "mg",
+          "amountText": "마그네슘으로서 400mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "868472837464f05ad9eb97bb3750727f38940b09769328d051a025c668fe91df",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "마그네슘 400 S3",
+        "BSSH_NM": "보령",
+        "PRDLST_REPORT_NO": "2016010096",
+        "BAR_CD": "8801000001632",
+        "PRIMARY_FNCLTY": "에너지 이용·신경과 근육 기능 유지에 필요",
+        "NTK_MTHD": "물과 함께 섭취",
+        "DAY_NTK_CNT": "1일 1회, 1회 1정",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "08f58438-e5d1-4078-b106-3b9ad90eb6b8",
+      "externalKey": "2017010097",
+      "name": "밀크씨슬 간 건강 T3",
+      "brandName": "셀트리온",
+      "manufacturerName": "셀트리온스킨큐어",
+      "barcode": "8801000001649",
+      "reportNo": "2017010097",
+      "dailyDoseText": "1일 1회, 1회 1캡슐",
+      "howToTakeText": "식후 섭취",
+      "timingText": "저녁",
+      "minIntervalHours": 24,
+      "form": "capsule",
+      "claims": [
+        {
+          "claimText": "간 건강에 도움을 줄 수 있음",
+          "claimCode": "MS-LIVER",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "밀크씨슬 추출물",
+          "amountValue": 130,
+          "amountUnit": "mg",
+          "amountText": "130mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "da5ae920534919b4582ad417e3d99f5dde03c121af4b283a0393dce762f0fd51",
+      "dataCompleteness": 100,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "밀크씨슬 간 건강 T3",
+        "BSSH_NM": "셀트리온스킨큐어",
+        "PRDLST_REPORT_NO": "2017010097",
+        "BAR_CD": "8801000001649",
+        "PRIMARY_FNCLTY": "간 건강에 도움을 줄 수 있음",
+        "NTK_MTHD": "식후 섭취",
+        "DAY_NTK_CNT": "1일 1회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "fdffbb95-dcc6-4271-a2c8-afa64bb8e233",
+      "externalKey": "2018010098",
+      "name": "칼슘 마그네슘 비타민D U3",
+      "brandName": "풀무원",
+      "manufacturerName": "풀무원건강생활",
+      "barcode": null,
+      "reportNo": "2018010098",
+      "dailyDoseText": "1일 2회, 1회 1정",
+      "howToTakeText": "식사와 함께",
+      "timingText": "아침·저녁 식후",
+      "minIntervalHours": 8,
+      "form": "tablet",
+      "claims": [
+        {
+          "claimText": "뼈와 치아 형성에 필요",
+          "sourceSystem": "mfds_catalog"
+        },
+        {
+          "claimText": "골다공증 발생 위험 감소에 도움을 줄 수 있음",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "칼슘",
+          "amountValue": 300,
+          "amountUnit": "mg",
+          "amountText": "300mg",
+          "isPrimary": true
+        },
+        {
+          "name": "마그네슘",
+          "amountValue": 150,
+          "amountUnit": "mg",
+          "amountText": "150mg",
+          "isPrimary": true
+        },
+        {
+          "name": "비타민D",
+          "amountValue": 10,
+          "amountUnit": "µg",
+          "amountText": "400IU",
+          "isPrimary": false
+        }
+      ],
+      "contentHash": "ffd4b7c500dd46e5971e2f8d4ee4c491fbde9238a0fc3c3bc8fcc0ca0a06d78c",
+      "dataCompleteness": 95,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated",
+      "raw": {
+        "PRDLST_NM": "칼슘 마그네슘 비타민D U3",
+        "BSSH_NM": "풀무원건강생활",
+        "PRDLST_REPORT_NO": "2018010098",
+        "BAR_CD": null,
+        "PRIMARY_FNCLTY": "뼈와 치아 형성에 필요 / 골다공증 발생 위험 감소에 도움을 줄 수 있음",
+        "NTK_MTHD": "식사와 함께",
+        "DAY_NTK_CNT": "1일 2회, 1회 1정",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "fe7b8799-4898-4f3a-ab12-159b9a184b6a",
+      "externalKey": "comp:64eed9ddb3d144d50e5500620db1e9bd",
+      "name": "코엔자임Q10 100mg V3",
+      "brandName": "CJ",
+      "manufacturerName": "CJ웰케어",
+      "barcode": "8801000001683",
+      "reportNo": null,
+      "dailyDoseText": "1일 1회, 1회 1캡슐",
+      "howToTakeText": "식사와 함께",
+      "timingText": "아침 식후",
+      "minIntervalHours": 24,
+      "form": "softgel",
+      "claims": [
+        {
+          "claimText": "항산화 작용에 도움을 줄 수 있음",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "코엔자임Q10",
+          "amountValue": 100,
+          "amountUnit": "mg",
+          "amountText": "100mg",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "bfc864dd60c00905b71adf185ce943554f3a4a7fdeab329c7e6797207dc9f0fb",
+      "dataCompleteness": 80,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated_no_report",
+      "raw": {
+        "PRDLST_NM": "코엔자임Q10 100mg V3",
+        "BSSH_NM": "CJ웰케어",
+        "PRDLST_REPORT_NO": null,
+        "BAR_CD": "8801000001683",
+        "PRIMARY_FNCLTY": "항산화 작용에 도움을 줄 수 있음",
+        "NTK_MTHD": "식사와 함께",
+        "DAY_NTK_CNT": "1일 1회, 1회 1캡슐",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "id": "bc5443fa-1f49-4069-97bc-380ada017f71",
+      "externalKey": "2020010100",
+      "name": "홍삼정 스틱 W3",
+      "brandName": "대상",
+      "manufacturerName": "대상웰라이프",
+      "barcode": "8801000001700",
+      "reportNo": "2020010100",
+      "dailyDoseText": "1일 1회, 1회 1포",
+      "howToTakeText": "그대로 또는 물에 희석",
+      "timingText": "공복 권장",
+      "minIntervalHours": 24,
+      "form": "liquid",
+      "claims": [
+        {
+          "claimText": "면역력 증진·피로 개선·혈소판 응집 억제를 통한 혈액흐름·기억력 개선·항산화에 도움을 줄 수 있음",
+          "sourceSystem": "mfds_catalog"
+        }
+      ],
+      "ingredients": [],
+      "contentHash": "ab9270c9fe4753da47a4dfe8a430db76cf809fe4d98c281abe99cd2f41f0ab72",
+      "dataCompleteness": 85,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "mfds_catalog",
+      "fixtureTag": "generated_claims_only",
+      "raw": {
+        "PRDLST_NM": "홍삼정 스틱 W3",
+        "BSSH_NM": "대상웰라이프",
+        "PRDLST_REPORT_NO": "2020010100",
+        "BAR_CD": "8801000001700",
+        "PRIMARY_FNCLTY": "면역력 증진·피로 개선·혈소판 응집 억제를 통한 혈액흐름·기억력 개선·항산화에 도움을 줄 수 있음",
+        "NTK_MTHD": "그대로 또는 물에 희석",
+        "DAY_NTK_CNT": "1일 1회, 1회 1포",
+        "fixture": true,
+        "masked": true
+      }
+    }
+  ]
+}

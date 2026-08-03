@@ -1,0 +1,104 @@
+{
+  "meta": {
+    "description": "Masked MFDS-ish issue feed sample payloads. NOT live dump.",
+    "source": "synthetic",
+    "adapter": "mfds_issues"
+  },
+  "samples": [
+    {
+      "source": "mfds_issues",
+      "sourceRecordId": "notice:FIX-RECALL-2026-001",
+      "fetchedAt": "2026-08-03T00:00:00.000Z",
+      "payload": {
+        "NOTICE_ID": "notice:FIX-RECALL-2026-001",
+        "TITLE": "[회수] 칼슘 프리미엄 일부 제조번호 회수 공표 (픽스처)",
+        "SUMMARY": "표시사항 오류로 해당 제조번호 제품 회수. 공식 공표 확인 요망.",
+        "ISSUE_TYPE": "recall",
+        "PUBLISHED_AT": "2026-06-01T00:00:00+09:00",
+        "SOURCE_URL": "https://www.foodsafetykorea.go.kr/example/notice/FIX-RECALL-2026-001",
+        "PRDLST_REPORT_NO": "20140010001",
+        "BAR_CD": null,
+        "PRDLST_NM": "칼슘 프리미엄",
+        "BSSH_NM": "테스트헬스케어",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "source": "mfds_issues",
+      "sourceRecordId": "notice:FIX-BAN-2026-002",
+      "fetchedAt": "2026-08-03T00:00:00.000Z",
+      "payload": {
+        "NOTICE_ID": "notice:FIX-BAN-2026-002",
+        "TITLE": "[판매중지] 프로폴리스 아연 관련 판매중지 공표 (픽스처)",
+        "SUMMARY": "부적합 판정 관련 판매중지(합성 픽스처).",
+        "ISSUE_TYPE": "sales_ban",
+        "PUBLISHED_AT": "2026-06-15T00:00:00+09:00",
+        "SOURCE_URL": "https://www.foodsafetykorea.go.kr/example/notice/FIX-BAN-2026-002",
+        "PRDLST_REPORT_NO": null,
+        "BAR_CD": "8805555012345",
+        "PRDLST_NM": "프로폴리스 아연",
+        "BSSH_NM": "이뮨바이오",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "source": "mfds_issues",
+      "sourceRecordId": "notice:FIX-POSS-2026-001",
+      "fetchedAt": "2026-08-03T00:00:00.000Z",
+      "payload": {
+        "NOTICE_ID": "notice:FIX-POSS-2026-001",
+        "TITLE": "[회수] 눈 건강 루테인 플러스 유사 제품명 회수 (픽스처)",
+        "SUMMARY": "신고번호 미기재 공표 — Possible 매칭 대상.",
+        "ISSUE_TYPE": "recall",
+        "PUBLISHED_AT": "2026-07-01T00:00:00+09:00",
+        "SOURCE_URL": "https://www.foodsafetykorea.go.kr/example/notice/FIX-POSS-2026-001",
+        "PRDLST_REPORT_NO": null,
+        "BAR_CD": null,
+        "PRDLST_NM": "눈 건강 루테인 플러스",
+        "BSSH_NM": "비전헬스케어",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "source": "mfds_issues",
+      "sourceRecordId": "notice:FIX-UNL-001",
+      "fetchedAt": "2026-08-03T00:00:00.000Z",
+      "payload": {
+        "NOTICE_ID": "notice:FIX-UNL-001",
+        "TITLE": "[공표] 미등록 제품군 이슈 #1 (픽스처 Unlinked)",
+        "SUMMARY": "카탈로그에 대응 제품 없음 — unlinked.",
+        "ISSUE_TYPE": "recall",
+        "PUBLISHED_AT": "2026-02-01T00:00:00+09:00",
+        "SOURCE_URL": "https://www.foodsafetykorea.go.kr/example/notice/FIX-UNL-001",
+        "PRDLST_REPORT_NO": "20990000000",
+        "BAR_CD": null,
+        "PRDLST_NM": "존재하지않는제품 1",
+        "BSSH_NM": "미등록제조 1",
+        "fixture": true,
+        "masked": true
+      }
+    },
+    {
+      "source": "mfds_issues",
+      "sourceRecordId": "notice:FIX-UNL-002",
+      "fetchedAt": "2026-08-03T00:00:00.000Z",
+      "payload": {
+        "NOTICE_ID": "notice:FIX-UNL-002",
+        "TITLE": "[공표] 미등록 제품군 이슈 #2 (픽스처 Unlinked)",
+        "SUMMARY": "카탈로그에 대응 제품 없음 — unlinked.",
+        "ISSUE_TYPE": "sales_ban",
+        "PUBLISHED_AT": "2026-02-02T00:00:00+09:00",
+        "SOURCE_URL": "https://www.foodsafetykorea.go.kr/example/notice/FIX-UNL-002",
+        "PRDLST_REPORT_NO": null,
+        "BAR_CD": null,
+        "PRDLST_NM": "존재하지않는제품 2",
+        "BSSH_NM": "미등록제조 2",
+        "fixture": true,
+        "masked": true
+      }
+    }
+  ]
+}

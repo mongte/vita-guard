@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "createdAt": "2026-08-03",
+  "note": "Synthetic fixtures only. Do NOT claim live MFDS dump was completed.",
+  "counts": {
+    "products": 100,
+    "issues": 56,
+    "productIssueLinks": 28,
+    "unlinkedIssues": 29
+  },
+  "coverage_hypothesis": {
+    "label": "hypothesis / needs live verification",
+    "sampleN": 56,
+    "confirmedLinkable": 8,
+    "possibleOnly": 19,
+    "unlinked": 29,
+    "pctConfirmed": 14.3,
+    "pctPossible": 33.9,
+    "pctUnlinked": 51.8,
+    "confirmedBelow20pct": true,
+    "storeCopyRule": "KD31 narrow: 공표 모니터링 + 가능 매칭 안내"
+  },
+  "specialTags": [
+    "report_no_shared_a",
+    "report_no_shared_b",
+    "free_text_blob",
+    "no_report_no",
+    "barcode_confirmed",
+    "claims_authority_mfds"
+  ]
+}
