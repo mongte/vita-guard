@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react';
+import { useFocusEffect, useRouter, type Href } from 'expo-router';
+import { useCallback, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -9,6 +10,7 @@ import {
 import { ProductApiError, type ProductCore } from '@/entities/product';
 import { ConfirmProductSheet } from '@/features/product-confirm';
 import { useProductDetail } from '@/features/product-detail';
+import { peekSwapIntent } from '@/features/stack-today/swap-intent';
 import { ko } from '@/shared/i18n/ko';
 import { Colors } from '@/shared/ui/colors';
 import { Text, View } from '@/shared/ui/Themed';
@@ -21,13 +23,22 @@ type Props = {
 
 /**
  * Product card: identity, dose/timing, claims, ingredients, Trust tiers.
- * Confirm sheet stub for stack-add (PR6).
+ * Confirm sheet → insert user_stack_items (or swap) with started_at + interval (PR6).
  */
 export function ProductDetailPage({ productId }: Props) {
+  const router = useRouter();
   const scheme = useColorScheme() ?? 'light';
   const palette = Colors[scheme];
   const { data, isLoading, isError, error, refetch } = useProductDetail(productId);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [swapActive, setSwapActive] = useState(() => Boolean(peekSwapIntent()));
+
+  useFocusEffect(
+    useCallback(() => {
+      setSwapActive(Boolean(peekSwapIntent()));
+    }, []),
+  );
 
   if (isLoading) {
     return (
@@ -153,11 +164,20 @@ export function ProductDetailPage({ productId }: Props) {
           possible={data.active_issues_possible}
         />
 
+        {successMsg ? (
+          <Text style={[styles.success, { color: palette.tint }]}>{successMsg}</Text>
+        ) : null}
+
         <Pressable
           style={[styles.cta, { backgroundColor: palette.tint }]}
-          onPress={() => setConfirmOpen(true)}
+          onPress={() => {
+            setSuccessMsg(null);
+            setConfirmOpen(true);
+          }}
         >
-          <Text style={styles.ctaText}>{ko.product.addToStack}</Text>
+          <Text style={styles.ctaText}>
+            {swapActive ? ko.product.swapToStack : ko.product.addToStack}
+          </Text>
         </Pressable>
 
         <Text style={[styles.disclaimer, { color: palette.muted }]}>
@@ -174,8 +194,20 @@ export function ProductDetailPage({ productId }: Props) {
           manufacturer_name: p.manufacturer_name,
           barcode: p.barcode,
           report_no: p.report_no,
+          min_interval_hours: p.min_interval_hours,
+          timing_text: p.timing_text,
         }}
-        onClose={() => setConfirmOpen(false)}
+        onClose={() => {
+          setConfirmOpen(false);
+          setSwapActive(Boolean(peekSwapIntent()));
+        }}
+        onSuccess={({ mode }) => {
+          setSuccessMsg(mode === 'swap' ? ko.stack.swapSuccess : ko.stack.addSuccess);
+          setSwapActive(Boolean(peekSwapIntent()));
+          if (mode === 'swap') {
+            router.replace('/(tabs)/stack' as Href);
+          }
+        }}
       />
     </>
   );
@@ -326,6 +358,11 @@ const styles = StyleSheet.create({
     color: '#ffffff',
     fontWeight: '700',
     fontSize: 16,
+  },
+  success: {
+    fontSize: 14,
+    fontWeight: '600',
+    textAlign: 'center',
   },
   disclaimer: {
     fontSize: 11,

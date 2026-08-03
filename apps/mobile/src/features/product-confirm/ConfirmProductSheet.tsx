@@ -1,27 +1,53 @@
-import { Modal, Pressable, ScrollView, StyleSheet } from 'react-native';
+import { useState } from 'react';
+import {
+  ActivityIndicator,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+} from 'react-native';
 
 import type { ProductCore, ProductMatch } from '@/entities/product';
+import { StackApiError } from '@/entities/stack';
+import {
+  useAddToStack,
+  useSwapStackProduct,
+} from '@/features/stack-today';
+import {
+  clearSwapIntent,
+  peekSwapIntent,
+  setSwapIntent,
+  takeSwapIntent,
+} from '@/features/stack-today/swap-intent';
 import { ko } from '@/shared/i18n/ko';
 import { Colors } from '@/shared/ui/colors';
 import { Text, View } from '@/shared/ui/Themed';
 import { useColorScheme } from '@/shared/ui/useColorScheme';
 
 /**
- * Confirm-sheet field stub (KD7).
- * Mandatory display before stack add: name, brand/manufacturer, barcode, report_no.
- * Actual stack insert lands in PR6 — this only surfaces confirm fields.
+ * Confirm sheet (KD7) — mandatory identity fields before stack write.
+ * On confirm: insert user_stack_items with started_at + catalog interval copy (KD30),
+ * or swap when swap intent is active.
  */
 
 export type ConfirmCandidate = Pick<
   ProductMatch | ProductCore,
   'name' | 'brand_name' | 'manufacturer_name' | 'barcode' | 'report_no'
-> & { product_id?: string; id?: string };
+> & {
+  product_id?: string;
+  id?: string;
+  /** Catalog defaults copied into stack on add */
+  min_interval_hours?: number | null;
+  timing_text?: string | null;
+};
 
 type Props = {
   visible: boolean;
   candidate: ConfirmCandidate | null;
   onClose: () => void;
-  /** Called when user confirms identity (stack add wired later). */
+  /** Called after successful add/swap (optional UI feedback). */
+  onSuccess?: (result: { mode: 'add' | 'swap'; stackItemId: string }) => void;
+  /** Called when user confirms identity (legacy hook; stack write is handled here). */
   onConfirm?: (candidate: ConfirmCandidate) => void;
 };
 
@@ -48,10 +74,14 @@ export function ConfirmProductSheet({
   visible,
   candidate,
   onClose,
+  onSuccess,
   onConfirm,
 }: Props) {
   const scheme = useColorScheme() ?? 'light';
   const palette = Colors[scheme];
+  const addMutation = useAddToStack();
+  const swapMutation = useSwapStackProduct();
+  const [error, setError] = useState<string | null>(null);
 
   if (!candidate) {
     return null;
@@ -62,12 +92,77 @@ export function ConfirmProductSheet({
     candidate.brand_name?.trim() ||
     null;
 
+  const productId = candidate.product_id ?? candidate.id ?? null;
+  const swapIntent = peekSwapIntent();
+  const isSwap = Boolean(swapIntent);
+  const busy = addMutation.isPending || swapMutation.isPending;
+
+  async function handleConfirm() {
+    setError(null);
+    const current = candidate;
+    if (!current) return;
+    if (!productId) {
+      setError(ko.confirm.missingProductId);
+      return;
+    }
+
+    onConfirm?.(current);
+
+    try {
+      if (isSwap && swapIntent) {
+        const intent = takeSwapIntent();
+        if (!intent) {
+          setError(ko.stack.swapFailed);
+          return;
+        }
+        const { id } = await swapMutation.mutateAsync({
+          stackItemId: intent.stackItemId,
+          newProductId: productId,
+          startedAt: intent.startedAt,
+          minIntervalHours: current.min_interval_hours ?? null,
+          intervalGuidanceText: current.timing_text ?? null,
+        });
+        onSuccess?.({ mode: 'swap', stackItemId: id });
+        onClose();
+        return;
+      }
+
+      const { id } = await addMutation.mutateAsync({
+        productId,
+        minIntervalHours: current.min_interval_hours ?? null,
+        intervalGuidanceText: current.timing_text ?? null,
+      });
+      onSuccess?.({ mode: 'add', stackItemId: id });
+      onClose();
+    } catch (e) {
+      // Restore swap intent if swap failed after take so user can retry
+      if (isSwap && swapIntent && !peekSwapIntent()) {
+        setSwapIntent(swapIntent);
+      }
+      setError(mapConfirmError(e));
+    }
+  }
+
+  function handleClose() {
+    if (busy) return;
+    setError(null);
+    // Do not clear swap intent on dismiss — user may reopen from detail.
+    // Clear only when user explicitly cancels from confirm with swap banner.
+    onClose();
+  }
+
+  function handleCancelSwap() {
+    clearSwapIntent();
+    setError(null);
+    onClose();
+  }
+
   return (
     <Modal
       visible={visible}
       animationType="slide"
       transparent
-      onRequestClose={onClose}
+      onRequestClose={handleClose}
     >
       <View style={styles.backdrop} lightColor="rgba(15,23,42,0.45)" darkColor="rgba(0,0,0,0.6)">
         <View
@@ -75,10 +170,18 @@ export function ConfirmProductSheet({
           lightColor={palette.background}
           darkColor={palette.background}
         >
-          <Text style={styles.title}>{ko.confirm.title}</Text>
-          <Text style={[styles.subtitle, { color: palette.muted }]}>
-            {ko.confirm.subtitle}
+          <Text style={styles.title}>
+            {isSwap ? ko.confirm.swapTitle : ko.confirm.title}
           </Text>
+          <Text style={[styles.subtitle, { color: palette.muted }]}>
+            {isSwap ? ko.confirm.swapSubtitle : ko.confirm.subtitle}
+          </Text>
+
+          {isSwap && swapIntent?.productName ? (
+            <Text style={[styles.swapBanner, { color: palette.muted }]}>
+              {ko.confirm.swapFrom(swapIntent.productName)}
+            </Text>
+          ) : null}
 
           <ScrollView style={styles.fields} bounces={false}>
             <Field label={ko.confirm.name} value={candidate.name} muted={palette.muted} />
@@ -102,33 +205,59 @@ export function ConfirmProductSheet({
               value={candidate.report_no}
               muted={palette.muted}
             />
+            {candidate.min_interval_hours != null ? (
+              <Field
+                label={ko.product.minInterval}
+                value={ko.product.minIntervalValue(candidate.min_interval_hours)}
+                muted={palette.muted}
+              />
+            ) : null}
           </ScrollView>
 
-          <Text style={[styles.note, { color: palette.muted }]}>
-            {ko.confirm.stackAddLater}
-          </Text>
+          {error ? (
+            <Text style={[styles.error, { color: palette.danger }]}>{error}</Text>
+          ) : null}
 
           <View style={styles.actions} lightColor="transparent" darkColor="transparent">
             <Pressable
               style={[styles.btn, styles.btnGhost, { borderColor: palette.border }]}
-              onPress={onClose}
+              onPress={isSwap ? handleCancelSwap : handleClose}
+              disabled={busy}
             >
               <Text style={{ fontWeight: '600' }}>{ko.common.cancel}</Text>
             </Pressable>
             <Pressable
-              style={[styles.btn, styles.btnPrimary, { backgroundColor: palette.tint }]}
-              onPress={() => {
-                onConfirm?.(candidate);
-                onClose();
-              }}
+              style={[
+                styles.btn,
+                styles.btnPrimary,
+                { backgroundColor: palette.tint, opacity: busy ? 0.7 : 1 },
+              ]}
+              onPress={() => void handleConfirm()}
+              disabled={busy}
             >
-              <Text style={styles.btnPrimaryText}>{ko.confirm.confirm}</Text>
+              {busy ? (
+                <ActivityIndicator color="#fff" />
+              ) : (
+                <Text style={styles.btnPrimaryText}>
+                  {isSwap ? ko.confirm.confirmSwap : ko.confirm.confirmAdd}
+                </Text>
+              )}
             </Pressable>
           </View>
         </View>
       </View>
     </Modal>
   );
+}
+
+function mapConfirmError(e: unknown): string {
+  if (e instanceof StackApiError) {
+    if (e.code === 'already_in_stack') return ko.stack.alreadyInStack;
+    if (e.code === 'not_authenticated') return ko.search.loginRequired;
+    if (e.code === 'not_configured') return ko.auth.notConfigured;
+    if (e.code === 'invalid_product') return ko.stack.invalidProduct;
+  }
+  return ko.stack.addFailed;
 }
 
 const styles = StyleSheet.create({
@@ -155,6 +284,10 @@ const styles = StyleSheet.create({
     lineHeight: 18,
     marginBottom: 4,
   },
+  swapBanner: {
+    fontSize: 12,
+    lineHeight: 17,
+  },
   fields: {
     maxHeight: 280,
   },
@@ -171,10 +304,9 @@ const styles = StyleSheet.create({
   fieldValue: {
     fontSize: 15,
   },
-  note: {
-    fontSize: 12,
-    lineHeight: 17,
-    marginTop: 4,
+  error: {
+    fontSize: 13,
+    lineHeight: 18,
   },
   actions: {
     flexDirection: 'row',
@@ -186,6 +318,8 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     paddingVertical: 14,
     alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 48,
   },
   btnGhost: {
     borderWidth: 1,
