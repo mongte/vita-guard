@@ -176,6 +176,53 @@ export function hashNormalizedProduct(
   return createHash('sha256').update(json, 'utf8').digest('hex');
 }
 
+/**
+ * Hash for issue identity content (not raw, timestamps, externalKey, id).
+ * Used for reopen predicate: content_hash changed → re-enqueue Confirmed.
+ */
+export function hashNormalizedIssue(issue: {
+  issueType?: string;
+  status?: string;
+  title?: string;
+  summary?: string;
+  body?: string;
+  sourceUrl?: string;
+  publishedAt?: string;
+  productReportNo?: string;
+  productBarcode?: string;
+  productName?: string;
+  manufacturerName?: string;
+}): string {
+  const payload: Record<string, unknown> = {};
+  const issueType = trimOrOmit(issue.issueType);
+  if (issueType) payload.issueType = issueType;
+  const status = trimOrOmit(issue.status);
+  if (status) payload.status = status;
+  const title = trimOrOmit(issue.title);
+  if (title) payload.title = title;
+  const summary = trimOrOmit(issue.summary);
+  if (summary) payload.summary = summary;
+  const body = trimOrOmit(issue.body);
+  if (body) payload.body = body;
+  const sourceUrl = trimOrOmit(issue.sourceUrl);
+  if (sourceUrl) payload.sourceUrl = sourceUrl;
+  const publishedAt = trimOrOmit(issue.publishedAt);
+  if (publishedAt) payload.publishedAt = publishedAt;
+  const productReportNo = trimOrOmit(issue.productReportNo);
+  if (productReportNo) payload.productReportNo = productReportNo;
+  const productBarcode = trimOrOmit(issue.productBarcode);
+  if (productBarcode) payload.productBarcode = productBarcode;
+  const productName = trimOrOmit(issue.productName);
+  if (productName) payload.productName = productName;
+  const manufacturerName = trimOrOmit(issue.manufacturerName);
+  if (manufacturerName) payload.manufacturerName = manufacturerName;
+
+  const canonical = sortKeysDeep(payload);
+  return createHash('sha256')
+    .update(JSON.stringify(canonical), 'utf8')
+    .digest('hex');
+}
+
 /** Completeness heuristic from Phase 0 audit (0–100). */
 export function computeDataCompleteness(p: {
   name?: string;

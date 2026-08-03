@@ -89,6 +89,16 @@ export function TrustBadges({ confirmed, possible }: Props) {
   );
 }
 
+function issueTypeLabel(issueType: string | null | undefined): string | null {
+  if (!issueType) return null;
+  const t = issueType.toLowerCase();
+  if (t === 'recall') return '회수';
+  if (t === 'sales_ban') return '판매중지';
+  if (t === 'non_compliance') return '부적합';
+  if (t === 'other') return null;
+  return issueType;
+}
+
 function IssueRow({
   issue,
   muted,
@@ -100,9 +110,13 @@ function IssueRow({
 }) {
   const title = issue.title?.trim() || ko.trust.untitledIssue;
   const url = issue.source_url?.trim();
+  const typeLabel = issueTypeLabel(issue.issue_type);
 
   return (
     <View style={styles.issue} lightColor="transparent" darkColor="transparent">
+      {typeLabel ? (
+        <Text style={[styles.issueType, { color: muted }]}>{typeLabel}</Text>
+      ) : null}
       <Text style={styles.issueTitle}>{title}</Text>
       {issue.summary?.trim() ? (
         <Text style={[styles.issueSummary, { color: muted }]} numberOfLines={3}>
@@ -165,6 +179,10 @@ const styles = StyleSheet.create({
   issue: {
     gap: 4,
     paddingVertical: 4,
+  },
+  issueType: {
+    fontSize: 11,
+    fontWeight: '600',
   },
   issueTitle: {
     fontSize: 14,

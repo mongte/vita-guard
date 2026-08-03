@@ -82,6 +82,58 @@ export interface NormalizedIssue {
   raw: Record<string, unknown>;
   contentHash?: string;
   id?: string;
+  /** Join hints extracted from notice payload (linker inputs). */
+  productReportNo?: string;
+  productBarcode?: string;
+  productName?: string;
+  manufacturerName?: string;
+  brandName?: string;
+}
+
+export type IssueLinkMethod =
+  | 'exact_report_no'
+  | 'exact_barcode'
+  | 'name_brand'
+  | 'llm'
+  | 'manual';
+
+export type TrustTier = 'confirmed' | 'possible' | 'ops_only';
+
+export interface ProductLinkCandidate {
+  id: string;
+  name: string;
+  brandName?: string | null;
+  manufacturerName?: string | null;
+  barcode?: string | null;
+  reportNo?: string | null;
+}
+
+export interface PlannedIssueLink {
+  productId: string;
+  issueExternalKey: string;
+  issueId?: string;
+  linkMethod: IssueLinkMethod;
+  confidence: number;
+  manufacturerMatched: boolean;
+  trustTier: TrustTier;
+  /** Push-eligible under KD23 (Confirmed methods only). */
+  pushEligible: boolean;
+  nameSimilarity?: number;
+  note?: string;
+}
+
+export interface IssueSyncStats {
+  processed: number;
+  upsertedIssues: number;
+  noopIssues: number;
+  skipped: number;
+  linkedProducts: number;
+  confirmedLinks: number;
+  possibleLinks: number;
+  opsOnlyLinks: number;
+  unlinked: number;
+  enqueuedNotifications: number;
+  enqueueSkipped: number;
 }
 
 export interface CatalogAdapter {
