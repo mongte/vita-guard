@@ -1,4 +1,5 @@
 export {
+  assertOwnMatchPhotoPath,
   cancelPendingProduct,
   createPendingProduct,
   deleteMatchPhoto,

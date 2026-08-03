@@ -110,6 +110,34 @@ insert into public.pending_products (user_id, query_text, status)
 values ('<uid_a>', 'z', 'promoted');
 -- FAIL
 
+-- photo_path ownership (O1): foreign folder or mismatched id stem
+insert into public.pending_products (
+  id, user_id, query_text, status, photo_path
+) values (
+  'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
+  '<uid_a>', 'foreign photo', 'open',
+  '<uid_b>/bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb.jpg'
+);
+-- FAIL: pending_products_client_guard (photo_path must start with auth.uid() prefix)
+
+insert into public.pending_products (
+  id, user_id, query_text, status, photo_path
+) values (
+  'cccccccc-cccc-cccc-cccc-cccccccccccc',
+  '<uid_a>', 'wrong stem', 'open',
+  '<uid_a>/not-the-pending-id.jpg'
+);
+-- FAIL: photo_path filename stem must equal pending id
+
+insert into public.pending_products (
+  id, user_id, query_text, status, photo_path
+) values (
+  'dddddddd-dddd-dddd-dddd-dddddddddddd',
+  '<uid_a>', 'ok photo', 'open',
+  '<uid_a>/dddddddd-dddd-dddd-dddd-dddddddddddd.jpg'
+);
+-- OK (when object may or may not exist; column only)
+
 -- cancel path (only allowed client write)
 update public.pending_products
 set status = 'cancelled'
@@ -194,6 +222,8 @@ select * from public.user_devices where expo_push_token = 'ExponentPushToken[aaa
 | Second check-in same local day | unique violation |
 | Client set promoted / matched_product_id | blocked |
 | Client mutate pending metadata (non-cancel) | blocked |
+| Client photo_path under foreign uid or wrong stem | blocked |
+| Client photo_path `{auth.uid()}/{id}.ext` | allowed |
 | Client cancel open pending | allowed |
 | Outbox select cross-user | 0 rows |
 | Outbox client write | denied |

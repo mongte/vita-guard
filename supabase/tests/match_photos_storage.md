@@ -59,7 +59,34 @@ DELETE match-photos/{uid_a}/{pending_id}.jpg → OK
 DELETE match-photos/{uid_b}/... → 0 / FAIL
 ```
 
-## (5) Delete-after-match notes (ops — not client)
+## (5) `pending_products.photo_path` ownership (O1)
+
+Column is validated on **authenticated INSERT** by `pending_products_client_guard`
+(migration `20260804020000_pending_photo_path_owner.sql`):
+
+```sql
+-- as user_a — foreign folder
+insert into public.pending_products (id, user_id, query_text, status, photo_path)
+values (
+  'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
+  '<uid_a>', 'x', 'open',
+  '<uid_b>/bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb.jpg'
+);
+-- FAIL: must start with auth.uid() folder
+
+-- as user_a — own folder + stem = id
+insert into public.pending_products (id, user_id, query_text, status, photo_path)
+values (
+  'dddddddd-dddd-dddd-dddd-dddddddddddd',
+  '<uid_a>', 'x', 'open',
+  '<uid_a>/dddddddd-dddd-dddd-dddd-dddddddddddd.jpg'
+);
+-- OK
+```
+
+Service-role promote/TTL may still clear or rewrite `photo_path` (trigger exempt).
+
+## (6) Delete-after-match notes (ops — not client)
 
 | Event | Actor | Action |
 |-------|-------|--------|
@@ -80,3 +107,5 @@ Clients **never** promote pending or hold service role. Photo is optional; submi
 | Deep nested path | denied |
 | Delete own | OK |
 | Anon access | denied (no policy) |
+| pending.photo_path foreign prefix | denied (client guard) |
+| pending.photo_path `{uid}/{id}.ext` | OK |

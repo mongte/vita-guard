@@ -66,6 +66,39 @@ export function matchPhotoObjectPath(userId: string, pendingId: string, ext = 'j
 }
 
 /**
+ * Assert photo_path is under owner folder and filename stem = pendingId.
+ * Mirrors pending_products_client_guard (O1) — defense in depth before REST insert.
+ */
+export function assertOwnMatchPhotoPath(
+  photoPath: string,
+  userId: string,
+  pendingId: string,
+): void {
+  const path = photoPath.trim();
+  const prefix = `${userId}/`;
+  if (!path.startsWith(prefix)) {
+    throw new PendingApiError(
+      'photo_path must start with auth user folder',
+      'validation',
+    );
+  }
+  const rest = path.slice(prefix.length);
+  if (!rest || rest.includes('/') || rest.includes('..')) {
+    throw new PendingApiError(
+      'photo_path must be a single object under owner folder',
+      'validation',
+    );
+  }
+  const stem = rest.includes('.') ? rest.slice(0, rest.lastIndexOf('.')) : rest;
+  if (stem !== pendingId) {
+    throw new PendingApiError(
+      'photo_path filename stem must equal pending id',
+      'validation',
+    );
+  }
+}
+
+/**
  * List current user's pending rows (newest first).
  * Owner RLS only — no service role.
  */
@@ -141,6 +174,7 @@ export async function createPendingProduct(
   const barcode = input.barcode?.trim() || null;
   const ocrText = input.ocrText?.trim() || null;
   const photoPath = input.photoPath?.trim() || null;
+  const id = input.id ?? newPendingId();
 
   if (!queryText && !barcode && !ocrText) {
     throw new PendingApiError(
@@ -149,8 +183,13 @@ export async function createPendingProduct(
     );
   }
 
+  // O1: never accept a foreign-folder photo_path (DB trigger also enforces)
+  if (photoPath) {
+    assertOwnMatchPhotoPath(photoPath, userId, id);
+  }
+
   const row = {
-    id: input.id ?? newPendingId(),
+    id,
     user_id: userId,
     query_text: queryText,
     barcode,
