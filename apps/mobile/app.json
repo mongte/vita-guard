@@ -17,7 +17,9 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.vitaguard.app",
       "infoPlist": {
-        "UIBackgroundModes": ["remote-notification"]
+        "UIBackgroundModes": [
+          "remote-notification"
+        ]
       }
     },
     "android": {
@@ -43,7 +45,10 @@
               "scheme": "vitaguard"
             }
           ],
-          "category": ["BROWSABLE", "DEFAULT"]
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
         }
       ]
     },
@@ -66,7 +71,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "제품 바코드 스캔을 위해 카메라 접근이 필요합니다.",
+          "cameraPermission": "\uc81c\ud488 \ubc14\ucf54\ub4dc \uc2a4\uce94\uc744 \uc704\ud574 \uce74\uba54\ub77c \uc811\uadfc\uc774 \ud544\uc694\ud569\ub2c8\ub2e4.",
           "recordAudioAndroid": false,
           "barcodeScannerEnabled": true
         }
@@ -74,11 +79,10 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "미등록 제품 요청 또는 라벨 OCR 시 선택적으로 사진을 사용합니다. 사진은 기기에 우선 처리됩니다.",
-          "cameraPermission": "바코드 스캔·라벨 사진·미등록 요청을 위해 카메라 접근이 필요합니다."
+          "photosPermission": "\ubbf8\ub4f1\ub85d \uc81c\ud488 \uc694\uccad \ub610\ub294 \ub77c\ubca8 OCR \uc2dc \uc120\ud0dd\uc801\uc73c\ub85c \uc0ac\uc9c4\uc744 \uc0ac\uc6a9\ud569\ub2c8\ub2e4. \uc0ac\uc9c4\uc740 \uae30\uae30\uc5d0 \uc6b0\uc120 \ucc98\ub9ac\ub429\ub2c8\ub2e4.",
+          "cameraPermission": "\ubc14\ucf54\ub4dc \uc2a4\uce94\u00b7\ub77c\ubca8 \uc0ac\uc9c4\u00b7\ubbf8\ub4f1\ub85d \uc694\uccad\uc744 \uc704\ud574 \uce74\uba54\ub77c \uc811\uadfc\uc774 \ud544\uc694\ud569\ub2c8\ub2e4."
         }
-      ],
-      "expo-text-extractor"
+      ]
     ],
     "experiments": {
       "typedRoutes": true
