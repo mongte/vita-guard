@@ -12,9 +12,11 @@ import {
 
 import { ProductApiError, type ProductMatch } from '@/entities/product';
 import {
-  SubmitPendingSheet,
-  type SubmitPendingPrefill,
-} from '@/features/pending-queue';
+  OcrLabelButton,
+  pickLabelImage,
+  useMatchOcr,
+  useOcrEnabled,
+} from '@/features/ocr-label';
 import {
   BarcodeCamera,
   CameraPermissionGate,
@@ -30,14 +32,18 @@ import { useColorScheme } from '@/shared/ui/useColorScheme';
 type Phase =
   | { status: 'ready' }
   | { status: 'matching'; barcode: string }
+  | { status: 'ocr_matching' }
   | { status: 'miss'; barcode: string }
+  | { status: 'ocr_miss'; message: string }
   | { status: 'multi'; barcode: string; matches: ProductMatch[] }
+  | { status: 'ocr_multi'; matches: ProductMatch[] }
   | { status: 'error'; barcode?: string; message: string };
 
 /**
- * Barcode scan path (PR5 / G7):
+ * Barcode scan path (PR5 / G7) + optional OCR stretch (PR10d).
  * CameraView → match_products(query_barcode) exclusive →
- * hit → product detail (confirm sheet there); miss → “검색으로 찾기” or pending (PR10a).
+ * hit → product detail; miss → “검색으로 찾기”.
+ * OCR (ff_ocr_enabled only): label photo → tokens → match_products(ocr_tokens).
  */
 export function ScanPage() {
   const router = useRouter();
@@ -45,11 +51,11 @@ export function ScanPage() {
   const scheme = useColorScheme() ?? 'light';
   const palette = Colors[scheme];
   const matchBarcode = useMatchBarcode();
+  const matchOcr = useMatchOcr();
+  const ocrEnabled = useOcrEnabled();
 
   const [phase, setPhase] = useState<Phase>({ status: 'ready' });
   const lockedRef = useRef(false);
-  const [pendingOpen, setPendingOpen] = useState(false);
-  const [pendingPrefill, setPendingPrefill] = useState<SubmitPendingPrefill | null>(null);
 
   const goSearch = useCallback(() => {
     router.push('/(tabs)/search' as Href);
@@ -59,7 +65,8 @@ export function ScanPage() {
     lockedRef.current = false;
     setPhase({ status: 'ready' });
     matchBarcode.reset();
-  }, [matchBarcode]);
+    matchOcr.reset();
+  }, [matchBarcode, matchOcr]);
 
   // Resume scanning when tab regains focus (after detail back-nav).
   useEffect(() => {
@@ -110,6 +117,63 @@ export function ScanPage() {
     [isFocused, matchBarcode, router],
   );
 
+  const handleOcr = useCallback(async () => {
+    // OCR is opt-in UI (ff_ocr_enabled); allow from ready or barcode-miss
+    // even when lockedRef is true (barcode path sets lock on miss).
+    if (!isFocused || !ocrEnabled) return;
+
+    lockedRef.current = true;
+    const picked = await pickLabelImage('camera');
+    if (!picked.ok) {
+      lockedRef.current = false;
+      if (picked.reason === 'cancelled') {
+        setPhase({ status: 'ready' });
+        return;
+      }
+      if (picked.reason === 'permission') {
+        setPhase({ status: 'error', message: ko.ocr.permission });
+        return;
+      }
+      setPhase({ status: 'error', message: ko.ocr.error });
+      return;
+    }
+
+    setPhase({ status: 'ocr_matching' });
+    matchOcr.mutate(picked.uri, {
+      onSuccess: ({ matches, extracted }) => {
+        if (extracted.engine === 'stub') {
+          setPhase({ status: 'ocr_miss', message: ko.ocr.stubUnavailable });
+          return;
+        }
+        if (extracted.tokens.length === 0) {
+          setPhase({ status: 'ocr_miss', message: ko.ocr.noTokens });
+          return;
+        }
+        if (matches.length === 0) {
+          setPhase({ status: 'ocr_miss', message: ko.ocr.missBody });
+          return;
+        }
+        if (matches.length === 1) {
+          const only = matches[0];
+          if (only) {
+            router.push(`/product/${only.product_id}` as Href);
+            return;
+          }
+        }
+        setPhase({ status: 'ocr_multi', matches });
+      },
+      onError: (err) => {
+        let message: string = ko.ocr.error;
+        if (err instanceof ProductApiError) {
+          if (err.code === 'rate_limit') message = ko.search.rateLimited;
+          else if (err.code === 'not_authenticated') message = ko.search.loginRequired;
+          else if (err.code === 'not_configured') message = ko.auth.notConfigured;
+        }
+        setPhase({ status: 'error', message });
+      },
+    });
+  }, [isFocused, matchOcr, ocrEnabled, router]);
+
   function onSelectMatch(item: ProductMatch) {
     router.push(`/product/${item.product_id}` as Href);
   }
@@ -133,6 +197,10 @@ export function ScanPage() {
 
   const scanningEnabled =
     isFocused && phase.status === 'ready' && !lockedRef.current;
+  const showCamera =
+    phase.status === 'ready' ||
+    phase.status === 'matching' ||
+    phase.status === 'ocr_matching';
 
   return (
     <View style={styles.container}>
@@ -141,7 +209,7 @@ export function ScanPage() {
 
       <CameraPermissionGate onFallbackSearch={goSearch}>
         <View style={styles.cameraBox} lightColor="transparent" darkColor="transparent">
-          {phase.status === 'ready' || phase.status === 'matching' ? (
+          {showCamera ? (
             <BarcodeCamera enabled={scanningEnabled} onBarcodeScanned={handleScan} />
           ) : null}
 
@@ -151,6 +219,13 @@ export function ScanPage() {
               <Text style={[styles.status, { color: palette.muted }]}>
                 {ko.scan.matching} ({phase.barcode})
               </Text>
+            </View>
+          ) : null}
+
+          {phase.status === 'ocr_matching' ? (
+            <View style={styles.overlayCard} lightColor={palette.card} darkColor={palette.card}>
+              <ActivityIndicator color={palette.tint} />
+              <Text style={[styles.status, { color: palette.muted }]}>{ko.ocr.matching}</Text>
             </View>
           ) : null}
 
@@ -171,17 +246,33 @@ export function ScanPage() {
               >
                 <Text style={styles.ctaText}>{ko.scan.searchFallback}</Text>
               </Pressable>
+              {ocrEnabled ? (
+                <OcrLabelButton onPress={() => void handleOcr()} />
+              ) : null}
               <Pressable
                 style={[styles.ghost, { borderColor: palette.border }]}
-                onPress={() => {
-                  setPendingPrefill({ barcode: phase.barcode });
-                  setPendingOpen(true);
-                }}
+                onPress={resetScan}
                 accessibilityRole="button"
               >
-                <Text style={{ fontWeight: '600', color: palette.tint }}>
-                  {ko.scan.notListed}
-                </Text>
+                <Text style={{ fontWeight: '600' }}>{ko.scan.rescan}</Text>
+              </Pressable>
+            </View>
+          ) : null}
+
+          {phase.status === 'ocr_miss' ? (
+            <View
+              style={[styles.resultCard, { borderColor: palette.border }]}
+              lightColor={palette.card}
+              darkColor={palette.card}
+            >
+              <Text style={styles.resultTitle}>{ko.ocr.missTitle}</Text>
+              <Text style={[styles.status, { color: palette.muted }]}>{phase.message}</Text>
+              <Pressable
+                style={[styles.cta, { backgroundColor: palette.tint }]}
+                onPress={goSearch}
+                accessibilityRole="button"
+              >
+                <Text style={styles.ctaText}>{ko.scan.searchFallback}</Text>
               </Pressable>
               <Pressable
                 style={[styles.ghost, { borderColor: palette.border }]}
@@ -199,6 +290,31 @@ export function ScanPage() {
               <Text style={[styles.status, { color: palette.muted }]}>
                 {ko.scan.multiBody(phase.barcode)}
               </Text>
+              <FlatList
+                data={phase.matches}
+                keyExtractor={(item) => item.product_id}
+                contentContainerStyle={styles.list}
+                renderItem={({ item }) => (
+                  <ProductResultRow item={item} onPress={onSelectMatch} />
+                )}
+                ItemSeparatorComponent={() => (
+                  <View style={styles.sep} lightColor="transparent" darkColor="transparent" />
+                )}
+              />
+              <Pressable
+                style={[styles.ghost, { borderColor: palette.border }]}
+                onPress={resetScan}
+                accessibilityRole="button"
+              >
+                <Text style={{ fontWeight: '600' }}>{ko.scan.rescan}</Text>
+              </Pressable>
+            </View>
+          ) : null}
+
+          {phase.status === 'ocr_multi' ? (
+            <View style={styles.multiBox} lightColor="transparent" darkColor="transparent">
+              <Text style={styles.resultTitle}>{ko.ocr.multiTitle}</Text>
+              <Text style={[styles.status, { color: palette.muted }]}>{ko.ocr.multiBody}</Text>
               <FlatList
                 data={phase.matches}
                 keyExtractor={(item) => item.product_id}
@@ -248,19 +364,15 @@ export function ScanPage() {
         </View>
       </CameraPermissionGate>
 
+      {ocrEnabled && phase.status === 'ready' ? (
+        <View style={styles.ocrRow} lightColor="transparent" darkColor="transparent">
+          <OcrLabelButton onPress={() => void handleOcr()} />
+        </View>
+      ) : null}
+
       <Text style={[styles.disclaimer, { color: palette.muted }]}>
         {ko.legal.disclaimerShort}
       </Text>
-
-      <SubmitPendingSheet
-        visible={pendingOpen}
-        prefill={pendingPrefill}
-        onClose={() => setPendingOpen(false)}
-        onSuccess={(id) => {
-          setPendingOpen(false);
-          router.push(`/pending/${id}` as Href);
-        }}
-      />
     </View>
   );
 }
@@ -339,6 +451,9 @@ const styles = StyleSheet.create({
   },
   sep: {
     height: 8,
+  },
+  ocrRow: {
+    marginTop: 10,
   },
   disclaimer: {
     fontSize: 11,

@@ -74,10 +74,11 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "미등록 제품 요청 시 선택적으로 라벨 사진을 첨부하기 위해 사진 접근이 필요합니다.",
-          "cameraPermission": "미등록 제품 요청 시 선택적으로 라벨 사진을 촬영하기 위해 카메라 접근이 필요합니다."
+          "photosPermission": "미등록 제품 요청 또는 라벨 OCR 시 선택적으로 사진을 사용합니다. 사진은 기기에 우선 처리됩니다.",
+          "cameraPermission": "바코드 스캔·라벨 사진·미등록 요청을 위해 카메라 접근이 필요합니다."
         }
-      ]
+      ],
+      "expo-text-extractor"
     ],
     "experiments": {
       "typedRoutes": true
