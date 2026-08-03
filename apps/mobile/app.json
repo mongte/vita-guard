@@ -51,6 +51,13 @@
           "recordAudioAndroid": false,
           "barcodeScannerEnabled": true
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "제품 라벨 사진을 위해 카메라 접근이 필요합니다. 사진은 기기에만 사용됩니다.",
+          "photosPermission": "제품 라벨 사진을 선택하기 위해 사진 접근이 필요합니다. 사진은 기기에만 사용됩니다."
+        }
       ]
     ],
     "experiments": {

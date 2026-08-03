@@ -65,6 +65,21 @@ export const ko = {
     webUnsupported:
       '이 환경에서는 카메라 바코드 스캔을 지원하지 않습니다. 제품명 검색을 이용해 주세요.',
   },
+  /** Stretch (PR10d): only shown when ff_ocr_enabled. Cuttable. */
+  ocr: {
+    cta: '라벨 사진으로 찾기',
+    matching: '라벨 글자 인식 중…',
+    missTitle: '라벨로 제품을 찾지 못했습니다',
+    missBody: '인식된 글자로 일치하는 제품이 없습니다. 제품명 검색을 이용해 보세요.',
+    multiTitle: '라벨 인식 결과',
+    multiBody: '제조사·이름을 비교해 선택해 주세요.',
+    stubUnavailable:
+      '이 기기에서는 온디바이스 글자 인식(OCR)을 사용할 수 없습니다. 제품명 검색을 이용해 주세요.',
+    noTokens: '라벨에서 글자를 읽지 못했습니다. 밝은 곳에서 제품명을 다시 찍어 보세요.',
+    permission: '라벨 사진을 찍으려면 카메라 접근을 허용해 주세요. 사진은 기기에만 사용됩니다.',
+    error: '라벨 인식에 실패했습니다. 잠시 후 다시 시도해 주세요.',
+    engineStub: 'OCR 엔진: stub (네이티브 미지원)',
+  },
   product: {
     title: '제품 정보',
     notFound: '제품을 찾을 수 없습니다.',
