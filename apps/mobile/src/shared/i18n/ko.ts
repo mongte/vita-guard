@@ -202,7 +202,8 @@ export const ko = {
     retentionNote:
       '첨부 사진은 매칭·검토 후 삭제(기본). 미처리 요청은 약 7일 후 정리될 수 있습니다.',
     submitSuccess: '등록 요청을 보냈습니다.',
-/** Stretch (PR10d): only shown when ff_ocr_enabled. Cuttable. */
+  },
+  /** Stretch (PR10d): only shown when ff_ocr_enabled. Cuttable. */
   ocr: {
     cta: '라벨 사진으로 찾기',
     matching: '라벨 글자 인식 중…',
