@@ -49,16 +49,11 @@ export async function enqueueIntakeMutation(
 ): Promise<void> {
   const queue = await loadIntakeQueue();
   const key = dayKey(mutation.stackItemId, mutation.takenOn);
-  const next = queue.filter(
-    (m) => dayKey(m.stackItemId, m.takenOn) !== key || m.updatedAt > mutation.updatedAt,
-  );
-  // Drop older same-day entries, then append if this is newest
-  const remaining = next.filter((m) => dayKey(m.stackItemId, m.takenOn) !== key);
   const existing = queue.find((m) => dayKey(m.stackItemId, m.takenOn) === key);
   if (existing && existing.updatedAt > mutation.updatedAt) {
-    await saveIntakeQueue(remaining.concat(existing));
-    return;
+    return; // older write — drop
   }
+  const remaining = queue.filter((m) => dayKey(m.stackItemId, m.takenOn) !== key);
   remaining.push(mutation);
   await saveIntakeQueue(remaining);
 }

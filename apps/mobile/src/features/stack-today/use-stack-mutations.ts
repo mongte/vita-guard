@@ -9,10 +9,7 @@ import {
   type SwapStackProductInput,
   type UpdateStackItemInput,
 } from '@/entities/stack';
-import {
-  cancelDoseAlarmsForItem,
-  requestDosePermissions,
-} from '@/features/dose-alarms';
+import { cancelDoseAlarmsForItem, useDoseAlarmSync } from '@/features/dose-alarms';
 
 import { stackTodayKeys } from './use-my-stack-today';
 
@@ -22,13 +19,16 @@ function useInvalidateStackToday() {
 }
 
 export function useAddToStack() {
-  const invalidate = useInvalidateStackToday();
+  const qc = useQueryClient();
+  const { ensurePermissionAndSync } = useDoseAlarmSync();
+
   return useMutation({
     mutationFn: (input: AddToStackInput) => addToStack(input),
-    onSuccess: () => {
-      // First alarm enable path — request permission (Korean UX in Settings/Home banner)
-      void requestDosePermissions();
-      void invalidate();
+    onSuccess: async () => {
+      // Wait for stack-today refetch so reconcile sees the new item
+      await qc.invalidateQueries({ queryKey: stackTodayKeys.all });
+      // Permission grant path (trigger #4): request then reconcile after grant (I2)
+      await ensurePermissionAndSync();
     },
   });
 }

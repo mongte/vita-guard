@@ -10,7 +10,7 @@ import {
 } from '@/entities/intake';
 import { localDateIso, type StackTodayItem } from '@/entities/stack';
 import { useAuth } from '@/features/auth/auth-context';
-import { reconcileDoseAlarms } from '@/features/dose-alarms';
+import { useDoseAlarmSync } from '@/features/dose-alarms';
 import { stackTodayKeys } from '@/features/stack-today';
 
 import {
@@ -30,16 +30,6 @@ function patchStackCache(
   return items.map((item) =>
     item.stack_item_id === stackItemId ? { ...item, intake_today: intake } : item,
   );
-}
-
-function rescheduleFromCache(qc: ReturnType<typeof useQueryClient>): void {
-  const queries = qc.getQueriesData<StackTodayItem[]>({ queryKey: stackTodayKeys.all });
-  for (const [, data] of queries) {
-    if (Array.isArray(data)) {
-      void reconcileDoseAlarms(data);
-      break;
-    }
-  }
 }
 
 /** Mount once (root layout) — flush offline LWW intake queue on session/foreground. */
@@ -72,9 +62,11 @@ export function useIntakeQueueFlush() {
 
 /**
  * Model A check-in mutations with optimistic UI + offline LWW queue.
+ * Post-taken suppress reschedule goes through DoseAlarmProvider mutex (I1).
  */
 export function useCheckIn() {
   const qc = useQueryClient();
+  const { reconcile } = useDoseAlarmSync();
 
   const invalidate = useCallback(() => {
     void qc.invalidateQueries({ queryKey: stackTodayKeys.all });
@@ -157,7 +149,8 @@ export function useCheckIn() {
           }),
         );
       }
-      rescheduleFromCache(qc);
+      // Provider mutex + trailing re-run (avoids double cancel-all races)
+      void reconcile();
 
       return { previous };
     },
@@ -166,7 +159,7 @@ export function useCheckIn() {
       for (const [key, data] of ctx.previous) {
         qc.setQueryData(key, data);
       }
-      rescheduleFromCache(qc);
+      void reconcile();
     },
     onSettled: () => {
       invalidate();

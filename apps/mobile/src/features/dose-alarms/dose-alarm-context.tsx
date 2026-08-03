@@ -41,6 +41,8 @@ const DoseAlarmContext = createContext<DoseAlarmContextValue | null>(null);
 
 /**
  * Single mount point for local dose reliability contract (reschedule triggers).
+ * Reconcile uses a mutex + trailing dirty re-run so concurrent cold-start /
+ * stack-cache events never drop a needed reschedule (I1).
  */
 export function DoseAlarmProvider({ children }: { children: ReactNode }) {
   const { session } = useAuth();
@@ -48,6 +50,7 @@ export function DoseAlarmProvider({ children }: { children: ReactNode }) {
   const [permission, setPermission] = useState<DosePermissionStatus>('undetermined');
   const [lastResult, setLastResult] = useState<ReconcileResult | null>(null);
   const running = useRef(false);
+  const needsRerun = useRef(false);
   const lastResultRef = useRef<ReconcileResult | null>(null);
   const sessionRef = useRef(session);
   sessionRef.current = session;
@@ -64,39 +67,59 @@ export function DoseAlarmProvider({ children }: { children: ReactNode }) {
 
   const reconcile = useCallback(async (): Promise<ReconcileResult | null> => {
     if (!sessionRef.current || !notificationsSupported()) return null;
-    if (running.current) return lastResultRef.current;
+
+    // Concurrent call while a run is in flight → mark dirty for trailing re-run (I1)
+    if (running.current) {
+      needsRerun.current = true;
+      return lastResultRef.current;
+    }
+
     running.current = true;
+    let result: ReconcileResult | null = null;
+
     try {
-      const status = await readPermission();
-      if (status !== 'granted') {
-        const empty = await reconcileDoseAlarms([]);
-        lastResultRef.current = empty;
-        setLastResult(empty);
-        return empty;
-      }
+      // Re-run until a full pass completes with no concurrent dirty marks.
+      do {
+        needsRerun.current = false;
 
-      const queries = qc.getQueriesData<StackTodayItem[]>({ queryKey: stackTodayKeys.all });
-      let items: StackTodayItem[] = [];
-      for (const [, data] of queries) {
-        if (Array.isArray(data)) {
-          items = data;
-          break;
+        const status = await readPermission();
+        if (status !== 'granted') {
+          result = await reconcileDoseAlarms([]);
+          lastResultRef.current = result;
+          setLastResult(result);
+          continue;
         }
-      }
 
-      const result = await reconcileDoseAlarms(items);
-      lastResultRef.current = result;
-      setLastResult(result);
-      return result;
+        const queries = qc.getQueriesData<StackTodayItem[]>({ queryKey: stackTodayKeys.all });
+        let items: StackTodayItem[] = [];
+        for (const [, data] of queries) {
+          if (Array.isArray(data)) {
+            items = data;
+            break;
+          }
+        }
+
+        result = await reconcileDoseAlarms(items);
+        lastResultRef.current = result;
+        setLastResult(result);
+      } while (needsRerun.current);
     } finally {
       running.current = false;
     }
+
+    // Race after lock release: another caller dirtied us between last while-check and unlock.
+    if (needsRerun.current) {
+      return reconcile();
+    }
+
+    return result;
   }, [qc, readPermission]);
 
   const ensurePermissionAndSync = useCallback(async (): Promise<DosePermissionStatus> => {
     const status = await requestDosePermissions();
     setPermission(status);
     if (status === 'granted') {
+      // Design reschedule trigger #4 — permission granted → full reconcile
       await reconcile();
     }
     return status;
