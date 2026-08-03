@@ -63,6 +63,10 @@ function RootLayoutNav() {
       <Stack>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="product/[id]"
+          options={{ title: '제품', headerBackTitle: '뒤로' }}
+        />
       </Stack>
     </ThemeProvider>
   );
