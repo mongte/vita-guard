@@ -12,6 +12,7 @@ import {
 import { useAuth } from '@/features/auth/auth-context';
 import { otpSchema } from '@/features/auth/schemas';
 import { ko } from '@/shared/i18n/ko';
+import { authFunnel } from '@/shared/observability';
 import { Colors } from '@/shared/ui/colors';
 import { Text, View } from '@/shared/ui/Themed';
 import { useColorScheme } from '@/shared/ui/useColorScheme';
@@ -37,6 +38,12 @@ export default function VerifyOtpScreen() {
       router.replace('/(auth)/login');
     }
   }, [email, router]);
+
+  useEffect(() => {
+    if (email) {
+      authFunnel.otpScreenViewed();
+    }
+  }, [email]);
 
   // Countdown for resend
   useEffect(() => {
@@ -73,9 +80,11 @@ export default function VerifyOtpScreen() {
     const result = await sendOtp(email);
     setBusy(false);
     if (result.error) {
+      // Failures already emit auth_otp_request_failed via sendOtp
       setError(result.error);
       return;
     }
+    authFunnel.otpResend(); // successful resend only
     setCooldown(RESEND_COOLDOWN_SEC);
   }
 

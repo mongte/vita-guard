@@ -1,0 +1,131 @@
+/**
+ * Product funnel helpers (design §Observability).
+ * Call sites stay free of stringly-typed event names.
+ *
+ * Funnels (MVP):
+ * - auth: login → OTP send → verify success
+ * - match: search/barcode → select → confirm (stack add)
+ * - habit: notif permission, watch enable
+ * - trust: confirmed/possible impressions (later screens)
+ *
+ * Never attach email, query text, or product names (PII / catalog scrape risk).
+ */
+
+import { track } from './analytics';
+import type { AnalyticsProps } from './types';
+
+function emit(event: string, props?: AnalyticsProps): void {
+  track(event, props);
+}
+
+// ── Auth funnel ──────────────────────────────────────────────
+// Failure reasons are stable codes only — never free-form error.message (PII risk).
+
+export type AuthFailReason =
+  | 'send_failed'
+  | 'verify_failed'
+  | 'invalid_token'
+  | 'otp_expired'
+  | 'rate_limited'
+  | 'exception'
+  | 'unknown';
+
+/**
+ * Map Auth/GoTrue error `code` (or status) to a small stable enum.
+ * Do not pass `error.message` — it is not a non-PII contract.
+ */
+export function mapAuthFailReason(
+  error: { code?: string; status?: number } | null | undefined,
+  fallback: AuthFailReason = 'unknown',
+): AuthFailReason {
+  const code = (error?.code ?? '').toLowerCase();
+  if (
+    code === 'over_email_send_rate_limit' ||
+    code === 'over_request_rate_limit' ||
+    code === 'too_many_requests' ||
+    error?.status === 429
+  ) {
+    return 'rate_limited';
+  }
+  if (
+    code === 'otp_expired' ||
+    code === 'expired_token' ||
+    code.includes('expired')
+  ) {
+    return 'otp_expired';
+  }
+  if (
+    code === 'invalid_token' ||
+    code === 'otp_disabled' ||
+    code === 'token_not_found' ||
+    code.includes('invalid')
+  ) {
+    return 'invalid_token';
+  }
+  return fallback;
+}
+
+export const authFunnel = {
+  loginViewed: () => emit('auth_login_viewed'),
+  otpRequested: () => emit('auth_otp_requested'),
+  otpRequestFailed: (reason: AuthFailReason = 'send_failed') =>
+    emit('auth_otp_request_failed', { reason }),
+  otpScreenViewed: () => emit('auth_otp_screen_viewed'),
+  otpVerifyAttempt: () => emit('auth_otp_verify_attempt'),
+  otpVerifySuccess: () => emit('auth_otp_verify_success'),
+  otpVerifyFailed: (reason: AuthFailReason = 'verify_failed') =>
+    emit('auth_otp_verify_failed', { reason }),
+  /** Successful resend only — pair with otpRequested from sendOtp. */
+  otpResend: () => emit('auth_otp_resend'),
+  signedOut: () => emit('auth_signed_out'),
+} as const;
+
+// ── Match funnel (search / barcode → confirm) ────────────────
+// Helpers only — product search/stack UI lands in later PRs.
+
+export type MatchSource = 'text' | 'barcode' | 'ocr';
+
+export const matchFunnel = {
+  searchStarted: (props?: { source?: MatchSource; query_len?: number }) =>
+    emit('match_search_started', props),
+  searchCompleted: (props: {
+    source?: MatchSource;
+    result_count: number;
+    latency_ms?: number;
+  }) => emit('match_search_completed', props),
+  searchZeroResults: (props?: { source?: MatchSource }) =>
+    emit('match_search_zero_results', props),
+  searchRateLimited: (props?: { rpc?: string }) =>
+    emit('match_search_rate_limited', props),
+  resultSelected: (props?: { rank?: number; source?: MatchSource }) =>
+    emit('match_result_selected', props),
+  /** User confirmed product before stack add (KD7). */
+  matchConfirmed: (props?: { source?: MatchSource }) =>
+    emit('match_confirmed', props),
+  matchRejected: (props?: { source?: MatchSource }) =>
+    emit('match_rejected', props),
+  barcodeScanned: () => emit('match_barcode_scanned'),
+  barcodeMiss: () => emit('match_barcode_miss'),
+  /** barcode miss → user opened search (conversion). */
+  barcodeMissToSearch: () => emit('match_barcode_miss_to_search'),
+  pendingSubmitted: () => emit('match_pending_submitted'),
+} as const;
+
+// ── Habit / Trust funnel stubs (later PRs) ────────────────────
+
+export const habitFunnel = {
+  notifPermissionPrompted: () => emit('habit_notif_permission_prompted'),
+  notifPermissionGranted: () => emit('habit_notif_permission_granted'),
+  notifPermissionDenied: () => emit('habit_notif_permission_denied'),
+  watchEnabled: () => emit('habit_watch_enabled'),
+  watchDisabled: () => emit('habit_watch_disabled'),
+  checkInTaken: () => emit('habit_checkin_taken'),
+  checkInUndo: () => emit('habit_checkin_undo'),
+} as const;
+
+export const trustFunnel = {
+  confirmedImpression: () => emit('trust_confirmed_impression'),
+  possibleImpression: () => emit('trust_possible_impression'),
+  confirmedOpened: () => emit('trust_confirmed_opened'),
+  possibleOpened: () => emit('trust_possible_opened'),
+} as const;

@@ -10,11 +10,14 @@ const envSchema = z.object({
     .url()
     .default('https://fxmxhcyfkokagplitdgi.supabase.co'),
   EXPO_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1).optional(),
+  /** Optional. When unset/empty, Sentry is a no-op (see shared/observability/sentry). */
+  EXPO_PUBLIC_SENTRY_DSN: z.string().optional(),
 });
 
 const parsed = envSchema.safeParse({
   EXPO_PUBLIC_SUPABASE_URL: process.env.EXPO_PUBLIC_SUPABASE_URL,
   EXPO_PUBLIC_SUPABASE_ANON_KEY: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,
+  EXPO_PUBLIC_SENTRY_DSN: process.env.EXPO_PUBLIC_SENTRY_DSN,
 });
 
 if (!parsed.success) {
@@ -26,12 +29,19 @@ const data = parsed.success
   : {
       EXPO_PUBLIC_SUPABASE_URL: 'https://fxmxhcyfkokagplitdgi.supabase.co',
       EXPO_PUBLIC_SUPABASE_ANON_KEY: undefined as string | undefined,
+      EXPO_PUBLIC_SENTRY_DSN: undefined as string | undefined,
     };
+
+const trimmedSentryDsn = data.EXPO_PUBLIC_SENTRY_DSN?.trim();
+const sentryDsn =
+  trimmedSentryDsn && trimmedSentryDsn.length > 0 ? trimmedSentryDsn : undefined;
 
 export const env = {
   supabaseUrl: data.EXPO_PUBLIC_SUPABASE_URL,
   /** Publishable anon key only — never privileged backend keys in the client */
   supabaseAnonKey: data.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '',
   isSupabaseConfigured: Boolean(data.EXPO_PUBLIC_SUPABASE_ANON_KEY),
+  /** Sentry DSN; undefined ⇒ observability/sentry is no-op */
+  sentryDsn,
   scheme: 'vitaguard' as const,
 };

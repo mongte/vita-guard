@@ -11,6 +11,7 @@ Monorepo scaffold: Expo SDK 53 mobile client, Supabase backend placeholders, pnp
 | **Data** | Supabase project `fxmxhcyfkokagplitdgi` · TanStack Query v5 · zod boundaries |
 | **Scheme** | `vitaguard://` |
 | **Search** | Login required (`ff_anon_search` OFF) |
+| **Observability** | Optional Sentry (`EXPO_PUBLIC_SENTRY_DSN`) · funnel helpers (console/placeholder) |
 
 ## Layout
 
@@ -54,6 +55,7 @@ pnpm install
 cp apps/mobile/.env.example apps/mobile/.env
 # EXPO_PUBLIC_SUPABASE_URL=https://fxmxhcyfkokagplitdgi.supabase.co
 # EXPO_PUBLIC_SUPABASE_ANON_KEY=<anon key from Project Settings → API>
+# EXPO_PUBLIC_SENTRY_DSN=   # optional; leave empty → Sentry no-op
 
 pnpm --filter mobile start
 ```
@@ -61,6 +63,12 @@ pnpm --filter mobile start
 Supabase dashboard: https://supabase.com/dashboard/project/fxmxhcyfkokagplitdgi
 
 **Never put the service role key in the mobile app or any client bundle.**
+
+### Observability (optional)
+
+- Sentry: set `EXPO_PUBLIC_SENTRY_DSN` and install `@sentry/react-native` when enabling crash reporting. Unset DSN = full no-op.
+- Funnels: `authFunnel` / `matchFunnel` / `habitFunnel` / `trustFunnel` under `src/shared/observability` (console in `__DEV__`).
+- Ops: [`docs/ops/app_config.md`](docs/ops/app_config.md), [`docs/ops/rate-limits-and-scrape-monitoring.md`](docs/ops/rate-limits-and-scrape-monitoring.md)
 
 ## Scripts
 
