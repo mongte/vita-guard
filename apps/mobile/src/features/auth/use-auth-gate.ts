@@ -3,10 +3,11 @@ import { usePathname, useRouter, useSegments, type Href } from 'expo-router';
 import { useEffect, useRef } from 'react';
 
 import {
-  consumeReturnTo,
+  clearReturnTo,
   isAuthPath,
   isDefaultTabPath,
   normalizeReturnTo,
+  peekReturnTo,
   saveReturnTo,
 } from '@/shared/lib/return-to';
 
@@ -43,6 +44,11 @@ async function resolveReturnCandidate(
  * Tabs + protected deep links require a session (ff_anon_search OFF).
  *
  * While `isLoading` is true, callers should not paint protected UI (see RootLayoutNav).
+ *
+ * Cancel safety (Issues 4 & 15):
+ * - Unauth: `redirectingRef` always cleared in `finally` so cancel cannot stick the flag.
+ * - Restore: peek first; clear only after a non-cancelled navigate; on cancel before
+ *   navigate, reset `restoreOnceRef` and leave storage intact (re-save if already cleared).
  */
 export function useAuthGate() {
   const { session, isLoading } = useAuth();
@@ -53,7 +59,7 @@ export function useAuthGate() {
 
   /** Single-flight post-login restore (Strict Mode / effect re-entry safe). */
   const restoreOnceRef = useRef(false);
-  /** Avoid overlapping unauth redirects while await saveReturnTo. */
+  /** True while an unauth redirect is in flight (never left sticky on cancel). */
   const redirectingRef = useRef(false);
 
   useEffect(() => {
@@ -70,17 +76,15 @@ export function useAuthGate() {
         redirectingRef.current = true;
         try {
           const candidate = await resolveReturnCandidate(pathname, linkingUrl);
+          if (cancelled) return;
           if (candidate) {
             await saveReturnTo(candidate);
           }
-          if (!cancelled) {
-            router.replace('/(auth)/login');
-          }
+          if (cancelled) return;
+          router.replace('/(auth)/login');
         } finally {
-          // Allow a later unauth transition (e.g. after sign-out) to run again
-          if (!cancelled) {
-            redirectingRef.current = false;
-          }
+          // Always clear — never leave sticky true after cancel (Issue 15)
+          redirectingRef.current = false;
         }
         return;
       }
@@ -88,17 +92,29 @@ export function useAuthGate() {
       if (session && inAuthGroup) {
         if (restoreOnceRef.current) return;
         restoreOnceRef.current = true;
+
         try {
-          const returnTo = await consumeReturnTo();
-          if (cancelled) return;
-          if (returnTo) {
-            router.replace(returnTo as Href);
-          } else {
-            router.replace('/(tabs)');
-          }
-        } catch {
-          if (!cancelled) {
+          // Peek first — do not wipe storage until navigate is committed (Issue 4)
+          const returnTo = await peekReturnTo();
+          if (cancelled) {
             restoreOnceRef.current = false;
+            return;
+          }
+
+          // Clear, then navigate; if cancelled between clear and replace, re-save
+          await clearReturnTo();
+          if (cancelled) {
+            if (returnTo) {
+              await saveReturnTo(returnTo);
+            }
+            restoreOnceRef.current = false;
+            return;
+          }
+
+          router.replace((returnTo ?? '/(tabs)') as Href);
+        } catch {
+          restoreOnceRef.current = false;
+          if (!cancelled) {
             router.replace('/(tabs)');
           }
         }

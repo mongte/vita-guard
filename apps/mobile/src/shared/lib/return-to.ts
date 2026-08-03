@@ -9,8 +9,10 @@ const MAX_LEN = 2048;
  * Normalize deep-link URL / path into an Expo Router href (path + query).
  * vitaguard://products/123?x=1 → /products/123?x=1
  * /pending/xyz → /pending/xyz
+ * exp://127.0.0.1:8081/--/stack?x=1 → /stack?x=1  (Expo Go dev form)
  *
- * Rejects protocol-relative paths (//…), empty roots, and non-app schemes.
+ * Rejects protocol-relative paths (//…), empty roots, bare non-app schemes
+ * (exp:// without /--/, http(s), etc.).
  */
 export function normalizeReturnTo(raw: string | null | undefined): string | null {
   if (!raw) return null;
@@ -23,15 +25,25 @@ export function normalizeReturnTo(raw: string | null | undefined): string | null
   const schemePrefix = `${env.scheme}://`;
   if (input.startsWith(schemePrefix)) {
     input = input.slice(schemePrefix.length);
-    // Drop accidental leading slashes after scheme so we own the single leading /
     input = input.replace(/^\/+/, '');
     input = `/${input}`;
-  } else if (!input.startsWith('/')) {
-    input = `/${input}`;
+  } else {
+    // Expo Go / dev client: exp(s)://host/--/path?query
+    const expoDev = input.match(/^(?:exp|exps):\/\/[^/?#]+\/--(\/[^#]*)$/i);
+    if (expoDev?.[1]) {
+      input = expoDev[1];
+    } else if (/^[a-z][a-z0-9+.-]*:\/\//i.test(input)) {
+      // Any other absolute scheme (exp without /--/, custom, etc.)
+      return null;
+    } else if (!input.startsWith('/')) {
+      input = `/${input}`;
+    }
   }
 
-  // Protocol-relative or empty host-style after strip
-  if (input.startsWith('//')) return null;
+  // Protocol-relative or scheme smuggled into path (e.g. /exp://…)
+  if (input.startsWith('//') || /:\/\//.test(input.split('?')[0] ?? '')) {
+    return null;
+  }
 
   // Drop hash fragment
   const hashIdx = input.indexOf('#');
@@ -54,8 +66,8 @@ export function normalizeReturnTo(raw: string | null | undefined): string | null
     return null;
   }
 
-  // Path must stay absolute in-app (single leading slash)
-  if (!pathname.startsWith('/') || pathname.startsWith('//')) {
+  // Path must stay absolute in-app (single leading slash, no scheme residue)
+  if (!pathname.startsWith('/') || pathname.startsWith('//') || pathname.includes('://')) {
     return null;
   }
 
@@ -79,8 +91,8 @@ export async function peekReturnTo(): Promise<string | null> {
 }
 
 /**
- * Atomically read + clear. Safe under concurrent callers only if callers
- * also use a single-flight lock (see useAuthGate restoreOnceRef).
+ * Atomically read + clear. Prefer peek + clearReturnTo in cancel-safe
+ * navigation flows (see useAuthGate) so storage is not wiped before navigate.
  */
 export async function consumeReturnTo(): Promise<string | null> {
   const value = await peekReturnTo();
