@@ -129,6 +129,8 @@ interface PlannedRow {
   action: string;
   wipeClaims: boolean;
   fillEmptyClaims: boolean;
+  /** Claims to write (decision.claims — not spoiler product.claims when retained). */
+  claimsToWrite: NormalizedProduct['claims'];
   claimsRetained: boolean;
 }
 
@@ -214,6 +216,7 @@ async function main(): Promise<void> {
         action: decision.action,
         wipeClaims: decision.wipeClaims,
         fillEmptyClaims: decision.fillEmptyClaims,
+        claimsToWrite: decision.claims,
         claimsRetained: false,
       });
     }
@@ -302,6 +305,7 @@ async function main(): Promise<void> {
         action: decision.action,
         wipeClaims: decision.wipeClaims,
         fillEmptyClaims: decision.fillEmptyClaims,
+        claimsToWrite: decision.claims,
         claimsRetained:
           existingClaims > 0 &&
           !decision.wipeClaims &&
@@ -310,9 +314,9 @@ async function main(): Promise<void> {
     }
   }
 
-  // Gate: ≥10 products planned from fixtures
+  // Gate: ≥10 products from full fixture seed (skip when --limit shrinks the batch)
   const productCount = indexes.products.size;
-  if (productCount < 10) {
+  if (opts.limit == null && productCount < 10) {
     throw new Error(
       `Seed produced ${productCount} products; need ≥10 (fixtures have ${productsFile.products.length}).`,
     );
@@ -446,23 +450,13 @@ function emitSql(
   timing_text = excluded.timing_text,
   min_interval_hours = excluded.min_interval_hours,
   form = excluded.form,
+  is_active = excluded.is_active,
+  is_searchable = excluded.is_searchable,
   data_completeness = excluded.data_completeness,
   content_hash = excluded.content_hash,
   last_synced_at = now(),
   updated_at = now();`,
     );
-
-    if (plan?.source === 'mfds_catalog' && plan.wipeClaims) {
-      lines.push(
-        `delete from public.product_claims where product_id = ${sqlLiteral(id)};`,
-      );
-      for (const c of plan.product.claims) {
-        lines.push(
-          `insert into public.product_claims (product_id, claim_text, claim_code, source_system)
-values (${sqlLiteral(id)}, ${sqlLiteral(c.claimText)}, ${sqlLiteral(c.claimCode ?? null)}, ${sqlLiteral(c.sourceSystem)});`,
-        );
-      }
-    }
 
     for (const ing of plan?.product.ingredients ?? []) {
       const norm = ing.name.trim().toLowerCase();
@@ -488,7 +482,32 @@ on conflict (product_id, ingredient_id) do update set
     }
   }
 
-  // Source links from all planned rows
+  // Claims writes: wipe-replace (authoritative) or fill-empty (secondary) only.
+  // Use claimsToWrite (decision.claims), never spoiler product.claims when retained.
+  for (const row of planned) {
+    if (row.action === 'noop') continue;
+    if (row.wipeClaims) {
+      lines.push(
+        `delete from public.product_claims where product_id = ${sqlLiteral(row.id)};`,
+      );
+      for (const c of row.claimsToWrite) {
+        lines.push(
+          `insert into public.product_claims (product_id, claim_text, claim_code, source_system)
+values (${sqlLiteral(row.id)}, ${sqlLiteral(c.claimText)}, ${sqlLiteral(c.claimCode ?? null)}, ${sqlLiteral(c.sourceSystem)});`,
+        );
+      }
+    } else if (row.fillEmptyClaims && row.claimsToWrite.length > 0) {
+      // No DELETE — insert only when product currently has zero claims.
+      for (const c of row.claimsToWrite) {
+        lines.push(
+          `insert into public.product_claims (product_id, claim_text, claim_code, source_system)
+values (${sqlLiteral(row.id)}, ${sqlLiteral(c.claimText)}, ${sqlLiteral(c.claimCode ?? null)}, ${sqlLiteral(c.sourceSystem)});`,
+        );
+      }
+    }
+  }
+
+  // Source links from all planned rows (including product-body noop)
   for (const row of planned) {
     lines.push(
       `insert into public.product_source_links (product_id, source_system, external_key, raw_payload, last_seen_at)
@@ -581,18 +600,31 @@ async function applyToSupabase(
     created++;
   }
 
-  // Claims wipe-replace for mfds_catalog planned rows
+  // Claims: wipe-replace (authoritative) OR fill-empty insert (secondary).
   for (const plan of planned) {
-    if (plan.source !== 'mfds_catalog') continue;
-    if (!plan.wipeClaims) continue;
-    const { error: delErr } = await sb
-      .from('product_claims')
-      .delete()
-      .eq('product_id', plan.id);
-    if (delErr) throw delErr;
-    if (plan.product.claims.length > 0) {
+    if (plan.action === 'noop') continue;
+
+    if (plan.wipeClaims) {
+      const { error: delErr } = await sb
+        .from('product_claims')
+        .delete()
+        .eq('product_id', plan.id);
+      if (delErr) throw delErr;
+      if (plan.claimsToWrite.length > 0) {
+        const { error: insErr } = await sb.from('product_claims').insert(
+          plan.claimsToWrite.map((c) => ({
+            product_id: plan.id,
+            claim_text: c.claimText,
+            claim_code: c.claimCode ?? null,
+            source_system: c.sourceSystem,
+          })),
+        );
+        if (insErr) throw insErr;
+      }
+    } else if (plan.fillEmptyClaims && plan.claimsToWrite.length > 0) {
+      // Never DELETE — fill-empty only.
       const { error: insErr } = await sb.from('product_claims').insert(
-        plan.product.claims.map((c) => ({
+        plan.claimsToWrite.map((c) => ({
           product_id: plan.id,
           claim_text: c.claimText,
           claim_code: c.claimCode ?? null,
@@ -602,58 +634,33 @@ async function applyToSupabase(
       if (insErr) throw insErr;
     }
 
-    // Ingredients: wipe missing for authoritative; upsert amounts
-    if (plan.product.ingredients.length > 0 || plan.wipeClaims) {
-      // Ensure ingredient rows
+    // Ingredients: upsert amounts (authoritative wipe-missing is follow-up).
+    if (plan.product.ingredients.length > 0 && plan.source === 'mfds_catalog') {
       for (const ing of plan.product.ingredients) {
-        const { data: ingRow, error: ingErr } = await sb
+        const { data: found, error: findErr } = await sb
           .from('ingredients')
-          .upsert({ name: ing.name }, { onConflict: 'name_normalized' })
           .select('id')
-          .single();
-        // upsert on generated column may need insert + select by name
-        if (ingErr) {
-          const { data: found, error: findErr } = await sb
+          .eq('name_normalized', ing.name.trim().toLowerCase())
+          .maybeSingle();
+        if (findErr) throw findErr;
+        let ingredientId = found?.id as string | undefined;
+        if (!ingredientId) {
+          const { data: createdIng, error: cErr } = await sb
             .from('ingredients')
+            .insert({ name: ing.name })
             .select('id')
-            .eq('name_normalized', ing.name.trim().toLowerCase())
-            .maybeSingle();
-          if (findErr) throw findErr;
-          if (!found) {
-            const { data: createdIng, error: cErr } = await sb
-              .from('ingredients')
-              .insert({ name: ing.name })
-              .select('id')
-              .single();
-            if (cErr) throw cErr;
-            await sb.from('product_ingredients').upsert({
-              product_id: plan.id,
-              ingredient_id: createdIng!.id,
-              amount_value: ing.amountValue ?? null,
-              amount_unit: ing.amountUnit ?? null,
-              amount_text: ing.amountText ?? null,
-              is_primary: ing.isPrimary ?? false,
-            });
-          } else {
-            await sb.from('product_ingredients').upsert({
-              product_id: plan.id,
-              ingredient_id: found.id,
-              amount_value: ing.amountValue ?? null,
-              amount_unit: ing.amountUnit ?? null,
-              amount_text: ing.amountText ?? null,
-              is_primary: ing.isPrimary ?? false,
-            });
-          }
-        } else if (ingRow) {
-          await sb.from('product_ingredients').upsert({
-            product_id: plan.id,
-            ingredient_id: ingRow.id,
-            amount_value: ing.amountValue ?? null,
-            amount_unit: ing.amountUnit ?? null,
-            amount_text: ing.amountText ?? null,
-            is_primary: ing.isPrimary ?? false,
-          });
+            .single();
+          if (cErr) throw cErr;
+          ingredientId = createdIng!.id;
         }
+        await sb.from('product_ingredients').upsert({
+          product_id: plan.id,
+          ingredient_id: ingredientId,
+          amount_value: ing.amountValue ?? null,
+          amount_unit: ing.amountUnit ?? null,
+          amount_text: ing.amountText ?? null,
+          is_primary: ing.isPrimary ?? false,
+        });
       }
     }
   }

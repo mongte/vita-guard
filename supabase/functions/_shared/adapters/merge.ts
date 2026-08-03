@@ -1,11 +1,16 @@
 /**
  * Product merge policy (design § Product merge policy — normative).
  *
- * Lookup: source_link → report_no → barcode → create.
- * Scalars: source priority mfds_catalog > barcode_map > manual.
+ * Lookup: source_link → barcode → report_no → create.
+ *   Barcode is preferred over report_no so 1 report_no → N pack/barcode variants
+ *   stay distinct (report_no is non-unique by default).
+ * Scalars: source priority mfds_catalog > barcode_map > manual
+ *   (includes isActive / isSearchable / dataCompleteness — lower priority fill-empty only).
  * Claims/ingredients wipe-replace ONLY for mfds_catalog.
  * Lower-priority sources: fill-empty claims only; never DELETE claims.
  * Ingredients: upsert by name_normalized; delete missing only if mfds_catalog.
+ * Authoritative re-ingest with identical content_hash → action noop (still upsert source link;
+ *   skip claim wipe rewrite noise; claims already match hash identity).
  */
 
 import type {
@@ -68,6 +73,9 @@ export function mergeScalars(
 
   const canOverwrite = !existing || incomingPriority >= existingPriority;
 
+  const isEmptyScalar = (v: unknown): boolean =>
+    v === undefined || v === null || v === '';
+
   const pick = <T>(
     key: keyof ProductScalars,
     incomingVal: T | undefined | null,
@@ -75,15 +83,15 @@ export function mergeScalars(
     if (!existing) return incomingVal ?? null;
     const prev = existing[key];
     if (canOverwrite) {
-      // Authoritative / equal-or-higher: overwrite with non-null incoming; keep prev if incoming null
-      if (incomingVal !== undefined && incomingVal !== null && incomingVal !== '') {
-        return incomingVal;
-      }
+      // Authoritative / equal-or-higher: overwrite with defined non-empty incoming;
+      // keep prev if incoming is null/undefined/''. Booleans (incl. false) are non-empty.
+      if (typeof incomingVal === 'boolean') return incomingVal;
+      if (!isEmptyScalar(incomingVal)) return incomingVal;
       return prev as T | null | undefined;
     }
-    // Lower priority: fill-empty only
-    if (prev === undefined || prev === null || prev === '') {
-      return incomingVal ?? prev;
+    // Lower priority: fill-empty only (never flip higher-priority isActive/isSearchable/etc.)
+    if (isEmptyScalar(prev)) {
+      return incomingVal ?? (prev as T | null | undefined);
     }
     return prev as T | null | undefined;
   };
@@ -115,13 +123,21 @@ export function mergeScalars(
       ? incoming.contentHash
       : existing!.contentHash === incoming.contentHash
         ? existing!.contentHash
-        : // Still record incoming hash only when we actually change scalars;
-          // if lower priority and no scalar fill, keep existing hash.
+        : // Lower priority: keep existing hash (secondary contentHash is not authoritative).
           (existing!.contentHash ?? incoming.contentHash),
-    dataCompleteness:
-      incoming.dataCompleteness ?? existing?.dataCompleteness ?? 0,
-    isSearchable: incoming.isSearchable ?? existing?.isSearchable ?? true,
-    isActive: incoming.isActive ?? existing?.isActive ?? true,
+    // Catalog visibility / quality flags follow same source priority as other scalars.
+    dataCompleteness: (pick(
+      'dataCompleteness',
+      incoming.dataCompleteness,
+    ) as number | null | undefined) ?? existing?.dataCompleteness ?? 0,
+    isSearchable: (pick(
+      'isSearchable',
+      incoming.isSearchable,
+    ) as boolean | null | undefined) ?? existing?.isSearchable ?? true,
+    isActive: (pick(
+      'isActive',
+      incoming.isActive,
+    ) as boolean | null | undefined) ?? existing?.isActive ?? true,
   };
 }
 
@@ -256,27 +272,22 @@ export function planMerge(
     action = 'create';
   } else if (
     hashUnchanged &&
-    !claimPolicy.wipeClaims &&
-    !claimPolicy.fillEmptyClaims
+    claimPolicy.fillEmptyClaims &&
+    claimPolicy.claims.length > 0
   ) {
+    // Hash may match empty-claim product; still need claim inserts.
+    action = 'update';
+  } else if (hashUnchanged) {
+    // Identical content_hash: noop for product body / claims rewrite.
+    // Authoritative sources skip wipe-replace noise (claims already match hash identity).
+    // Source link is still upserted by callers.
     action = 'noop';
   } else {
     action = 'update';
   }
 
-  // If hash unchanged but we need fill-empty and have claims, treat as update
-  if (
-    existing &&
-    hashUnchanged &&
-    claimPolicy.fillEmptyClaims &&
-    claimPolicy.claims.length > 0
-  ) {
-    action = 'update';
-  }
-
-  // Recompute contentHash for stored scalars when we applied merge (authoritative)
+  // Prefer incoming hash when we accept incoming content (create/update with priority).
   if (action !== 'noop' || !existing) {
-    // Prefer incoming hash when we accept incoming content
     if (
       !existing ||
       (SOURCE_PRIORITY[source] ?? 0) >=
@@ -288,15 +299,23 @@ export function planMerge(
     }
   }
 
+  // Noop: do not emit wipe/fill claim writes (source link only).
+  const wipeClaims = action !== 'noop' && claimPolicy.wipeClaims;
+  const fillEmptyClaims = action !== 'noop' && claimPolicy.fillEmptyClaims;
+  const claims =
+    action === 'noop' ? [] : claimPolicy.claims;
+  const wipeMissingIngredients =
+    action !== 'noop' && ingPolicy.wipeMissingIngredients;
+
   return {
     action,
     productId: existing?.id,
     scalars,
-    wipeClaims: claimPolicy.wipeClaims,
-    fillEmptyClaims: claimPolicy.fillEmptyClaims,
-    claims: claimPolicy.claims,
-    wipeMissingIngredients: ingPolicy.wipeMissingIngredients,
-    ingredients: ingPolicy.ingredients,
+    wipeClaims,
+    fillEmptyClaims,
+    claims,
+    wipeMissingIngredients,
+    ingredients: action === 'noop' ? [] : ingPolicy.ingredients,
     sourceLink: {
       sourceSystem: source,
       externalKey: product.externalKey,

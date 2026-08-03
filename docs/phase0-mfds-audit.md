@@ -140,11 +140,11 @@ external_key = notice_id
 ### 3.3 Merge lookup order (products)
 
 1. `product_source_links (source_system, external_key)`  
-2. else `report_no` (may match **multiple** products — see §5)  
-3. else `barcode`  
+2. else `barcode` (preferred so pack variants stay distinct)  
+3. else `report_no` (may match **multiple** products — see §5; only merge when barcodes do not conflict)  
 4. else create new product  
 
-Always upsert source link.
+Always upsert source link (including product-body noop).
 
 ---
 

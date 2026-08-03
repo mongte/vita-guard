@@ -163,6 +163,74 @@ const d3 = planMerge(bare, 'barcode_map', indexes2);
 assert(d3.wipeClaims === false, 'new barcode_map product wipeClaims=false');
 assert(d3.fillEmptyClaims === true, 'fillEmptyClaims when zero claims');
 assert(d3.claims.length === 1, 'insert secondary claims when empty');
+assert(d3.action === 'create', 'fill-empty barcode_map alone is create');
+// Write-path contract: fillEmptyClaims + claimsToWrite must be insertable (no DELETE).
+assert(
+  d3.fillEmptyClaims && d3.claims.length > 0 && !d3.wipeClaims,
+  'write path would INSERT fill-empty claims without DELETE',
+);
+
+// --- Issue 1: isActive/isSearchable source priority (barcode_map must not resurrect) ---
+const indexes3 = emptyIndexes();
+const inactiveMfds: NormalizedProduct = {
+  ...mfdsProduct,
+  isActive: false,
+  isSearchable: false,
+  dataCompleteness: 40,
+  contentHash: hashNormalizedProduct(mfdsProduct),
+};
+const dInactive = planMerge(inactiveMfds, 'mfds_catalog', indexes3);
+assert(dInactive.action === 'create', 'inactive mfds create');
+const idInactive = applyMergeInMemory(
+  dInactive,
+  inactiveMfds,
+  'mfds_catalog',
+  indexes3,
+  () => 'inactive-id',
+);
+assert(indexes3.products.get(idInactive)!.scalars.isActive === false, 'mfds isActive=false stored');
+assert(
+  indexes3.products.get(idInactive)!.scalars.isSearchable === false,
+  'mfds isSearchable=false stored',
+);
+
+const bcTouch = normalizeBarcodeMapRecord({
+  source: 'barcode_map',
+  sourceRecordId: 'bcmap:8807777123456',
+  payload: {
+    BAR_CD: mfdsProduct.barcode,
+    PRDLST_NM: 'SPOILER NAME MUST NOT WIN',
+    claimText: 'SPOILER_CLAIM',
+    SOURCE_RECORD_ID: 'bcmap:8807777123456',
+  },
+  fetchedAt: '2026-08-03T00:00:00.000Z',
+})!;
+// barcode_map adapter always emits isActive/isSearchable true
+assert(bcTouch.isActive === true, 'barcode_map payload defaults isActive true');
+const dTouch = planMerge(bcTouch, 'barcode_map', indexes3);
+applyMergeInMemory(dTouch, bcTouch, 'barcode_map', indexes3, () => 'x');
+const afterTouch = indexes3.products.get(idInactive)!;
+assert(afterTouch.scalars.isActive === false, 'barcode_map does not resurrect isActive');
+assert(
+  afterTouch.scalars.isSearchable === false,
+  'barcode_map does not resurrect isSearchable',
+);
+assert(afterTouch.claimCount >= 1, 'claims retained while inactive');
+assert(dTouch.wipeClaims === false, 'inactive path still no wipeClaims');
+assert(
+  afterTouch.scalars.name === inactiveMfds.name,
+  'barcode_map does not overwrite higher-priority name',
+);
+
+// --- Issue 4: authoritative re-ingest identical hash → noop (no wipe rewrite) ---
+const indexes4 = emptyIndexes();
+const dCreate = planMerge(mfdsProduct, 'mfds_catalog', indexes4);
+const id4 = applyMergeInMemory(dCreate, mfdsProduct, 'mfds_catalog', indexes4, () => 'id4');
+const dAgain = planMerge(mfdsProduct, 'mfds_catalog', indexes4);
+assert(dAgain.action === 'noop', 'identical content_hash authoritative re-ingest is noop');
+assert(dAgain.wipeClaims === false, 'noop suppresses wipeClaims write');
+assert(dAgain.claims.length === 0, 'noop emits no claim writes');
+assert(dAgain.productId === id4, 'noop still resolves same product for source link');
 
 if (failed > 0) {
   console.error(JSON.stringify({ result: 'failed', failed }));

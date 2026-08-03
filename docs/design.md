@@ -516,9 +516,10 @@ Non-deterministic JSON key order or float noise is a **bug** — CI fixture asse
 
 #### Product merge policy (normative)
 
-1. Lookup: `product_source_links (source_system, external_key)` → else `report_no` → else `barcode` → else create.
-2. Always upsert source link.
-3. When `content_hash` changes: overwrite **scalar** ingest-owned fields on `products` using source priority `mfds_catalog > barcode_map > manual` (lower priority must not overwrite higher-priority non-null scalars unless higher source is absent).
+1. Lookup: `product_source_links (source_system, external_key)` → else **`barcode`** → else `report_no` → else create.  
+   Barcode is preferred over `report_no` so pack variants sharing one 신고번호 (1 report_no → N products) stay distinct; `report_no` alone only merges when barcodes do not conflict.
+2. Always upsert source link (even when product body is noop).
+3. When `content_hash` changes: overwrite **scalar** ingest-owned fields on `products` (including `is_active` / `is_searchable` / `data_completeness`) using source priority `mfds_catalog > barcode_map > manual` (lower priority must not overwrite higher-priority non-null scalars unless higher source is absent). Identical `content_hash` → product/claims **noop** (authoritative sources skip wipe rewrite noise; claims already match hash identity).
 4. **Claims authority (normative — not every ingest may wipe):**
    - **Claims-authoritative sources (allowlist):** `mfds_catalog` only for MVP (extend allowlist only by design change).
    - When ingest source ∈ allowlist: **wipe-and-replace** `product_claims` for that product with normalized claims (including empty → clear MFDS claims if source says empty).
