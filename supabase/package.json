@@ -1,0 +1,6 @@
+{
+  "name": "supabase-workspace",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Placeholder workspace for migrations and Edge functions (later PRs)"
+}

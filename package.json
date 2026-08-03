@@ -1,0 +1,16 @@
+{
+  "name": "vita-guard",
+  "private": true,
+  "version": "0.0.1",
+  "description": "Vita Guard — Korea-first 건강정보 + 습관 가드 monorepo",
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "mobile": "pnpm --filter mobile start",
+    "lint": "pnpm --filter mobile lint",
+    "typecheck": "pnpm --filter mobile typecheck",
+    "ci": "pnpm lint && pnpm typecheck"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
