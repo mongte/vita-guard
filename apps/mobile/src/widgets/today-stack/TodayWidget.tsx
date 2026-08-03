@@ -18,7 +18,7 @@ type Props = {
 
 /**
  * Home “Today” widget — hydrates exclusively via get_my_stack_today.
- * Intake status is display-only here (check-in mutations land in PR7).
+ * Model A check-in actions render on each row (features/check-in).
  */
 export function TodayWidget({ onItemPress, limit = 5, onSeeAll }: Props) {
   const scheme = useColorScheme() ?? 'light';

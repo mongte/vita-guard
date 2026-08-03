@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Modal,
   Pressable,
   ScrollView,
   StyleSheet,
+  Switch,
   TextInput,
 } from 'react-native';
 
@@ -12,6 +13,7 @@ import {
   StackApiError,
   type StackTodayItem,
 } from '@/entities/stack';
+import { findIntervalClashes, parseTimeParts } from '@/features/dose-alarms';
 import {
   useDeactivateStackItem,
   useUpdateStackItem,
@@ -30,8 +32,32 @@ type Props = {
   onStartSwap?: () => void;
 };
 
+function timesToInput(times: string[]): string {
+  return times
+    .map((t) => {
+      const p = parseTimeParts(t);
+      return p ? `${String(p.hour).padStart(2, '0')}:${String(p.minute).padStart(2, '0')}` : t;
+    })
+    .join(', ');
+}
+
+function parseTimesInput(raw: string): string[] | null {
+  const parts = raw
+    .split(/[,，\s]+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (parts.length === 0) return [];
+  const out: string[] = [];
+  for (const p of parts) {
+    const parsed = parseTimeParts(p);
+    if (!parsed) return null;
+    out.push(`${String(parsed.hour).padStart(2, '0')}:${String(parsed.minute).padStart(2, '0')}:00`);
+  }
+  return out;
+}
+
 /**
- * Edit stack defaults: started_at, min_interval_hours override (KD30), deactivate, swap.
+ * Edit stack defaults: schedule, started_at, min_interval_hours (KD30), suppress, deactivate, swap.
  */
 export function EditStackItemSheet({
   visible,
@@ -47,7 +73,11 @@ export function EditStackItemSheet({
   const [startedAt, setStartedAt] = useState('');
   const [intervalHours, setIntervalHours] = useState('');
   const [guidance, setGuidance] = useState('');
+  const [timesInput, setTimesInput] = useState('');
+  const [days, setDays] = useState<number[]>([0, 1, 2, 3, 4, 5, 6]);
+  const [suppress, setSuppress] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [clashAck, setClashAck] = useState(false);
 
   useEffect(() => {
     if (!item) return;
@@ -56,11 +86,25 @@ export function EditStackItemSheet({
       item.min_interval_hours != null ? String(item.min_interval_hours) : '',
     );
     setGuidance(item.interval_guidance_text ?? '');
+    setTimesInput(timesToInput(item.schedule_times ?? []));
+    setDays(
+      item.schedule_days?.length ? [...item.schedule_days] : [0, 1, 2, 3, 4, 5, 6],
+    );
+    setSuppress(item.suppress_alarms_within_interval ?? false);
     setError(null);
+    setClashAck(false);
     updateMutation.reset();
     deactivateMutation.reset();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reset fields when item identity changes
   }, [item?.stack_item_id, visible]);
+
+  const liveClashes = useMemo(() => {
+    const times = parseTimesInput(timesInput);
+    if (!times) return [];
+    const hoursRaw = intervalHours.trim();
+    const hours = hoursRaw ? Number(hoursRaw) : null;
+    return findIntervalClashes(times, hours != null && Number.isFinite(hours) ? hours : null);
+  }, [timesInput, intervalHours]);
 
   if (!item) {
     return null;
@@ -79,6 +123,16 @@ export function EditStackItemSheet({
     return n;
   }
 
+  function toggleDay(d: number) {
+    setDays((prev) => {
+      if (prev.includes(d)) {
+        return prev.filter((x) => x !== d).sort((a, b) => a - b);
+      }
+      return [...prev, d].sort((a, b) => a - b);
+    });
+    setClashAck(false);
+  }
+
   async function onSave() {
     setError(null);
     try {
@@ -88,12 +142,35 @@ export function EditStackItemSheet({
         setError(ko.stack.invalidDate);
         return;
       }
+
+      const times = parseTimesInput(timesInput);
+      if (times == null) {
+        setError(ko.alarms.invalidTimes);
+        return;
+      }
+      if (times.length > 0 && days.length === 0) {
+        setError(ko.alarms.invalidDays);
+        return;
+      }
+
+      if (liveClashes.length > 0 && !clashAck) {
+        const c = liveClashes[0]!;
+        setError(
+          ko.alarms.intervalClash(c.minIntervalHours, c.earlierTime, c.laterTime),
+        );
+        setClashAck(true);
+        return;
+      }
+
       await updateMutation.mutateAsync({
         stackItemId: item!.stack_item_id,
         patch: {
           startedAt: date || null,
           minIntervalHours: hours ?? null,
           intervalGuidanceText: guidance.trim() || null,
+          scheduleTimes: times,
+          scheduleDays: days.length > 0 ? days : [0, 1, 2, 3, 4, 5, 6],
+          suppressAlarmsWithinInterval: suppress,
         },
       });
       onClose();
@@ -147,6 +224,56 @@ export function EditStackItemSheet({
           </Text>
 
           <ScrollView style={styles.form} bounces={false} keyboardShouldPersistTaps="handled">
+            <FieldLabel muted={palette.muted}>{ko.alarms.scheduleTimes}</FieldLabel>
+            <TextInput
+              value={timesInput}
+              onChangeText={(v) => {
+                setTimesInput(v);
+                setClashAck(false);
+              }}
+              placeholder={ko.alarms.scheduleTimesPlaceholder}
+              placeholderTextColor={palette.muted}
+              autoCapitalize="none"
+              autoCorrect={false}
+              editable={!busy}
+              style={[
+                styles.input,
+                {
+                  color: palette.text,
+                  borderColor: palette.border,
+                  backgroundColor: palette.card,
+                },
+              ]}
+            />
+            <Text style={[styles.hint, { color: palette.muted }]}>
+              {ko.alarms.scheduleTimesHint}
+            </Text>
+
+            <FieldLabel muted={palette.muted}>{ko.alarms.scheduleDays}</FieldLabel>
+            <View style={styles.days} lightColor="transparent" darkColor="transparent">
+              {ko.alarms.dayLabels.map((label, idx) => {
+                const on = days.includes(idx);
+                return (
+                  <Pressable
+                    key={label}
+                    onPress={() => toggleDay(idx)}
+                    disabled={busy}
+                    style={[
+                      styles.dayChip,
+                      {
+                        borderColor: palette.border,
+                        backgroundColor: on ? palette.tint : palette.card,
+                      },
+                    ]}
+                  >
+                    <Text style={{ color: on ? '#fff' : palette.text, fontWeight: '700', fontSize: 12 }}>
+                      {label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+
             <FieldLabel muted={palette.muted}>{ko.stack.startedAt}</FieldLabel>
             <TextInput
               value={startedAt}
@@ -172,7 +299,10 @@ export function EditStackItemSheet({
             <FieldLabel muted={palette.muted}>{ko.stack.minInterval}</FieldLabel>
             <TextInput
               value={intervalHours}
-              onChangeText={setIntervalHours}
+              onChangeText={(v) => {
+                setIntervalHours(v);
+                setClashAck(false);
+              }}
               placeholder={ko.stack.minIntervalPlaceholder}
               placeholderTextColor={palette.muted}
               keyboardType="decimal-pad"
@@ -208,6 +338,31 @@ export function EditStackItemSheet({
                 },
               ]}
             />
+
+            <View style={styles.switchRow} lightColor="transparent" darkColor="transparent">
+              <View style={styles.switchText} lightColor="transparent" darkColor="transparent">
+                <Text style={styles.switchTitle}>{ko.alarms.suppressInterval}</Text>
+                <Text style={[styles.hint, { color: palette.muted }]}>
+                  {ko.alarms.suppressIntervalHint}
+                </Text>
+              </View>
+              <Switch
+                value={suppress}
+                onValueChange={setSuppress}
+                disabled={busy}
+                trackColor={{ true: palette.tint }}
+              />
+            </View>
+
+            {liveClashes.length > 0 ? (
+              <Text style={[styles.clash, { color: palette.danger }]}>
+                {ko.alarms.intervalClash(
+                  liveClashes[0]!.minIntervalHours,
+                  liveClashes[0]!.earlierTime,
+                  liveClashes[0]!.laterTime,
+                )}
+              </Text>
+            ) : null}
           </ScrollView>
 
           {error ? (
@@ -234,7 +389,11 @@ export function EditStackItemSheet({
               {busy && updateMutation.isPending ? (
                 <ActivityIndicator color="#fff" />
               ) : (
-                <Text style={styles.btnPrimaryText}>{ko.stack.save}</Text>
+                <Text style={styles.btnPrimaryText}>
+                  {clashAck && liveClashes.length > 0
+                    ? ko.alarms.intervalClashKeep
+                    : ko.stack.save}
+                </Text>
               )}
             </Pressable>
           </View>
@@ -297,7 +456,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 20,
     paddingBottom: 28,
-    maxHeight: '90%',
+    maxHeight: '92%',
     gap: 8,
   },
   title: {
@@ -309,7 +468,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   form: {
-    maxHeight: 280,
+    maxHeight: 360,
   },
   label: {
     fontSize: 12,
@@ -332,6 +491,37 @@ const styles = StyleSheet.create({
     fontSize: 11,
     lineHeight: 15,
     marginTop: 4,
+  },
+  days: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  dayChip: {
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    minWidth: 36,
+    alignItems: 'center',
+  },
+  switchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginTop: 14,
+  },
+  switchText: {
+    flex: 1,
+  },
+  switchTitle: {
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  clash: {
+    fontSize: 12,
+    lineHeight: 17,
+    marginTop: 10,
   },
   error: {
     fontSize: 13,

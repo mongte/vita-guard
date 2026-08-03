@@ -3,21 +3,24 @@ import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
 
 import type { StackTodayItem } from '@/entities/stack';
+import { useDoseAlarmSync } from '@/features/dose-alarms';
 import { EditStackItemSheet } from '@/features/stack-edit';
 import { ko } from '@/shared/i18n/ko';
 import { Colors } from '@/shared/ui/colors';
 import { Text } from '@/shared/ui/Themed';
 import { useColorScheme } from '@/shared/ui/useColorScheme';
+import { PermissionBanner } from '@/widgets/alarms';
 import { TodayWidget } from '@/widgets/today-stack';
 
 /**
- * Home — Today widget from get_my_stack_today (not direct table joins).
+ * Home — Today widget from get_my_stack_today + Model A check-in + alarm permission UX.
  */
 export function HomePage() {
   const router = useRouter();
   const scheme = useColorScheme() ?? 'light';
   const palette = Colors[scheme];
   const [editing, setEditing] = useState<StackTodayItem | null>(null);
+  const { permission, ensurePermissionAndSync } = useDoseAlarmSync();
 
   const onStartSwap = useCallback(() => {
     router.push('/(tabs)/search' as Href);
@@ -31,6 +34,11 @@ export function HomePage() {
           {ko.home.subtitle}
         </Text>
 
+        <PermissionBanner
+          permission={permission}
+          onRequest={() => void ensurePermissionAndSync()}
+        />
+
         <TodayWidget
           onItemPress={setEditing}
           limit={5}
@@ -39,6 +47,9 @@ export function HomePage() {
 
         <Text style={[styles.disclaimer, { color: palette.muted }]}>
           {ko.legal.disclaimerShort}
+        </Text>
+        <Text style={[styles.disclaimer, { color: palette.muted }]}>
+          {ko.alarms.reliabilityCopy}
         </Text>
       </ScrollView>
 
@@ -68,7 +79,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   disclaimer: {
-    marginTop: 16,
+    marginTop: 8,
     fontSize: 11,
     lineHeight: 16,
     textAlign: 'center',

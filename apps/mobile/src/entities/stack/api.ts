@@ -1,6 +1,8 @@
 import { getSupabase, isSupabaseReady } from '@/shared/api/supabase';
 
 import {
+  DEFAULT_SCHEDULE_DAYS,
+  DEFAULT_SCHEDULE_TIMES,
   stackTodayListSchema,
   type AddToStackInput,
   type StackTodayItem,
@@ -107,6 +109,15 @@ export async function addToStack(input: AddToStackInput): Promise<{ id: string }
   const userId = await requireUserId();
   const startedAt = input.startedAt?.trim() || localDateIso();
 
+  const scheduleTimes =
+    input.scheduleTimes && input.scheduleTimes.length > 0
+      ? input.scheduleTimes
+      : [...DEFAULT_SCHEDULE_TIMES];
+  const scheduleDays =
+    input.scheduleDays && input.scheduleDays.length > 0
+      ? input.scheduleDays
+      : [...DEFAULT_SCHEDULE_DAYS];
+
   const row = {
     user_id: userId,
     product_id: input.productId,
@@ -116,6 +127,9 @@ export async function addToStack(input: AddToStackInput): Promise<{ id: string }
     dose_label: input.doseLabel?.trim() || null,
     notes: input.notes?.trim() || null,
     watch_enabled: input.watchEnabled ?? true,
+    suppress_alarms_within_interval: input.suppressAlarmsWithinInterval ?? false,
+    schedule_times: scheduleTimes,
+    schedule_days: scheduleDays,
     is_active: true,
   };
 
@@ -158,6 +172,8 @@ export async function updateStackItem(
     body.suppress_alarms_within_interval = patch.suppressAlarmsWithinInterval;
   }
   if (patch.isActive !== undefined) body.is_active = patch.isActive;
+  if (patch.scheduleTimes !== undefined) body.schedule_times = patch.scheduleTimes;
+  if (patch.scheduleDays !== undefined) body.schedule_days = patch.scheduleDays;
 
   if (Object.keys(body).length === 0) return;
 

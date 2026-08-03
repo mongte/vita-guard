@@ -9,6 +9,10 @@ import {
   type SwapStackProductInput,
   type UpdateStackItemInput,
 } from '@/entities/stack';
+import {
+  cancelDoseAlarmsForItem,
+  requestDosePermissions,
+} from '@/features/dose-alarms';
 
 import { stackTodayKeys } from './use-my-stack-today';
 
@@ -22,6 +26,8 @@ export function useAddToStack() {
   return useMutation({
     mutationFn: (input: AddToStackInput) => addToStack(input),
     onSuccess: () => {
+      // First alarm enable path — request permission (Korean UX in Settings/Home banner)
+      void requestDosePermissions();
       void invalidate();
     },
   });
@@ -46,7 +52,10 @@ export function useUpdateStackItem() {
 export function useDeactivateStackItem() {
   const invalidate = useInvalidateStackToday();
   return useMutation({
-    mutationFn: (stackItemId: string) => deactivateStackItem(stackItemId),
+    mutationFn: async (stackItemId: string) => {
+      await deactivateStackItem(stackItemId);
+      await cancelDoseAlarmsForItem(stackItemId);
+    },
     onSuccess: () => {
       void invalidate();
     },

@@ -4,6 +4,7 @@ import {
   daysOnStack,
   type StackTodayItem,
 } from '@/entities/stack';
+import { CheckInActions } from '@/features/check-in';
 import { ko } from '@/shared/i18n/ko';
 import { Colors } from '@/shared/ui/colors';
 import { Text, View } from '@/shared/ui/Themed';
@@ -15,12 +16,19 @@ type Props = {
   onPress?: (item: StackTodayItem) => void;
   /** Show intake status chip (Home Today) */
   showIntake?: boolean;
+  /** Model A check-in actions (always available, including off-schedule days) */
+  showCheckIn?: boolean;
 };
 
 /**
  * Shared list row for Stack tab + Home Today widget.
  */
-export function StackItemRow({ item, onPress, showIntake = true }: Props) {
+export function StackItemRow({
+  item,
+  onPress,
+  showIntake = true,
+  showCheckIn = true,
+}: Props) {
   const scheme = useColorScheme() ?? 'light';
   const palette = Colors[scheme];
   const days = daysOnStack(item.started_at);
@@ -97,6 +105,17 @@ export function StackItemRow({ item, onPress, showIntake = true }: Props) {
         confirmed={item.trust_issues_confirmed}
         possible={item.trust_issues_possible}
       />
+
+      {showCheckIn ? (
+        <View
+          // Prevent row onPress when tapping check-in
+          onStartShouldSetResponder={() => true}
+          lightColor="transparent"
+          darkColor="transparent"
+        >
+          <CheckInActions item={item} compact />
+        </View>
+      ) : null}
     </Pressable>
   );
 }

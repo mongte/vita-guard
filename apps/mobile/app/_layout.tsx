@@ -8,6 +8,8 @@ import 'react-native-reanimated';
 
 import { AuthProvider, useAuth } from '@/features/auth/auth-context';
 import { useAuthGate } from '@/features/auth/use-auth-gate';
+import { useIntakeQueueFlush } from '@/features/check-in';
+import { DoseAlarmProvider } from '@/features/dose-alarms';
 import { AppQueryProvider } from '@/shared/query/provider';
 import { useColorScheme } from '@/shared/ui/useColorScheme';
 
@@ -36,7 +38,9 @@ export default function RootLayout() {
   return (
     <AppQueryProvider>
       <AuthProvider>
-        <RootLayoutNav />
+        <DoseAlarmProvider>
+          <RootLayoutNav />
+        </DoseAlarmProvider>
       </AuthProvider>
     </AppQueryProvider>
   );
@@ -46,6 +50,8 @@ function RootLayoutNav() {
   const colorScheme = useColorScheme();
   const { isLoading } = useAuth();
   useAuthGate();
+  // Offline LWW check-in queue flush (PR7)
+  useIntakeQueueFlush();
 
   // Keep native splash up until fonts + session restore are ready (no tab flash).
   useEffect(() => {

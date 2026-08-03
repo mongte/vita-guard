@@ -63,6 +63,10 @@ export type IntakeToday = z.infer<typeof intakeTodaySchema>;
 export type StackTodayProduct = z.infer<typeof stackTodayProductSchema>;
 export type StackTodayItem = z.infer<typeof stackTodayItemSchema>;
 
+/** Default morning dose so local alarms work without extra edit (PR7). */
+export const DEFAULT_SCHEDULE_TIMES = ['09:00:00'] as const;
+export const DEFAULT_SCHEDULE_DAYS = [0, 1, 2, 3, 4, 5, 6] as const;
+
 export type AddToStackInput = {
   productId: string;
   /** ISO date YYYY-MM-DD; defaults to local calendar day */
@@ -74,6 +78,11 @@ export type AddToStackInput = {
   doseLabel?: string | null;
   notes?: string | null;
   watchEnabled?: boolean;
+  /** HH:MM or HH:MM:SS — defaults to DEFAULT_SCHEDULE_TIMES */
+  scheduleTimes?: string[];
+  /** 0=Sun … 6=Sat — defaults to all days */
+  scheduleDays?: number[];
+  suppressAlarmsWithinInterval?: boolean;
 };
 
 export type UpdateStackItemInput = {
@@ -85,6 +94,8 @@ export type UpdateStackItemInput = {
   watchEnabled?: boolean;
   suppressAlarmsWithinInterval?: boolean;
   isActive?: boolean;
+  scheduleTimes?: string[];
+  scheduleDays?: number[];
 };
 
 export type SwapStackProductInput = {
