@@ -47,6 +47,8 @@ apps/mobile/
 
 ## Setup
 
+### App (client)
+
 ```bash
 # from repo root
 pnpm install
@@ -60,7 +62,18 @@ cp apps/mobile/.env.example apps/mobile/.env
 pnpm --filter mobile start
 ```
 
-Supabase dashboard: https://supabase.com/dashboard/project/fxmxhcyfkokagplitdgi
+### Backend (remote Supabase)
+
+Project: [`fxmxhcyfkokagplitdgi`](https://supabase.com/dashboard/project/fxmxhcyfkokagplitdgi)
+
+```bash
+supabase login   # or export SUPABASE_ACCESS_TOKEN=...
+# optional: SUPABASE_DB_PASSWORD=... SUPABASE_SERVICE_ROLE_KEY=...
+./scripts/bootstrap-remote.sh
+```
+
+Full checklist: [`docs/ops/bootstrap.md`](docs/ops/bootstrap.md)  
+Offline fixture SQL (no network): `cd scripts && npx tsx seed-catalog.ts --sql-out out/seed-fixtures.sql`
 
 **Never put the service role key in the mobile app or any client bundle.**
 

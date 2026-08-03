@@ -53,3 +53,4 @@ supabase/.temp
 # Secrets — never commit service role
 **/*service_role*
 **/service-role*
+scripts/out/
