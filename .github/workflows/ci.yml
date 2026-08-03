@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main, 'execute-plan/**']
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-typecheck:
+    name: Lint & Typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      # Deny: privileged key identifiers / env names that would ship in the client bundle.
+      # Allow: educational comments that say "privileged" / "backend keys" without those tokens.
+      # Scope: apps/mobile only (docs may discuss vault keys intentionally).
+      - name: Guard against privileged keys in client
+        run: |
+          set -euo pipefail
+          echo "Scanning apps/mobile for SERVICE_ROLE_KEY / service_role_key / SUPABASE_SERVICE_ROLE*"
+          if grep -RInE 'SERVICE_ROLE_KEY|service_role_key|SUPABASE_SERVICE_ROLE|supabaseServiceRole' apps/mobile \
+            --exclude='.env.example' --exclude-dir=node_modules --exclude-dir=.expo ; then
+            echo "ERROR: privileged key identifier found in mobile client"
+            exit 1
+          fi
+          echo "OK: no privileged key identifiers in mobile client"
