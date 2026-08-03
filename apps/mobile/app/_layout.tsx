@@ -76,6 +76,14 @@ function RootLayoutNav() {
           name="product/[id]"
           options={{ title: '제품', headerBackTitle: '뒤로' }}
         />
+        <Stack.Screen
+          name="pending/index"
+          options={{ title: '미등록 요청', headerBackTitle: '뒤로' }}
+        />
+        <Stack.Screen
+          name="pending/[id]"
+          options={{ title: '요청 상태', headerBackTitle: '뒤로' }}
+        />
       </Stack>
     </ThemeProvider>
   );

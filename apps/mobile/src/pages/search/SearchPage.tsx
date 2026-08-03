@@ -3,11 +3,16 @@ import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
+  Pressable,
   StyleSheet,
   TextInput,
 } from 'react-native';
 
 import { ProductApiError, type ProductMatch } from '@/entities/product';
+import {
+  SubmitPendingSheet,
+  type SubmitPendingPrefill,
+} from '@/features/pending-queue';
 import {
   MIN_QUERY_LEN,
   ProductResultRow,
@@ -23,6 +28,7 @@ const DEBOUNCE_MS = 350;
 /**
  * Search screen composition (authenticated; KD29).
  * List shows name + manufacturer; tap → product detail.
+ * Empty / miss → optional open pending (G8 / PR10a).
  */
 export function SearchPage() {
   const router = useRouter();
@@ -31,6 +37,8 @@ export function SearchPage() {
 
   const [input, setInput] = useState('');
   const [debounced, setDebounced] = useState('');
+  const [pendingOpen, setPendingOpen] = useState(false);
+  const [pendingPrefill, setPendingPrefill] = useState<SubmitPendingPrefill | null>(null);
 
   useEffect(() => {
     const t = setTimeout(() => setDebounced(input.trim()), DEBOUNCE_MS);
@@ -57,6 +65,11 @@ export function SearchPage() {
     router.push(`/product/${item.product_id}` as Href);
   }
 
+  function openNotListed() {
+    setPendingPrefill({ queryText: debounced || input.trim() || null });
+    setPendingOpen(true);
+  }
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>{ko.search.title}</Text>
@@ -81,6 +94,16 @@ export function SearchPage() {
         ]}
       />
 
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => router.push('/(tabs)/scan' as Href)}
+        style={[styles.scanLink, { borderColor: palette.border }]}
+      >
+        <Text style={[styles.scanLinkText, { color: palette.tint }]}>
+          {ko.scan.title} →
+        </Text>
+      </Pressable>
+
       {isFetching ? (
         <View style={styles.center} lightColor="transparent" darkColor="transparent">
           <ActivityIndicator color={palette.tint} />
@@ -97,7 +120,18 @@ export function SearchPage() {
       ) : null}
 
       {showEmpty ? (
-        <Text style={[styles.status, { color: palette.muted }]}>{ko.search.noResults}</Text>
+        <View style={styles.emptyBox} lightColor="transparent" darkColor="transparent">
+          <Text style={[styles.status, { color: palette.muted }]}>{ko.search.noResults}</Text>
+          <Pressable
+            style={[styles.notListed, { borderColor: palette.border }]}
+            onPress={openNotListed}
+            accessibilityRole="button"
+          >
+            <Text style={{ fontWeight: '600', color: palette.tint }}>
+              {ko.search.notListed}
+            </Text>
+          </Pressable>
+        </View>
       ) : null}
 
       <FlatList
@@ -109,6 +143,13 @@ export function SearchPage() {
           <ProductResultRow item={item} onPress={onSelect} />
         )}
         ItemSeparatorComponent={() => <View style={styles.sep} lightColor="transparent" darkColor="transparent" />}
+      />
+
+      <SubmitPendingSheet
+        visible={pendingOpen}
+        prefill={pendingPrefill}
+        onClose={() => setPendingOpen(false)}
+        onSuccess={(id) => router.push(`/pending/${id}` as Href)}
       />
     </View>
   );
@@ -136,7 +177,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 16,
+    marginBottom: 8,
+  },
+  scanLink: {
+    alignSelf: 'flex-start',
     marginBottom: 12,
+    paddingVertical: 4,
+  },
+  scanLinkText: {
+    fontSize: 14,
+    fontWeight: '600',
   },
   center: {
     flexDirection: 'row',
@@ -147,6 +197,17 @@ const styles = StyleSheet.create({
   status: {
     fontSize: 13,
     marginBottom: 8,
+  },
+  emptyBox: {
+    gap: 8,
+    marginBottom: 8,
+  },
+  notListed: {
+    alignSelf: 'flex-start',
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
   },
   list: {
     paddingBottom: 32,

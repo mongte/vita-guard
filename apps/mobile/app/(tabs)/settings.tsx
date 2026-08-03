@@ -1,3 +1,4 @@
+import { useRouter, type Href } from 'expo-router';
 import { Pressable, StyleSheet } from 'react-native';
 
 import { useAuth } from '@/features/auth/auth-context';
@@ -13,6 +14,7 @@ import { PermissionBanner } from '@/widgets/alarms';
 
 export default function SettingsScreen() {
   const { user, signOut } = useAuth();
+  const router = useRouter();
   const scheme = useColorScheme() ?? 'light';
   const palette = Colors[scheme];
   const { permission, ensurePermissionAndSync, lastResult } = useDoseAlarmSync();
@@ -81,6 +83,19 @@ export default function SettingsScreen() {
       </View>
 
       <Pressable
+        style={[styles.button, { borderColor: palette.border }]}
+        onPress={() => router.push('/pending' as Href)}
+        accessibilityRole="button"
+      >
+        <Text style={{ fontWeight: '600', color: palette.tint }}>
+          {ko.settings.pendingQueue}
+        </Text>
+        <Text style={[styles.hint, { color: palette.muted }]}>
+          {ko.settings.pendingQueueHint}
+        </Text>
+      </Pressable>
+
+      <Pressable
         style={[styles.button, { borderColor: palette.danger }]}
         onPress={() => void signOut()}
       >
@@ -140,7 +155,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 10,
     paddingVertical: 14,
+    paddingHorizontal: 12,
     alignItems: 'center',
+    gap: 4,
+  },
+  hint: {
+    fontSize: 12,
+    textAlign: 'center',
   },
   disclaimer: {
     marginTop: 24,

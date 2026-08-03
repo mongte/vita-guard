@@ -62,6 +62,21 @@
           "defaultChannel": "dose-reminders",
           "sounds": []
         }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "제품 바코드 스캔을 위해 카메라 접근이 필요합니다.",
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": true
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "미등록 제품 요청 시 선택적으로 라벨 사진을 첨부하기 위해 사진 접근이 필요합니다.",
+          "cameraPermission": "미등록 제품 요청 시 선택적으로 라벨 사진을 촬영하기 위해 카메라 접근이 필요합니다."
+        }
       ]
     ],
     "experiments": {
