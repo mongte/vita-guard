@@ -1,0 +1,31 @@
+-- PR3: catalog-sync cron — COMMENTED until Vault secrets exist.
+-- Design: daily_catalog_sync 03:30 KST → catalog-sync incremental only (150s).
+-- Full dump: scripts/seed-catalog.ts / GHA only — never Edge daily job.
+--
+-- Required vault secrets before enabling:
+--   project_url, service_role_key, cron_function_secret (= Edge CRON_SECRET)
+--
+-- Track B: do not enable live MFDS until Phase 0 counsel exit
+-- (Edge FF_LIVE_MFDS_CATALOG / PHASE0_COUNSEL_EXIT).
+
+-- select cron.schedule(
+--   'catalog-sync-daily-kst',
+--   '30 18 * * *',  -- 03:30 KST = 18:30 UTC previous calendar day (adjust for DST policy)
+--   $$
+--   select net.http_post(
+--     url := (select decrypted_secret from vault.decrypted_secrets where name = 'project_url')
+--            || '/functions/v1/catalog-sync',
+--     headers := jsonb_build_object(
+--       'Content-Type', 'application/json',
+--       'Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'service_role_key'),
+--       'apikey', (select decrypted_secret from vault.decrypted_secrets where name = 'service_role_key'),
+--       'x-cron-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'cron_function_secret')
+--     ),
+--     body := jsonb_build_object('mode', 'incremental', 'invoked_at', now()),
+--     timeout_milliseconds := 150000
+--   ) as request_id;
+--   $$
+-- );
+
+-- No-op migration body so `supabase db push` accepts the file.
+select 1;

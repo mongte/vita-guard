@@ -1,0 +1,22 @@
+{
+  "name": "scripts",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "description": "Vita Guard seed / audit / adapter unit scripts",
+  "scripts": {
+    "seed": "tsx seed-catalog.ts",
+    "seed:dry": "tsx seed-catalog.ts --dry-run",
+    "test:adapters": "tsx test-adapters.ts"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.8"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
