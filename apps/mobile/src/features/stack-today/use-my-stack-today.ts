@@ -3,11 +3,9 @@ import { useQuery } from '@tanstack/react-query';
 import { getMyStackToday, type StackTodayItem } from '@/entities/stack';
 import { useAuth } from '@/features/auth/auth-context';
 
-export const stackTodayKeys = {
-  all: ['stack-today'] as const,
-  list: (takenOn?: string | null) =>
-    [...stackTodayKeys.all, 'list', takenOn ?? 'default'] as const,
-};
+import { stackTodayKeys } from './keys';
+
+export { stackTodayKeys };
 
 /**
  * Home / Stack hydrate via get_my_stack_today only.

@@ -54,3 +54,5 @@ supabase/.temp
 **/*service_role*
 **/service-role*
 scripts/out/
+apps/mobile/dist-test2/
+apps/mobile/dist-test/

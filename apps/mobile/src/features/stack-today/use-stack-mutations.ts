@@ -9,9 +9,10 @@ import {
   type SwapStackProductInput,
   type UpdateStackItemInput,
 } from '@/entities/stack';
-import { cancelDoseAlarmsForItem, useDoseAlarmSync } from '@/features/dose-alarms';
+import { useDoseAlarmSync } from '@/features/dose-alarms/dose-alarm-context';
+import { cancelDoseAlarmsForItem } from '@/features/dose-alarms/schedule';
 
-import { stackTodayKeys } from './use-my-stack-today';
+import { stackTodayKeys } from './keys';
 
 function useInvalidateStackToday() {
   const qc = useQueryClient();

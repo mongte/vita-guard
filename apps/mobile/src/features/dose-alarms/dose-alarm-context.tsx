@@ -13,7 +13,7 @@ import { AppState, type AppStateStatus } from 'react-native';
 
 import type { StackTodayItem } from '@/entities/stack';
 import { useAuth } from '@/features/auth/auth-context';
-import { stackTodayKeys } from '@/features/stack-today';
+import { stackTodayKeys } from '@/features/stack-today/keys';
 
 import {
   cancelDoseAlarmsForItem,
