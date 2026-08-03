@@ -26,7 +26,10 @@ export default function LoginScreen() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  const canSubmit = isConfigured && !busy;
+
   async function onSubmit() {
+    if (!canSubmit) return;
     setError(null);
     const parsed = emailSchema.safeParse(email);
     if (!parsed.success) {
@@ -73,7 +76,7 @@ export default function LoginScreen() {
           ]}
           value={email}
           onChangeText={setEmail}
-          editable={!busy}
+          editable={!busy && isConfigured}
           onSubmitEditing={() => void onSubmit()}
         />
 
@@ -83,18 +86,30 @@ export default function LoginScreen() {
         ) : null}
 
         <Pressable
-          style={[styles.button, { backgroundColor: palette.tint, opacity: busy ? 0.7 : 1 }]}
+          style={[
+            styles.button,
+            {
+              backgroundColor: palette.tint,
+              opacity: canSubmit ? 1 : 0.5,
+            },
+          ]}
           onPress={() => void onSubmit()}
-          disabled={busy}
+          disabled={!canSubmit}
         >
           {busy ? (
             <ActivityIndicator color="#fff" />
           ) : (
             <Text style={styles.buttonText} lightColor="#fff" darkColor="#fff">
-              {busy ? ko.auth.sending : ko.auth.sendCode}
+              {ko.auth.sendCode}
             </Text>
           )}
         </Pressable>
+
+        {busy ? (
+          <Text style={[styles.warn, { color: palette.muted, textAlign: 'center' }]}>
+            {ko.auth.sending}
+          </Text>
+        ) : null}
 
         <Text style={[styles.disclaimer, { color: palette.muted }]}>
           {ko.legal.disclaimer}

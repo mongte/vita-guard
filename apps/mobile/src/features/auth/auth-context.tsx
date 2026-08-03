@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 
-import { supabase } from '@/shared/api/supabase';
+import { getSupabase, isSupabaseReady } from '@/shared/api/supabase';
 import { env } from '@/shared/config/env';
 import { ko } from '@/shared/i18n/ko';
 
@@ -34,7 +34,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let mounted = true;
 
-    supabase.auth
+    if (!isSupabaseReady()) {
+      setSession(null);
+      setIsLoading(false);
+      return;
+    }
+
+    const client = getSupabase();
+
+    client.auth
       .getSession()
       .then(({ data }) => {
         if (mounted) {
@@ -51,7 +59,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, next) => {
+    } = client.auth.onAuthStateChange((_event, next) => {
       setSession(next);
       setIsLoading(false);
     });
@@ -70,16 +78,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!parsed.success) {
       return { error: ko.auth.invalidEmail };
     }
-    const { error } = await supabase.auth.signInWithOtp({
-      email: parsed.data,
-      options: {
-        shouldCreateUser: true,
-      },
-    });
-    if (error) {
-      return { error: error.message || ko.auth.sendFailed };
+    try {
+      const { error } = await getSupabase().auth.signInWithOtp({
+        email: parsed.data,
+        options: {
+          shouldCreateUser: true,
+        },
+      });
+      if (error) {
+        return { error: error.message || ko.auth.sendFailed };
+      }
+      return { error: null };
+    } catch (e) {
+      return { error: e instanceof Error ? e.message : ko.auth.sendFailed };
     }
-    return { error: null };
   }, []);
 
   const verifyOtp = useCallback(async (email: string, token: string) => {
@@ -94,19 +106,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!otpParsed.success) {
       return { error: ko.auth.invalidOtp };
     }
-    const { error } = await supabase.auth.verifyOtp({
-      email: emailParsed.data,
-      token: otpParsed.data,
-      type: 'email',
-    });
-    if (error) {
-      return { error: error.message || ko.auth.verifyFailed };
+    try {
+      const { error } = await getSupabase().auth.verifyOtp({
+        email: emailParsed.data,
+        token: otpParsed.data,
+        type: 'email',
+      });
+      if (error) {
+        return { error: error.message || ko.auth.verifyFailed };
+      }
+      return { error: null };
+    } catch (e) {
+      return { error: e instanceof Error ? e.message : ko.auth.verifyFailed };
     }
-    return { error: null };
   }, []);
 
   const signOut = useCallback(async () => {
-    await supabase.auth.signOut();
+    if (!isSupabaseReady()) {
+      setSession(null);
+      return;
+    }
+    await getSupabase().auth.signOut();
   }, []);
 
   const value = useMemo<AuthContextValue>(

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /**
- * Public client env only. Service role key must never appear here.
+ * Public client env only. Privileged backend keys must never appear here.
  * Project ref: fxmxhcyfkokagplitdgi
  */
 const envSchema = z.object({
@@ -30,7 +30,7 @@ const data = parsed.success
 
 export const env = {
   supabaseUrl: data.EXPO_PUBLIC_SUPABASE_URL,
-  /** Anon key only — never service_role */
+  /** Publishable anon key only — never privileged backend keys in the client */
   supabaseAnonKey: data.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '',
   isSupabaseConfigured: Boolean(data.EXPO_PUBLIC_SUPABASE_ANON_KEY),
   scheme: 'vitaguard' as const,

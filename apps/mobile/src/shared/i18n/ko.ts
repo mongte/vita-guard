@@ -53,6 +53,7 @@ export const ko = {
     verify: '확인',
     verifying: '확인 중…',
     resend: '코드 다시 받기',
+    resendIn: (seconds: number) => `${seconds}초 후 다시 받기`,
     changeEmail: '이메일 변경',
     invalidEmail: '올바른 이메일 주소를 입력해 주세요.',
     invalidOtp: '6자리 숫자를 입력해 주세요.',
@@ -61,6 +62,11 @@ export const ko = {
     notConfigured:
       'Supabase 설정이 없습니다. EXPO_PUBLIC_SUPABASE_ANON_KEY를 .env에 넣어 주세요.',
     magicLinkSecondary: '매직 링크로 받기 (보조)',
+  },
+  notFound: {
+    title: '페이지 없음',
+    body: '요청하신 화면을 찾을 수 없습니다.',
+    goHome: '홈으로 가기',
   },
   common: {
     loading: '불러오는 중…',

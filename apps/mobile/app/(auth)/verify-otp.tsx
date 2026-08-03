@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -16,6 +16,8 @@ import { Colors } from '@/shared/ui/colors';
 import { Text, View } from '@/shared/ui/Themed';
 import { useColorScheme } from '@/shared/ui/useColorScheme';
 
+const RESEND_COOLDOWN_SEC = 45;
+
 export default function VerifyOtpScreen() {
   const { verifyOtp, sendOtp } = useAuth();
   const router = useRouter();
@@ -27,6 +29,21 @@ export default function VerifyOtpScreen() {
   const [otp, setOtp] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [cooldown, setCooldown] = useState(RESEND_COOLDOWN_SEC);
+
+  // Missing email → back to login (deep-link / stack mistakes)
+  useEffect(() => {
+    if (!email) {
+      router.replace('/(auth)/login');
+    }
+  }, [email, router]);
+
+  // Countdown for resend
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const id = setTimeout(() => setCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(id);
+  }, [cooldown]);
 
   async function onVerify() {
     setError(null);
@@ -50,12 +67,23 @@ export default function VerifyOtpScreen() {
   }
 
   async function onResend() {
+    if (cooldown > 0 || busy || !email) return;
     setError(null);
     setBusy(true);
     const result = await sendOtp(email);
     setBusy(false);
-    if (result.error) setError(result.error);
+    if (result.error) {
+      setError(result.error);
+      return;
+    }
+    setCooldown(RESEND_COOLDOWN_SEC);
   }
+
+  if (!email) {
+    return null;
+  }
+
+  const resendDisabled = busy || cooldown > 0;
 
   return (
     <KeyboardAvoidingView
@@ -107,11 +135,17 @@ export default function VerifyOtpScreen() {
           )}
         </Pressable>
 
-        <Pressable onPress={() => void onResend()} disabled={busy} style={styles.linkBtn}>
-          <Text style={{ color: palette.tint }}>{ko.auth.resend}</Text>
+        <Pressable
+          onPress={() => void onResend()}
+          disabled={resendDisabled}
+          style={styles.linkBtn}
+        >
+          <Text style={{ color: resendDisabled ? palette.muted : palette.tint }}>
+            {cooldown > 0 ? ko.auth.resendIn(cooldown) : ko.auth.resend}
+          </Text>
         </Pressable>
 
-        <Pressable onPress={() => router.back()} disabled={busy} style={styles.linkBtn}>
+        <Pressable onPress={() => router.replace('/(auth)/login')} disabled={busy} style={styles.linkBtn}>
           <Text style={{ color: palette.muted }}>{ko.auth.changeEmail}</Text>
         </Pressable>
 

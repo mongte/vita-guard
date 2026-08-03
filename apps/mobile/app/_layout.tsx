@@ -6,7 +6,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import 'react-native-reanimated';
 
-import { AuthProvider } from '@/features/auth/auth-context';
+import { AuthProvider, useAuth } from '@/features/auth/auth-context';
 import { useAuthGate } from '@/features/auth/use-auth-gate';
 import { AppQueryProvider } from '@/shared/query/provider';
 import { useColorScheme } from '@/shared/ui/useColorScheme';
@@ -29,12 +29,6 @@ export default function RootLayout() {
     if (error) throw error;
   }, [error]);
 
-  useEffect(() => {
-    if (loaded) {
-      SplashScreen.hideAsync();
-    }
-  }, [loaded]);
-
   if (!loaded) {
     return null;
   }
@@ -50,7 +44,19 @@ export default function RootLayout() {
 
 function RootLayoutNav() {
   const colorScheme = useColorScheme();
+  const { isLoading } = useAuth();
   useAuthGate();
+
+  // Keep native splash up until fonts + session restore are ready (no tab flash).
+  useEffect(() => {
+    if (!isLoading) {
+      void SplashScreen.hideAsync();
+    }
+  }, [isLoading]);
+
+  if (isLoading) {
+    return null;
+  }
 
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
