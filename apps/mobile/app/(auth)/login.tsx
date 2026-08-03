@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -12,6 +12,7 @@ import {
 import { useAuth } from '@/features/auth/auth-context';
 import { emailSchema } from '@/features/auth/schemas';
 import { ko } from '@/shared/i18n/ko';
+import { authFunnel } from '@/shared/observability';
 import { Colors } from '@/shared/ui/colors';
 import { Text, View } from '@/shared/ui/Themed';
 import { useColorScheme } from '@/shared/ui/useColorScheme';
@@ -25,6 +26,10 @@ export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    authFunnel.loginViewed();
+  }, []);
 
   const canSubmit = isConfigured && !busy;
 

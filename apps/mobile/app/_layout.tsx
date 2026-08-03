@@ -8,6 +8,7 @@ import 'react-native-reanimated';
 
 import { AuthProvider, useAuth } from '@/features/auth/auth-context';
 import { useAuthGate } from '@/features/auth/use-auth-gate';
+import { captureException, initSentry } from '@/shared/observability';
 import { AppQueryProvider } from '@/shared/query/provider';
 import { useColorScheme } from '@/shared/ui/useColorScheme';
 
@@ -16,6 +17,9 @@ export { ErrorBoundary } from 'expo-router';
 export const unstable_settings = {
   initialRouteName: '(tabs)',
 };
+
+// Optional Sentry — no-op when EXPO_PUBLIC_SENTRY_DSN is unset
+initSentry();
 
 SplashScreen.preventAutoHideAsync();
 
@@ -26,7 +30,10 @@ export default function RootLayout() {
   });
 
   useEffect(() => {
-    if (error) throw error;
+    if (error) {
+      captureException(error, { phase: 'font_load' });
+      throw error;
+    }
   }, [error]);
 
   if (!loaded) {

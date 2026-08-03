@@ -12,6 +12,7 @@ import {
 import { getSupabase, isSupabaseReady } from '@/shared/api/supabase';
 import { env } from '@/shared/config/env';
 import { ko } from '@/shared/i18n/ko';
+import { authFunnel, captureException } from '@/shared/observability';
 
 import { emailSchema, otpSchema } from './schemas';
 
@@ -86,10 +87,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         },
       });
       if (error) {
+        authFunnel.otpRequestFailed(error.message || 'send_failed');
         return { error: error.message || ko.auth.sendFailed };
       }
+      authFunnel.otpRequested();
       return { error: null };
     } catch (e) {
+      captureException(e, { phase: 'send_otp' });
+      authFunnel.otpRequestFailed('exception');
       return { error: e instanceof Error ? e.message : ko.auth.sendFailed };
     }
   }, []);
@@ -106,6 +111,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!otpParsed.success) {
       return { error: ko.auth.invalidOtp };
     }
+    authFunnel.otpVerifyAttempt();
     try {
       const { error } = await getSupabase().auth.verifyOtp({
         email: emailParsed.data,
@@ -113,10 +119,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         type: 'email',
       });
       if (error) {
+        authFunnel.otpVerifyFailed(error.message || 'verify_failed');
         return { error: error.message || ko.auth.verifyFailed };
       }
+      authFunnel.otpVerifySuccess();
       return { error: null };
     } catch (e) {
+      captureException(e, { phase: 'verify_otp' });
+      authFunnel.otpVerifyFailed('exception');
       return { error: e instanceof Error ? e.message : ko.auth.verifyFailed };
     }
   }, []);
@@ -124,9 +134,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     if (!isSupabaseReady()) {
       setSession(null);
+      authFunnel.signedOut();
       return;
     }
     await getSupabase().auth.signOut();
+    authFunnel.signedOut();
   }, []);
 
   const value = useMemo<AuthContextValue>(
