@@ -307,10 +307,12 @@ create policy profiles_update_own on public.profiles
 -- No client INSERT/DELETE: signup trigger + account-delete edge (service)
 
 -- definer_role SELECT for get_my_stack_today (PR2c)
+-- Scoped to JWT subject so future sloppy DEFINER bodies cannot cross-read all users.
+-- auth.uid() is preserved inside SECURITY DEFINER (role changes; JWT claims do not).
 drop policy if exists profiles_definer_select on public.profiles;
 create policy profiles_definer_select on public.profiles
   for select to definer_role
-  using (true);
+  using (user_id = auth.uid());
 
 -- ---------------------------------------------------------------------------
 -- user_stack_items — owner CRUD; no product embed (select columns only via REST)
@@ -339,7 +341,7 @@ create policy user_stack_items_delete_own on public.user_stack_items
 drop policy if exists user_stack_items_definer_select on public.user_stack_items;
 create policy user_stack_items_definer_select on public.user_stack_items
   for select to definer_role
-  using (true);
+  using (user_id = auth.uid());
 
 -- ---------------------------------------------------------------------------
 -- intake_logs — owner + stack_item ownership (IDOR guard)
@@ -384,7 +386,7 @@ create policy intake_logs_delete_own on public.intake_logs
 drop policy if exists intake_logs_definer_select on public.intake_logs;
 create policy intake_logs_definer_select on public.intake_logs
   for select to definer_role
-  using (true);
+  using (user_id = auth.uid());
 
 -- ---------------------------------------------------------------------------
 -- user_devices — owner CRUD

@@ -4,11 +4,14 @@ Normative behavior from `docs/design.md` Canonical RPCs / Matching pipeline.
 
 | RPC | Owner | EXECUTE | Rate limit |
 |-----|-------|---------|------------|
-| `match_products` | `definer_role` | `authenticated` only | 60 / user / hour |
-| `get_product_detail` | `definer_role` | `authenticated` only | 120 / user / hour |
+| `match_products` | `definer_role` | `authenticated` only | 60 / user / **calendar hour** |
+| `get_product_detail` | `definer_role` | `authenticated` only | 120 / user / **calendar hour** |
 | `get_my_stack_today` | `definer_role` | `authenticated` only | none (MVP) |
-| `get_app_config` | `definer_role` | `authenticated` only | none (MVP) |
-| `assert_rpc_rate_limit` | `definer_role` | none (internal) | — |
+| `get_app_config` | `definer_role` | `authenticated` only | none (MVP); allowlist `ff_%` + `match_rerank_epsilon` |
+| `assert_rpc_rate_limit` | `definer_role` | none (internal) | calendar-hour buckets |
+| `normalize_barcode` | migration role | `definer_role` only | internal helper |
+
+Rate limit = `date_trunc('hour', now())` calendar-hour bucket (**not** a sliding window).
 
 `anon` has **no** EXECUTE (KD29 `ff_anon_search` hard OFF). Clients never `SELECT` catalog tables (KD20).
 
@@ -167,11 +170,19 @@ from public.match_products(query_text => '오메가코');
 -- expect: product 3333… via brand fuzzy (or name if overlapping)
 ```
 
-## (4) Short query guard
+## (4) Short query guard (text only; OCR still allowed)
 
 ```sql
 select * from public.match_products(query_text => '비');
--- expect: 0 rows (char_length(q_norm) < 2 after exact miss)
+-- expect: 0 rows (short text ignored; no OCR tokens)
+
+-- short text + useful OCR tokens must still fuzzy on OCR path
+select product_id, match_method
+from public.match_products(
+  query_text => '비',
+  ocr_tokens => array['오메가3', '프리미엄']
+);
+-- expect: ≥0 rows from OCR (not forced empty by short query_text)
 ```
 
 ## (5) get_product_detail — claims/ingredients, Trust tiers, no raw

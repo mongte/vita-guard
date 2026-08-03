@@ -6,7 +6,26 @@
 -- No raw_payload exposure. Trust confirmed + possible (manufacturer_matched).
 
 -- ---------------------------------------------------------------------------
--- normalize_barcode (shared SQL semantics; used by match_products)
+-- Tighten definer user-table RLS (defense in depth; also set in PR2b)
+-- Catalog policies stay USING (true) — search must see all searchable products.
+-- ---------------------------------------------------------------------------
+drop policy if exists profiles_definer_select on public.profiles;
+create policy profiles_definer_select on public.profiles
+  for select to definer_role
+  using (user_id = auth.uid());
+
+drop policy if exists user_stack_items_definer_select on public.user_stack_items;
+create policy user_stack_items_definer_select on public.user_stack_items
+  for select to definer_role
+  using (user_id = auth.uid());
+
+drop policy if exists intake_logs_definer_select on public.intake_logs;
+create policy intake_logs_definer_select on public.intake_logs
+  for select to definer_role
+  using (user_id = auth.uid());
+
+-- ---------------------------------------------------------------------------
+-- normalize_barcode (internal helper for match_products; not client RPC surface)
 -- ---------------------------------------------------------------------------
 create or replace function public.normalize_barcode(input text)
 returns text
@@ -20,11 +39,13 @@ $$;
 
 revoke all on function public.normalize_barcode(text) from public, anon, authenticated;
 grant execute on function public.normalize_barcode(text) to definer_role;
-grant execute on function public.normalize_barcode(text) to authenticated;
+-- No EXECUTE for authenticated/anon — share TS normalize on the client if needed.
 
 -- ---------------------------------------------------------------------------
 -- rpc_rate_buckets + assert_rpc_rate_limit
--- Quotas: 60 match_products / user / hour, 120 get_product_detail / user / hour
+-- Quotas: 60 match_products / user / calendar hour, 120 get_product_detail / user / calendar hour
+-- Window = date_trunc('hour', now()) — calendar-hour bucket, NOT a sliding/rolling hour.
+-- Boundary burst can approach ~2× if clients hammer both sides of the hour (accepted MVP).
 -- ---------------------------------------------------------------------------
 create table if not exists public.rpc_rate_buckets (
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -40,27 +61,29 @@ alter table public.rpc_rate_buckets enable row level security;
 drop policy if exists rpc_rate_buckets_definer_select on public.rpc_rate_buckets;
 create policy rpc_rate_buckets_definer_select on public.rpc_rate_buckets
   for select to definer_role
-  using (true);
+  using (user_id = auth.uid());
 
 drop policy if exists rpc_rate_buckets_definer_insert on public.rpc_rate_buckets;
 create policy rpc_rate_buckets_definer_insert on public.rpc_rate_buckets
   for insert to definer_role
-  with check (true);
+  with check (user_id = auth.uid());
 
 drop policy if exists rpc_rate_buckets_definer_update on public.rpc_rate_buckets;
 create policy rpc_rate_buckets_definer_update on public.rpc_rate_buckets
   for update to definer_role
-  using (true)
-  with check (true);
+  using (user_id = auth.uid())
+  with check (user_id = auth.uid());
 
 revoke all on table public.rpc_rate_buckets from public, anon, authenticated;
 grant select, insert, update on table public.rpc_rate_buckets to definer_role;
 grant all on table public.rpc_rate_buckets to service_role;
 
+-- Drop any prior overload that accepted unused p_window
+drop function if exists public.assert_rpc_rate_limit(text, int, interval);
+
 create or replace function public.assert_rpc_rate_limit(
   p_rpc text,
-  p_limit int,
-  p_window interval default interval '1 hour'
+  p_limit int
 )
 returns void
 language plpgsql
@@ -69,7 +92,8 @@ set search_path = public
 as $$
 declare
   uid uuid := auth.uid();
-  win timestamptz := date_trunc('hour', now()); -- hour bucket start
+  -- Calendar-hour bucket start (not sliding window)
+  win timestamptz := date_trunc('hour', now());
   cnt int;
 begin
   if uid is null then
@@ -86,8 +110,8 @@ begin
 end;
 $$;
 
-alter function public.assert_rpc_rate_limit(text, int, interval) owner to definer_role;
-revoke all on function public.assert_rpc_rate_limit(text, int, interval)
+alter function public.assert_rpc_rate_limit(text, int) owner to definer_role;
+revoke all on function public.assert_rpc_rate_limit(text, int)
   from public, anon, authenticated;
 -- Internal only: called from other definer_role RPCs (owner execute path)
 
@@ -122,6 +146,7 @@ declare
   q_barcode text := public.normalize_barcode(query_barcode);
   q_norm text := nullif(lower(trim(coalesce(query_text, ''))), '');
   lim int := least(greatest(coalesce(match_limit, 20), 1), 50);
+  has_ocr boolean := (ocr_tokens is not null and cardinality(ocr_tokens) > 0);
 begin
   perform public.assert_rpc_rate_limit('match_products', 60);
 
@@ -139,7 +164,8 @@ begin
   end if;
 
   -- 2) exact normalized name — exclusive if any hit (may be multi-manufacturer)
-  if q_norm is not null then
+  -- Only when q_norm is long enough to be a real name (short strings skip exclusive exact)
+  if q_norm is not null and char_length(q_norm) >= 2 then
     return query
       select p.id, p.name, p.brand_name, p.manufacturer_name, p.barcode, p.report_no,
              'exact_name'::text, 1.0::real
@@ -153,14 +179,14 @@ begin
     end if;
   end if;
 
-  -- 3) fuzzy: always compare lowercased / name_normalized (pg_trgm is case-sensitive)
+  -- 3) fuzzy / OCR
+  -- Min-length applies only to the text half: short q_norm is ignored for fuzzy text
+  -- but OCR tokens (each length >= 2) may still match.
   if q_norm is not null and char_length(q_norm) < 2 then
-    return;
+    q_norm := null;
   end if;
 
-  -- OCR-only path allowed when q_norm is null but ocr_tokens present
-  if q_norm is null
-     and (ocr_tokens is null or cardinality(ocr_tokens) = 0) then
+  if q_norm is null and not has_ocr then
     return;
   end if;
 
@@ -185,7 +211,7 @@ begin
           else 0
         end,
         case
-          when ocr_tokens is not null and cardinality(ocr_tokens) > 0 then (
+          when has_ocr then (
             select coalesce(max(word_similarity(lower(t), p.name_normalized)), 0)
             from unnest(ocr_tokens) as t
             where length(trim(t)) >= 2
@@ -194,7 +220,7 @@ begin
         end
       )::real as score,
       case
-        when ocr_tokens is not null and cardinality(ocr_tokens) > 0 then 'ocr_fuzzy'
+        when has_ocr then 'ocr_fuzzy'
         else 'fuzzy'
       end as method
     from public.products p
@@ -208,12 +234,13 @@ begin
           or p.search_tsv @@ plainto_tsquery('simple', q_norm)
         ))
         or (
-          ocr_tokens is not null and exists (
+          has_ocr and exists (
             select 1 from unnest(ocr_tokens) t
             where length(trim(t)) >= 2
               and (
                 word_similarity(lower(t), p.name_normalized) > 0.4
-                or p.name_normalized like '%' || lower(trim(t)) || '%'
+                -- position avoids LIKE metacharacter widening from OCR noise (% _)
+                or position(lower(trim(t)) in p.name_normalized) > 0
               )
           )
         )
@@ -348,6 +375,7 @@ grant execute on function public.get_product_detail(uuid) to authenticated;
 -- ---------------------------------------------------------------------------
 -- get_my_stack_today — stack + today intake + trust badges
 -- No rate limit MVP (low cardinality)
+-- Body filters s.user_id = uid / il.user_id = uid; RLS also scopes definer to auth.uid().
 -- ---------------------------------------------------------------------------
 create or replace function public.get_my_stack_today(p_taken_on date default null)
 returns jsonb
@@ -467,6 +495,8 @@ grant execute on function public.get_my_stack_today(date) to authenticated;
 
 -- ---------------------------------------------------------------------------
 -- get_app_config — jsonb map of client-safe flags (KD28)
+-- Invariant: only client-safe keys belong in app_config (service write).
+-- Read path also allowlists ff_* + known tunables so a mistaken secret key is not shipped.
 -- No rate limit MVP
 -- ---------------------------------------------------------------------------
 create or replace function public.get_app_config()
@@ -482,10 +512,11 @@ begin
   if auth.uid() is null then
     raise exception 'not authenticated';
   end if;
-  -- Never expose service secrets; app_config holds only client-safe flags/tunables
   select coalesce(jsonb_object_agg(key, value), '{}'::jsonb)
   into result
-  from public.app_config;
+  from public.app_config
+  where key like 'ff_%'
+     or key in ('match_rerank_epsilon');
   return result;
 end;
 $$;

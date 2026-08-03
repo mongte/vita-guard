@@ -13,7 +13,7 @@ Owner-only RLS on user tables. Catalog remains deny-by-default (PR2a). Home hydr
 | `pending_products` | SELECT/INSERT/UPDATE own | insert `open` only; update cancel only; guard trigger |
 | `issue_notifications` | SELECT own | no client write; service/Edge claim path |
 
-`definer_role` has SELECT on `profiles`, `user_stack_items`, `intake_logs` for PR2c `get_my_stack_today` (not client-facing).
+`definer_role` has SELECT on `profiles`, `user_stack_items`, `intake_logs` for PR2c `get_my_stack_today` (not client-facing), scoped with `USING (user_id = auth.uid())` so DEFINER bodies cannot cross-read other users.
 
 ## Manual checks — two-user isolation
 
