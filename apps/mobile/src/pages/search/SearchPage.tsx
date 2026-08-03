@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
+  Pressable,
   StyleSheet,
   TextInput,
 } from 'react-native';
@@ -81,6 +82,16 @@ export function SearchPage() {
         ]}
       />
 
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => router.push('/(tabs)/scan' as Href)}
+        style={[styles.scanLink, { borderColor: palette.border }]}
+      >
+        <Text style={[styles.scanLinkText, { color: palette.tint }]}>
+          {ko.scan.title} →
+        </Text>
+      </Pressable>
+
       {isFetching ? (
         <View style={styles.center} lightColor="transparent" darkColor="transparent">
           <ActivityIndicator color={palette.tint} />
@@ -136,7 +147,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 16,
+    marginBottom: 8,
+  },
+  scanLink: {
+    alignSelf: 'flex-start',
     marginBottom: 12,
+    paddingVertical: 4,
+  },
+  scanLinkText: {
+    fontSize: 14,
+    fontWeight: '600',
   },
   center: {
     flexDirection: 'row',
