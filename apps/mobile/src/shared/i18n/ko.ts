@@ -342,6 +342,17 @@ export const ko = {
     translationPartial: '일부 번역됨',
     addToStack: '내 스택에 추가 (확인)',
     swapToStack: '이 제품으로 교체 (확인)',
+    /** Product view segment (PR-V2+ visible; keys land in V1) */
+    viewSummary: '요약',
+    viewDetail: '상세',
+    viewSegmentA11y: '제품 정보 보기 방식',
+    summaryIngredientsMore: (n: number) => `외 ${n}개 · 상세에서 보기`,
+    summaryClaimsMore: (n: number) => `기능성 표시 ${n}건 · 상세에서 보기`,
+    summaryOpenDetail: '상세 정보 보기',
+    /** OQ6: muted one-liner when no Trust issues on summary */
+    summaryTrustNone: '이슈 없음',
+    /** Optional when issueId present while on summary */
+    issueHighlightInDetail: '이슈 하이라이트는 상세에 있습니다',
   },
   confirm: {
     title: '제품 확인',

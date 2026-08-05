@@ -10,11 +10,14 @@ CameraView onBarcodeScanned
   → match_products(query_barcode=…, query_text=null, ocr_tokens=null)
   → SQL exclusive: WHERE products.barcode = q  (hit 1건 or empty)
   → miss 시 fuzzy 없음 → UI “검색으로 찾기”
-  → hit 1건 → /product/:id
+  → hit 1건 → /product/:id?view=summary&from=scan
   → hit 여러 건은 RPC limit 1이라 사실상 단일
 ```
 
-**바코드로만 매칭된다.** 이름/OCR은 스캔 경로에서 쓰지 않음.
+**바코드로만 매칭된다.** 이름/OCR은 스캔 경로에서 쓰지 않음.  
+검색 탭 hit → `/product/:id?view=summary&from=search`.  
+Trust 이슈 deep link → `?issueId=` only (**never** `view=summary`).  
+Optional analytics: `product_view_mode_impression` / `product_view_mode_toggle` (`productFunnel`).
 
 ## 사전 조건
 
