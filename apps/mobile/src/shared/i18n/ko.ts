@@ -62,6 +62,9 @@ export const ko = {
     suppressInterval: '간격 가드 (복용 후 최소 간격 내 알람 숨김)',
     suppressIntervalHint:
       '켠 경우, 오늘 「복용함」 체크인 이후 최소 간격이 지날 때까지 남은 알람을 울리지 않습니다. 기본 꺼짐.',
+    /** KD-S16 — shown in edit when multi-dose times selected */
+    suppressMultiDoseWarning:
+      '켠 뒤 오늘 복용 체크하면 남은 당일 알람도 최소 간격 동안 억제될 수 있어요 (다회차 포함).',
     intervalClash: (n: number, earlier: string, later: string) =>
       `최소 간격 ${n}시간 미만 — ${earlier}와 ${later} 알람이 가깝습니다. 조정이 필요할 수 있어요.`,
     intervalClashKeep: '이대로 저장',

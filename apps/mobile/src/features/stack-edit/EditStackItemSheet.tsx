@@ -13,7 +13,11 @@ import {
   StackApiError,
   type StackTodayItem,
 } from '@/entities/stack';
-import { findIntervalClashes, parseTimeParts } from '@/features/dose-alarms';
+import {
+  AlarmSchedulePicker,
+  findIntervalClashes,
+  parseTimeParts,
+} from '@/features/dose-alarms';
 import {
   useDeactivateStackItem,
   useUpdateStackItem,
@@ -34,32 +38,28 @@ type Props = {
   postAddMode?: boolean;
 };
 
-function timesToInput(times: string[]): string {
-  return times
-    .map((t) => {
-      const p = parseTimeParts(t);
-      return p ? `${String(p.hour).padStart(2, '0')}:${String(p.minute).padStart(2, '0')}` : t;
-    })
-    .join(', ');
-}
-
-function parseTimesInput(raw: string): string[] | null {
-  const parts = raw
-    .split(/[,，\s]+/)
-    .map((s) => s.trim())
-    .filter(Boolean);
-  if (parts.length === 0) return [];
+function normalizeScheduleTimes(times: string[]): string[] {
+  const seen = new Set<string>();
   const out: string[] = [];
-  for (const p of parts) {
-    const parsed = parseTimeParts(p);
-    if (!parsed) return null;
-    out.push(`${String(parsed.hour).padStart(2, '0')}:${String(parsed.minute).padStart(2, '0')}:00`);
+  for (const t of times) {
+    const p = parseTimeParts(t);
+    if (!p) continue;
+    const n = `${String(p.hour).padStart(2, '0')}:${String(p.minute).padStart(2, '0')}:00`;
+    if (seen.has(n)) continue;
+    seen.add(n);
+    out.push(n);
   }
-  return out;
+  return out.sort((a, b) => {
+    const pa = parseTimeParts(a)!;
+    const pb = parseTimeParts(b)!;
+    return pa.hour * 60 + pa.minute - (pb.hour * 60 + pb.minute);
+  });
 }
 
 /**
  * Edit stack defaults: schedule, started_at, min_interval_hours (KD30), suppress, deactivate, swap.
+ * Schedule UI uses shared AlarmSchedulePicker (PR-S4 / KD-S16).
+ * Empty times (or alarmsDisabled) → schedule_times=[] parity with updateStackItem (no alarms).
  */
 export function EditStackItemSheet({
   visible,
@@ -76,8 +76,10 @@ export function EditStackItemSheet({
   const [startedAt, setStartedAt] = useState('');
   const [intervalHours, setIntervalHours] = useState('');
   const [guidance, setGuidance] = useState('');
-  const [timesInput, setTimesInput] = useState('');
+  const [times, setTimes] = useState<string[]>([]);
   const [days, setDays] = useState<number[]>([0, 1, 2, 3, 4, 5, 6]);
+  /** When true, persist empty schedule_times (local times kept for undo UI). */
+  const [alarmsDisabled, setAlarmsDisabled] = useState(false);
   const [suppress, setSuppress] = useState(false);
   const [watchEnabled, setWatchEnabled] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -90,7 +92,10 @@ export function EditStackItemSheet({
       item.min_interval_hours != null ? String(item.min_interval_hours) : '',
     );
     setGuidance(item.interval_guidance_text ?? '');
-    setTimesInput(timesToInput(item.schedule_times ?? []));
+    const initialTimes = normalizeScheduleTimes(item.schedule_times ?? []);
+    setTimes(initialTimes);
+    // Empty persisted times = no alarms (parity); prefill alarms-off toggle.
+    setAlarmsDisabled(initialTimes.length === 0);
     setDays(
       item.schedule_days?.length ? [...item.schedule_days] : [0, 1, 2, 3, 4, 5, 6],
     );
@@ -103,13 +108,20 @@ export function EditStackItemSheet({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reset fields when item identity changes
   }, [item?.stack_item_id, visible]);
 
-  const liveClashes = useMemo(() => {
-    const times = parseTimesInput(timesInput);
-    if (!times) return [];
+  const parsedIntervalHours = useMemo(() => {
     const hoursRaw = intervalHours.trim();
-    const hours = hoursRaw ? Number(hoursRaw) : null;
-    return findIntervalClashes(times, hours != null && Number.isFinite(hours) ? hours : null);
-  }, [timesInput, intervalHours]);
+    if (!hoursRaw) return null;
+    const hours = Number(hoursRaw);
+    return Number.isFinite(hours) && hours > 0 ? hours : null;
+  }, [intervalHours]);
+
+  const liveClashes = useMemo(() => {
+    if (alarmsDisabled || times.length === 0) return [];
+    return findIntervalClashes(times, parsedIntervalHours);
+  }, [times, parsedIntervalHours, alarmsDisabled]);
+
+  /** Multi-dose (KD-S16): warn that suppress can cancel remaining same-day alarms after taken. */
+  const isMultiDose = !alarmsDisabled && times.length > 1;
 
   if (!item) {
     return null;
@@ -128,16 +140,6 @@ export function EditStackItemSheet({
     return n;
   }
 
-  function toggleDay(d: number) {
-    setDays((prev) => {
-      if (prev.includes(d)) {
-        return prev.filter((x) => x !== d).sort((a, b) => a - b);
-      }
-      return [...prev, d].sort((a, b) => a - b);
-    });
-    setClashAck(false);
-  }
-
   async function onSave() {
     setError(null);
     try {
@@ -148,12 +150,9 @@ export function EditStackItemSheet({
         return;
       }
 
-      const times = parseTimesInput(timesInput);
-      if (times == null) {
-        setError(ko.alarms.invalidTimes);
-        return;
-      }
-      if (times.length > 0 && days.length === 0) {
+      // Empty times or alarmsDisabled → no alarms (updateStackItem parity).
+      const scheduleTimes = alarmsDisabled ? [] : times;
+      if (scheduleTimes.length > 0 && days.length === 0) {
         setError(ko.alarms.invalidDays);
         return;
       }
@@ -173,7 +172,7 @@ export function EditStackItemSheet({
           startedAt: date || null,
           minIntervalHours: hours ?? null,
           intervalGuidanceText: guidance.trim() || null,
-          scheduleTimes: times,
+          scheduleTimes,
           scheduleDays: days.length > 0 ? days : [0, 1, 2, 3, 4, 5, 6],
           suppressAlarmsWithinInterval: suppress,
           watchEnabled,
@@ -266,55 +265,26 @@ export function EditStackItemSheet({
           ) : null}
 
           <ScrollView style={styles.form} bounces={false} keyboardShouldPersistTaps="handled">
-            <FieldLabel muted={palette.muted}>{ko.alarms.scheduleTimes}</FieldLabel>
-            <TextInput
-              value={timesInput}
-              onChangeText={(v) => {
-                setTimesInput(v);
+            <AlarmSchedulePicker
+              times={times}
+              days={days}
+              onChangeTimes={(next) => {
+                setTimes(next);
                 setClashAck(false);
               }}
-              placeholder={ko.alarms.scheduleTimesPlaceholder}
-              placeholderTextColor={palette.muted}
-              autoCapitalize="none"
-              autoCorrect={false}
-              editable={!busy}
-              style={[
-                styles.input,
-                {
-                  color: palette.text,
-                  borderColor: palette.border,
-                  backgroundColor: palette.card,
-                },
-              ]}
+              onChangeDays={(next) => {
+                setDays(next);
+                setClashAck(false);
+              }}
+              alarmsDisabled={alarmsDisabled}
+              onAlarmsDisabledChange={(v) => {
+                setAlarmsDisabled(v);
+                setClashAck(false);
+              }}
+              minIntervalHours={parsedIntervalHours}
+              clashHints={liveClashes}
+              disabled={busy}
             />
-            <Text style={[styles.hint, { color: palette.muted }]}>
-              {ko.alarms.scheduleTimesHint}
-            </Text>
-
-            <FieldLabel muted={palette.muted}>{ko.alarms.scheduleDays}</FieldLabel>
-            <View style={styles.days} lightColor="transparent" darkColor="transparent">
-              {ko.alarms.dayLabels.map((label, idx) => {
-                const on = days.includes(idx);
-                return (
-                  <Pressable
-                    key={label}
-                    onPress={() => toggleDay(idx)}
-                    disabled={busy}
-                    style={[
-                      styles.dayChip,
-                      {
-                        borderColor: palette.border,
-                        backgroundColor: on ? palette.tint : palette.card,
-                      },
-                    ]}
-                  >
-                    <Text style={{ color: on ? '#fff' : palette.text, fontWeight: '700', fontSize: 12 }}>
-                      {label}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
 
             <FieldLabel muted={palette.muted}>{ko.stack.startedAt}</FieldLabel>
             <TextInput
@@ -387,6 +357,11 @@ export function EditStackItemSheet({
                 <Text style={[styles.hint, { color: palette.muted }]}>
                   {ko.alarms.suppressIntervalHint}
                 </Text>
+                {isMultiDose ? (
+                  <Text style={[styles.multiDoseWarn, { color: palette.danger }]}>
+                    {ko.alarms.suppressMultiDoseWarning}
+                  </Text>
+                ) : null}
               </View>
               <Switch
                 value={suppress}
@@ -410,16 +385,6 @@ export function EditStackItemSheet({
                 trackColor={{ true: palette.tint }}
               />
             </View>
-
-            {liveClashes.length > 0 ? (
-              <Text style={[styles.clash, { color: palette.danger }]}>
-                {ko.alarms.intervalClash(
-                  liveClashes[0]!.minIntervalHours,
-                  liveClashes[0]!.earlierTime,
-                  liveClashes[0]!.laterTime,
-                )}
-              </Text>
-            ) : null}
           </ScrollView>
 
           {error ? (
@@ -571,18 +536,11 @@ const styles = StyleSheet.create({
     lineHeight: 15,
     marginTop: 4,
   },
-  days: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-  },
-  dayChip: {
-    borderWidth: 1,
-    borderRadius: 999,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    minWidth: 36,
-    alignItems: 'center',
+  multiDoseWarn: {
+    fontSize: 11,
+    lineHeight: 15,
+    marginTop: 6,
+    fontWeight: '600',
   },
   switchRow: {
     flexDirection: 'row',
@@ -596,11 +554,6 @@ const styles = StyleSheet.create({
   switchTitle: {
     fontSize: 13,
     fontWeight: '600',
-  },
-  clash: {
-    fontSize: 12,
-    lineHeight: 17,
-    marginTop: 10,
   },
   error: {
     fontSize: 13,
