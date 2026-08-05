@@ -284,8 +284,11 @@ export const INGREDIENT_PROFILES: IngredientProfile[] = [
     productType: "멀티비타민·종합 영양 보충제",
     summaryKo:
       "멀티비타민은 여러 비타민·무기질을 한 제품에 담은 보충제입니다. 함량·대상(성인·임산부 등)은 라벨을 확인하세요.",
-    /** Interest context only — not prenatal recommendation (KD-S18). */
-    segments: ["general_adult", "pregnancy_interest"],
+    /**
+     * No pregnancy_interest on generic multi (men’s/kids/sport multis are noisy).
+     * Prenatal interest still surfaces when iron (or future prenatal) profiles match.
+     */
+    segments: ["general_adult"],
   },
   {
     nameKo: "글루코사민",

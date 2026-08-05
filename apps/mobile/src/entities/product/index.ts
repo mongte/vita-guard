@@ -41,6 +41,7 @@ export {
   resolveProductEdu,
   resolveProductDetailEnrichment,
   composeProductNarrative,
+  filterEduCardsAgainstHero,
   resolveConsumerSegments,
   INGREDIENT_EDU_DISCLAIMER_KO,
   type EduCard,

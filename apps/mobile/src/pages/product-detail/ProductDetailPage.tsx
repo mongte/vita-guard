@@ -102,19 +102,6 @@ export function ProductDetailPage({ productId, highlightIssueId }: Props) {
   const eduCards = enrichment.eduCards;
   const segments = enrichment.segments;
   const narrative = enrichment.narrative;
-  const hasPregnancySegment = segments.some((s) => s.id === 'pregnancy_interest');
-  // Hero already used top product_type / dose gist — avoid repeating identical edu summary.
-  const heroOneLiner = narrative?.summary_ko.split('\n')[0] ?? '';
-  const eduCardsForUi = eduCards.filter((card) => {
-    if (card.source !== 'profile') return true;
-    const summary = card.summaryKo.trim();
-    if (!summary || !heroOneLiner) return true;
-    // Skip when hero is just the productType and card would restate the same edu path later.
-    if (card.productType && heroOneLiner.startsWith(card.productType.slice(0, 12))) {
-      return summary.length > 40; // keep richer cards
-    }
-    return true;
-  });
   const functionalClaims = data.claims.filter(
     (c) =>
       c.claim_code !== 'attribution' &&
@@ -152,11 +139,7 @@ export function ProductDetailPage({ productId, highlightIssueId }: Props) {
             ko.search.unknownManufacturer}
         </Text>
 
-        <SegmentChipRow
-          segments={segments}
-          hasPregnancySegment={hasPregnancySegment}
-          palette={palette}
-        />
+        <SegmentChipRow segments={segments} palette={palette} />
 
         {narrative ? (
           <HeroNarrativeBlock narrative={narrative} palette={palette} />
@@ -218,12 +201,12 @@ export function ProductDetailPage({ productId, highlightIssueId }: Props) {
           </Section>
         ) : null}
 
-        {eduCardsForUi.length > 0 ? (
+        {eduCards.length > 0 ? (
           <Section title={ko.product.ingredientEdu}>
             <Text style={[styles.eduDisclaimer, { color: palette.muted }]}>
               {ko.product.ingredientEduDisclaimer}
             </Text>
-            {eduCardsForUi.map((card, i) => (
+            {eduCards.map((card, i) => (
               <View
                 key={`edu-${card.nameKo}-${i}`}
                 style={[styles.eduCard, { borderColor: palette.border }]}
@@ -357,14 +340,14 @@ export function ProductDetailPage({ productId, highlightIssueId }: Props) {
 /** Consumer segment chips near title; pregnancy chip always has adjacent disclaimer (KD-S18). */
 function SegmentChipRow({
   segments,
-  hasPregnancySegment,
   palette,
 }: {
   segments: ConsumerSegment[];
-  hasPregnancySegment: boolean;
   palette: (typeof Colors)['light'];
 }) {
   if (segments.length === 0) return null;
+  // Local invariant: chip present ⇔ strengthened disclaimer (do not accept external flag).
+  const hasPregnancySegment = segments.some((s) => s.id === 'pregnancy_interest');
   return (
     <View style={styles.segmentBlock} lightColor="transparent" darkColor="transparent">
       <Text style={[styles.segmentTitle, { color: palette.muted }]}>
@@ -437,6 +420,11 @@ function HeroNarrativeBlock({
             {narrative.attribution}
           </Text>
         </View>
+      ) : null}
+      {narrative.nonFunctionalNote ? (
+        <Text style={[styles.heroNonFunctionalNote, { color: palette.muted }]}>
+          {narrative.nonFunctionalNote}
+        </Text>
       ) : null}
     </View>
   );
@@ -650,6 +638,10 @@ const styles = StyleSheet.create({
   heroAttrText: {
     fontSize: 11,
     fontWeight: '600',
+  },
+  heroNonFunctionalNote: {
+    fontSize: 11,
+    lineHeight: 15,
   },
   thinBanner: {
     borderWidth: 1,

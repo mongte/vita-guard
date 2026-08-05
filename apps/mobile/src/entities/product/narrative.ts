@@ -17,6 +17,11 @@ export type ProductNarrative = {
   summary_ko: string;
   source: 'catalog_fields' | 'ingredient_profile' | 'manual';
   attribution?: string;
+  /**
+   * Extra non-functional note under hero when type came from profile/edu
+   * (type-line disclaimer is stripped for readability; keep adjacent safety copy).
+   */
+  nonFunctionalNote?: string;
 };
 
 export type ConsumerSegment = {
@@ -48,8 +53,16 @@ function segmentLabel(id: ConsumerSegmentId): string {
 }
 
 /**
+ * High limit so segment union is not capped by edu top-N ranking.
+ * Chip display is still capped at MAX_SEGMENTS via SEGMENT_PRIORITY.
+ * (KD-S18 pregnancy chip must not depend on alias-length edu rank.)
+ */
+const SEGMENT_MATCH_LIMIT = 64;
+
+/**
  * Resolve consumer segment chips from matched ingredient profiles.
- * Max 1–3; defaults to general_adult when empty.
+ * Scans all matched profiles (not edu top-3/5), then caps chips at 1–3.
+ * Defaults to general_adult when empty.
  */
 export function resolveConsumerSegments(input: {
   productName: string;
@@ -62,7 +75,8 @@ export function resolveConsumerSegments(input: {
     ...input.ingredientNames,
   ].filter(Boolean);
 
-  const matches = matchIngredientProfiles(texts, 5);
+  // Unlimited-for-practical-purposes: do not reuse edu top-N rank for KD-S18.
+  const matches = matchIngredientProfiles(texts, SEGMENT_MATCH_LIMIT);
   const confidenceById = new Map<ConsumerSegmentId, 'curated' | 'inferred'>();
 
   for (const m of matches) {
@@ -96,11 +110,43 @@ export function resolveConsumerSegments(input: {
 }
 
 /** Strip "제품 유형: … · 해외·참고 …" claim wrapper when present. */
-function cleanProductTypeLine(raw: string): string {
+export function cleanProductTypeLine(raw: string): string {
   let s = raw.trim();
   s = s.replace(/^제품\s*유형\s*:\s*/i, '');
   s = s.replace(/\s*·\s*해외·참고\s*정보\s*\(식약처\s*기능성\s*표시\s*아님\)\s*$/i, '');
   return s.trim();
+}
+
+function normalizeForCompare(s: string): string {
+  return s.replace(/\s+/g, ' ').trim().toLowerCase();
+}
+
+/**
+ * KD-S19: drop edu cards whose full content is already in the hero body.
+ * Does not use magic length thresholds or brittle productType prefixes.
+ */
+export function filterEduCardsAgainstHero<
+  T extends { summaryKo: string; productType?: string; source: string },
+>(cards: T[], heroSummaryKo: string | null | undefined): T[] {
+  const heroNorm = normalizeForCompare(heroSummaryKo ?? '');
+  if (!heroNorm) return cards;
+
+  const heroType = normalizeForCompare(heroSummaryKo!.split('\n')[0]?.split(' · ')[0] ?? '');
+
+  return cards.filter((card) => {
+    const summary = normalizeForCompare(card.summaryKo);
+    // Full summary already shown in hero → skip
+    if (summary && heroNorm.includes(summary)) return false;
+
+    if (card.productType) {
+      const pt = normalizeForCompare(cleanProductTypeLine(card.productType));
+      // Card only restates productType already used as hero type, with no extra summary
+      if (pt && summary === pt && heroType && (heroType === pt || heroNorm.includes(pt))) {
+        return false;
+      }
+    }
+    return true;
+  });
 }
 
 function shortenGist(text: string, maxLen = 48): string {
@@ -188,5 +234,10 @@ export function composeProductNarrative(input: {
     summary_ko: lines.slice(0, 2).join('\n'),
     source,
     attribution: ko.product.narrativeAttribution,
+    // Profile/edu type lines may include soft category wording; keep non-functional note adjacent.
+    nonFunctionalNote:
+      source === 'ingredient_profile'
+        ? ko.product.ingredientEduDisclaimer
+        : undefined,
   };
 }

@@ -15,6 +15,7 @@ import {
 
 import {
   composeProductNarrative,
+  filterEduCardsAgainstHero,
   resolveConsumerSegments,
   type ConsumerSegment,
   type ProductNarrative,
@@ -35,6 +36,7 @@ export { INGREDIENT_EDU_DISCLAIMER_KO };
 export type { ConsumerSegment, ConsumerSegmentId, ProductNarrative };
 export {
   composeProductNarrative,
+  filterEduCardsAgainstHero,
   resolveConsumerSegments,
 } from './narrative';
 
@@ -104,19 +106,20 @@ export function resolveProductEdu(input: {
   segments: ConsumerSegment[];
 } {
   const fromClaims = eduFromClaims(input.claims);
-  const texts = [
-    input.productName,
-    input.nameOriginal?.trim() ?? '',
-    ...input.ingredientNames,
-  ];
-  // Always match profiles for segments (claims do not carry segment ids).
-  const profileMatches = matchIngredientProfiles(texts, 5);
-  const profiles = profileMatches.map((m) => m.profile);
+  // Segments: independent full-match union (not edu top-N). See resolveConsumerSegments.
   const segments = resolveConsumerSegments({
     productName: input.productName,
     nameOriginal: input.nameOriginal,
     ingredientNames: input.ingredientNames,
   });
+  // Edu cards / productType: top matches only (display limit).
+  const texts = [
+    input.productName,
+    input.nameOriginal?.trim() ?? '',
+    ...input.ingredientNames,
+  ];
+  const eduProfileMatches = matchIngredientProfiles(texts, 3);
+  const profiles = eduProfileMatches.map((m) => m.profile);
 
   if (fromClaims.eduCards.length > 0 || fromClaims.productTypes.length > 0) {
     // Enrich claim cards with segments when profile name matches.
@@ -192,9 +195,13 @@ export function resolveProductDetailEnrichment(input: {
     productTypeLines: edu.productTypes,
     profileProductType: edu.profiles[0]?.productType ?? null,
   });
+  const eduCards = filterEduCardsAgainstHero(
+    edu.eduCards,
+    narrative?.summary_ko,
+  );
   return {
     productTypes: edu.productTypes,
-    eduCards: edu.eduCards,
+    eduCards,
     fromServer: edu.fromServer,
     segments: edu.segments,
     narrative,
