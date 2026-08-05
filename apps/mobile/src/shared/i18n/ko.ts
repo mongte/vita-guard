@@ -70,6 +70,27 @@ export const ko = {
     scheduledSummary: (n: number) => `등록된 로컬 알람 슬롯 약 ${n}개`,
     defaultScheduleNote: '기본 알람: 매일 오전 9시 (기기 로컬 시각). 추가 후 스택에서 시각·요일을 바꿀 수 있어요.',
     defaultScheduleShort: '매일 09:00',
+    /** AlarmSchedulePicker (§B.4) */
+    presetSection: '시간대 프리셋',
+    presetMorning: '아침 08:30',
+    presetNoon: '점심 13:00',
+    presetEvening: '저녁 19:30',
+    presetNight: '취침 21:00',
+    selectedTimes: '선택된 시각',
+    noTimesSelected: '프리셋 또는 직접 입력으로 시각을 선택하세요.',
+    customTime: '직접 입력',
+    customTimePlaceholder: 'HH:MM',
+    addCustomTime: '추가',
+    removeTime: '제거',
+    alarmsDisabled: '알람 끄기',
+    alarmsDisabledHint:
+      '켜면 이 항목에 로컬 알람을 등록하지 않습니다. 스택에는 시각 없이 저장됩니다.',
+    alarmsDisabledEmpty: '알람이 꺼져 있습니다.',
+    softPreferFour: '하루 4회면 충분해요 (최대 6)',
+    hardMaxTimes: (n: number) => `알람 시각은 최대 ${n}개까지 선택할 수 있어요.`,
+    weeklySoftCapWarning: (n: number) =>
+      `주간 알람 슬롯 약 ${n}개 — 기기 알림 한도에 가까워 일부만 예약될 수 있어요.`,
+    guidanceLabel: '섭취 안내',
   },
   stack: {
     title: '내 스택',

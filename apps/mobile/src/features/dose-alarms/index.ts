@@ -1,4 +1,11 @@
 export {
+  AlarmSchedulePicker,
+  SCHEDULE_PRESETS,
+  SOFT_PREFER_TIMES,
+  type AlarmSchedulePickerProps,
+  type SchedulePresetId,
+} from './AlarmSchedulePicker';
+export {
   MAX_SCHEDULE_TIMES,
   parseDoseScheduleDefaults,
   type ParsedScheduleDefault,
@@ -10,6 +17,7 @@ export {
   DOSE_ID_PREFIX,
   doseIdPrefixForItem,
   doseNotificationId,
+  IOS_PENDING_SOFT_CAP,
   isDoseNotificationId,
   parseTimeParts,
   toHhmm,
