@@ -12,12 +12,14 @@ import { ProductApiError } from '@/entities/product';
 import { resolveProductDetailEnrichment } from '@/entities/product/ingredient-edu';
 import { ConfirmProductSheet } from '@/features/product-confirm';
 import {
+  parseFromParam,
   resolveInitialView,
   useProductDetail,
   type ProductViewMode,
 } from '@/features/product-detail';
 import { peekSwapIntent } from '@/features/stack-today/swap-intent';
 import { ko } from '@/shared/i18n/ko';
+import { productFunnel } from '@/shared/observability';
 import { Colors } from '@/shared/ui/colors';
 import { Text, View } from '@/shared/ui/Themed';
 import { useColorScheme } from '@/shared/ui/useColorScheme';
@@ -42,12 +44,13 @@ type Props = {
  *
  * PR-V2b: ProductViewSegment + ProductSummaryBody (dual presentation).
  * Mode changes: setViewMode → router.setParams({ view }) → re-resolve + scroll reset.
+ * PR-V3: productFunnel entry/toggle (from query + issueId → push).
  */
 export function ProductDetailPage({
   productId,
   highlightIssueId,
   viewParam,
-  fromParam: _fromParam,
+  fromParam,
 }: Props) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -63,24 +66,55 @@ export function ProductDetailPage({
     issueId: highlightIssueId,
   });
 
+  /** Analytics entry: explicit ?from=, else issueId → push, else unknown. */
+  const entryFrom = (() => {
+    const parsed = parseFromParam(fromParam);
+    if (parsed !== 'unknown') return parsed;
+    if (highlightIssueId?.trim()) return 'push' as const;
+    return 'unknown' as const;
+  })();
+
+  const hasIssueId = Boolean(highlightIssueId?.trim());
+
   /** URL-backed mode switch for ProductViewSegment. */
   const setViewMode = useCallback(
     (next: ProductViewMode) => {
+      if (next !== viewMode) {
+        productFunnel.viewModeToggle({ from_mode: viewMode, to_mode: next });
+      }
       router.setParams({ view: next });
     },
-    [router],
+    [router, viewMode],
   );
 
   const scrollRef = useRef<ScrollView>(null);
+  /** Fire product_view_mode_impression once per product focus session. */
+  const impressedProductRef = useRef<string | null>(null);
 
   // KD-V14: reset scroll on mode/product change (ScrollView key remounts too).
   useEffect(() => {
     scrollRef.current?.scrollTo({ y: 0, animated: false });
   }, [viewMode, productId, setViewMode]);
 
+  // PR-V3: entry impression when catalog data is ready (not on mode toggle).
+  useEffect(() => {
+    if (!data?.product) return;
+    if (impressedProductRef.current === productId) return;
+    impressedProductRef.current = productId;
+    productFunnel.viewModeImpression({
+      mode: viewMode,
+      from: entryFrom,
+      has_issue_id: hasIssueId,
+    });
+  }, [data?.product, productId, viewMode, entryFrom, hasIssueId]);
+
   useFocusEffect(
     useCallback(() => {
       setSwapActive(Boolean(peekSwapIntent()));
+      return () => {
+        // Allow re-impression when leaving and re-entering product.
+        impressedProductRef.current = null;
+      };
     }, []),
   );
 

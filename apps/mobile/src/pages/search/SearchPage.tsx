@@ -62,7 +62,7 @@ export function SearchPage() {
   }
 
   function onSelect(item: ProductMatch) {
-    router.push(`/product/${item.product_id}` as Href);
+    router.push(`/product/${item.product_id}?view=summary&from=search` as Href);
   }
 
   function openNotListed() {
