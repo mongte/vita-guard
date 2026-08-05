@@ -161,6 +161,19 @@ assert(MAX_SCHEDULE_TIMES === 6, 'MAX_SCHEDULE_TIMES = 6');
   );
 }
 
+// --- structured unsorted input → chronological times ---
+{
+  const r = parseDoseScheduleDefaults({
+    suggestedScheduleTimes: ['22:00', '07:00', '12:00'],
+  });
+  assertDeepEqual(
+    r.times,
+    ['07:00:00', '12:00:00', '22:00:00'],
+    'unsorted structured → sorted ascending',
+  );
+  assert(r.source === 'structured', 'unsorted structured still structured');
+}
+
 // --- before_meals family ---
 {
   const r = parseDoseScheduleDefaults({
@@ -174,7 +187,7 @@ assert(MAX_SCHEDULE_TIMES === 6, 'MAX_SCHEDULE_TIMES = 6');
   );
 }
 
-// --- EN once daily ---
+// --- EN once daily (requires daily cue) ---
 {
   const r = parseDoseScheduleDefaults({
     dailyDoseText: 'once daily',
@@ -182,6 +195,30 @@ assert(MAX_SCHEDULE_TIMES === 6, 'MAX_SCHEDULE_TIMES = 6');
   });
   assert(r.frequencyN === 1, 'once daily → N=1');
   assertDeepEqual(r.times, ['08:30:00'], 'once + after meals → 08:30');
+}
+
+// --- EN "at once" must NOT set frequencyN ---
+{
+  const r = parseDoseScheduleDefaults({
+    dailyDoseText: 'take at once with water',
+    timingText: 'after meals',
+  });
+  assert(r.frequencyN === null, '"at once" → frequencyN=null (not bare once)');
+  // modifiers-only after_meals without N → single 08:30 heuristic, not "N=1"
+  assertDeepEqual(r.times, ['08:30:00'], 'at once + after meals → modifier-only 08:30');
+}
+
+// --- thrice daily ---
+{
+  const r = parseDoseScheduleDefaults({ dailyDoseText: 'thrice daily' });
+  assert(r.frequencyN === 3, 'thrice daily → N=3');
+  assert(r.times.length === 3, 'thrice daily → 3 slots');
+}
+
+// --- evening modifier alone → 19:30 (preset table) ---
+{
+  const r = parseDoseScheduleDefaults({ timingText: '저녁' });
+  assertDeepEqual(r.times, ['19:30:00'], '저녁 alone → 19:30');
 }
 
 // --- bedtime + N≥2 keeps N slots with last ≥ 21:00 ---
@@ -207,6 +244,31 @@ assert(MAX_SCHEDULE_TIMES === 6, 'MAX_SCHEDULE_TIMES = 6');
     ['09:00:00', '15:00:00'],
     'min_interval re-space from first by 6h',
   );
+}
+
+// --- high minInterval preserves min(N,6) slot count (KD-S11) ---
+{
+  const r6 = parseDoseScheduleDefaults({
+    dailyDoseText: '하루 6회',
+    minIntervalHours: 6,
+  });
+  assert(r6.times.length === 6, '하루 6회 + minInterval 6 → still 6 times (no collapse)');
+  assert(r6.times[0] === '09:00:00', 'N=6 high interval starts at first anchor');
+  assert(r6.times[r6.times.length - 1] === '22:00:00', 'N=6 high interval ends ≤22:00');
+  assert(r6.clashHints.length > 0, 'N=6 + 6h cannot fit day → residual clashHints');
+
+  const r8 = parseDoseScheduleDefaults({
+    dailyDoseText: '하루 8회',
+    minIntervalHours: 4,
+  });
+  assert(r8.times.length === 6, '하루 8회 + minInterval 4 → hard-cap 6 preserved');
+  assert(r8.frequencyN === 8, 'frequencyN still 8');
+
+  const r4 = parseDoseScheduleDefaults({
+    dailyDoseText: '하루 4회',
+    minIntervalHours: 8,
+  });
+  assert(r4.times.length === 4, '하루 4회 + minInterval 8 → still 4 times');
 }
 
 if (failed > 0) {

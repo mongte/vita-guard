@@ -83,9 +83,12 @@ function extractFrequencyN(...fields: string[]): number | null {
       }
     }
 
-    if (/\bthree\s+times\b/.test(lower) || /\b thrice\b/.test(lower)) return 3;
-    if (/\btwice\b/.test(lower)) return 2;
-    if (/\bonce(?:\s+daily|\s+a\s+day)?\b/.test(lower)) return 1;
+    if (/\bthree\s+times\b/.test(lower) || /\bthrice(?:\s+(?:daily|a\s+day))?\b/.test(lower)) {
+      return 3;
+    }
+    if (/\btwice(?:\s+(?:daily|a\s+day))?\b/.test(lower)) return 2;
+    // Require daily cue — bare "once" / "at once" must not match (KD-S15)
+    if (/\bonce\s+(?:daily|a\s+day)\b/.test(lower)) return 1;
     if (/\b(\d+)\s*times?\s*(?:a\s*day|daily|per\s*day)\b/.test(lower)) {
       const m = lower.match(/\b(\d+)\s*times?\s*(?:a\s*day|daily|per\s*day)\b/);
       if (m) {
@@ -195,9 +198,10 @@ function evenAnchors(n: number, startMin: number, endMin: number): string[] {
 
 function modifiersOnlyAnchors(flags: MealFlags): string[] | null {
   const times: number[] = [];
+  // Preset table: morning 08:30 (after meals) / 09:00; noon 13:00; evening 19:30; bedtime 21:00
   if (flags.morning) times.push(flags.after_meals ? 8 * 60 + 30 : 9 * 60);
   if (flags.noon) times.push(13 * 60);
-  if (flags.evening) times.push(flags.after_meals ? 19 * 60 + 30 : 19 * 60);
+  if (flags.evening) times.push(19 * 60 + 30);
   if (flags.bedtime) times.push(21 * 60);
   if (times.length === 0) {
     if (flags.after_meals) return ['08:30:00'];
@@ -252,7 +256,10 @@ function ensureLastAtLeast(times: string[], minMinutes: number): string[] {
 }
 
 /**
- * If adjacent gap < minInterval, re-space from first by minIntervalHours (cap last ≤ 22:00).
+ * If adjacent gap < minInterval, re-space from first by minIntervalHours.
+ * When (n-1)*interval would push past 22:00, even-space first→22:00 to preserve
+ * slot count (KD-S11 min(N,6)); residual gaps surface via clashHints — never
+ * collapse to identical 22:00 slots that a later dedupe would erase.
  */
 function respaceByMinInterval(
   times: string[],
@@ -275,19 +282,23 @@ function respaceByMinInterval(
       break;
     }
   }
-  if (!needsRespace) return times.map((t) => toHhmmss(t)!).filter(Boolean);
+  if (!needsRespace) return mins.map(minutesToHhmmss);
 
   const step = Math.round(minIntervalHours * 60);
   const first = mins[0]!;
-  const out: number[] = [first];
-  for (let i = 1; i < mins.length; i++) {
-    let next = first + step * i;
-    if (next > LAST_SLOT_CAP_MINUTES) next = LAST_SLOT_CAP_MINUTES;
-    // ensure non-decreasing
-    if (next < out[out.length - 1]!) next = out[out.length - 1]!;
-    out.push(next);
+  const n = mins.length;
+  const idealLast = first + step * (n - 1);
+
+  if (idealLast <= LAST_SLOT_CAP_MINUTES) {
+    const out: number[] = [];
+    for (let i = 0; i < n; i++) {
+      out.push(first + step * i);
+    }
+    return out.map(minutesToHhmmss);
   }
-  return out.map(minutesToHhmmss);
+
+  // Day window cannot hold n slots at full min interval — keep count, even-space.
+  return evenAnchors(n, first, LAST_SLOT_CAP_MINUTES);
 }
 
 function buildGuidanceText(
@@ -342,24 +353,22 @@ export function parseDoseScheduleDefaults(input: {
     }
   }
 
-  // 5. min_interval re-space
+  // 6 then 5: hard-cap before re-space so we never invent >6 then collapse (KD-S11)
+  times = times.slice(0, MAX_SCHEDULE_TIMES);
   times = respaceByMinInterval(times, minIntervalHours);
 
-  // 6. Hard-cap 6 only (KD-S11) — drop latest extras
-  times = times.slice(0, MAX_SCHEDULE_TIMES);
-
-  // 7. Normalize HH:MM:SS
+  // 7. Normalize HH:MM:SS, dedupe, sort ascending by wall-clock
   times = times
     .map((t) => toHhmmss(t))
     .filter((t): t is string => t != null);
 
-  // Deduplicate while preserving order
   const seen = new Set<string>();
   times = times.filter((t) => {
     if (seen.has(t)) return false;
     seen.add(t);
     return true;
   });
+  times.sort((a, b) => (hhmmssToMinutes(a) ?? 0) - (hhmmssToMinutes(b) ?? 0));
 
   if (times.length === 0) {
     times = [FALLBACK_TIME];
