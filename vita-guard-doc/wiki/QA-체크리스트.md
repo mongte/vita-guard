@@ -12,6 +12,7 @@ updated: 2026-08-04
 ## Local alarms
 - Doc: `raw/docs/qa-local-alarms.md`
 - Permission grant, schedule_times fire, interval suppress, offline check-in
+- Multi-dose Model A (alarms ≠ check-ins); soft-cap 56 / multi-item → rolling7 `:dN`; `alarmFunnel` events
 
 ## Trust push
 - Doc: `raw/docs/qa-push.md`
