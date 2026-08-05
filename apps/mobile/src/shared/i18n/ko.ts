@@ -129,10 +129,11 @@ export const ko = {
     intakeSkipped: '건너뜀',
     intakeNone: '미기록',
     loadFailed: '스택을 불러오지 못했습니다.',
-    addSuccess: '스택에 추가했습니다. 알람 일정을 확인해 주세요.',
+    addSuccess: '스택에 추가했습니다.',
     addSuccessWithAlarm:
       '스택에 추가했습니다. 선택한 알람이 설정됩니다. 알림 권한을 허용해 주세요.',
     swapSuccess: '제품을 교체했습니다. 새 제품 알람이 적용됩니다.',
+    swapSuccessQuiet: '제품을 교체했습니다. 알람 없이 저장했습니다.',
     addFailed: '스택 추가에 실패했습니다. 잠시 후 다시 시도해 주세요.',
     saveFailed: '저장에 실패했습니다. 잠시 후 다시 시도해 주세요.',
     swapFailed: '제품 교체에 실패했습니다.',

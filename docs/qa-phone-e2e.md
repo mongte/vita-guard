@@ -86,7 +86,8 @@ CameraView onBarcodeScanned
 | 바코드 miss | seed `--apply`, 바코드 정규화(숫자만) |
 | 알람 안 울림 | 알림 권한, schedule_times 비어 있지 않은지, OS 절전 |
 | 확인 후 편집 시트 안 열림 | **정상 (PR-S3)** — 스케줄은 confirm Step 2에서 저장. 수동으로 스택 항목 탭 |
-| 토스트 안 보임 | `stack?toast=add|swap` 딥링크, StackPage toast 배너 |
+| 토스트 안 보임 | `stack?toast=add|add_quiet|swap|swap_quiet` · consecutive add resets after query clear |
+| 알람 끄기 후 토스트 | `add_quiet` / `swap_quiet` — 알람 약속 문구 없음 |
 
 ## 관련 코드
 

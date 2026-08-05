@@ -63,9 +63,13 @@ export type IntakeToday = z.infer<typeof intakeTodaySchema>;
 export type StackTodayProduct = z.infer<typeof stackTodayProductSchema>;
 export type StackTodayItem = z.infer<typeof stackTodayItemSchema>;
 
-/** Default morning dose so local alarms work without extra edit (PR7). */
-export const DEFAULT_SCHEDULE_TIMES = ['09:00:00'] as const;
-export const DEFAULT_SCHEDULE_DAYS = [0, 1, 2, 3, 4, 5, 6] as const;
+/** Re-export pure write-contract defaults (KD-S13). */
+export {
+  DEFAULT_SCHEDULE_DAYS,
+  DEFAULT_SCHEDULE_TIMES,
+  resolveScheduleForWrite,
+  type ResolveScheduleWriteInput,
+} from './resolve-schedule-write';
 
 export type AddToStackInput = {
   productId: string;

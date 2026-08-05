@@ -324,15 +324,27 @@ export function ProductDetailPage({ productId, highlightIssueId }: Props) {
           setConfirmOpen(false);
           setSwapActive(Boolean(peekSwapIntent()));
         }}
-        onSuccess={({ mode }) => {
+        onSuccess={({ mode, alarmsDisabled }) => {
+          const toastKey =
+            mode === 'swap'
+              ? alarmsDisabled
+                ? 'swap_quiet'
+                : 'swap'
+              : alarmsDisabled
+                ? 'add_quiet'
+                : 'add';
           setSuccessMsg(
-            mode === 'swap' ? ko.stack.swapSuccess : ko.stack.addSuccessWithAlarm,
+            mode === 'swap'
+              ? alarmsDisabled
+                ? ko.stack.swapSuccessQuiet
+                : ko.stack.swapSuccess
+              : alarmsDisabled
+                ? ko.stack.addSuccess
+                : ko.stack.addSuccessWithAlarm,
           );
           setSwapActive(Boolean(peekSwapIntent()));
           // KD-S21: schedule already set on confirm step 2 — stack tab + toast, no forced ?edit=
-          router.replace(
-            `/(tabs)/stack?toast=${mode === 'swap' ? 'swap' : 'add'}` as Href,
-          );
+          router.replace(`/(tabs)/stack?toast=${toastKey}` as Href);
         }}
       />
     </>

@@ -53,7 +53,11 @@ type Props = {
   candidate: ConfirmCandidate | null;
   onClose: () => void;
   /** Called after successful add/swap (optional UI feedback). */
-  onSuccess?: (result: { mode: 'add' | 'swap'; stackItemId: string }) => void;
+  onSuccess?: (result: {
+    mode: 'add' | 'swap';
+    stackItemId: string;
+    alarmsDisabled: boolean;
+  }) => void;
   /** Called when user confirms identity (legacy hook; stack write is handled here). */
   onConfirm?: (candidate: ConfirmCandidate) => void;
 };
@@ -225,7 +229,7 @@ export function ConfirmProductSheet({
         if (clashAck && liveClashes.length > 0) {
           alarmFunnel.clashAck();
         }
-        onSuccess?.({ mode: 'swap', stackItemId: id });
+        onSuccess?.({ mode: 'swap', stackItemId: id, alarmsDisabled });
         onClose();
         return;
       }
@@ -243,14 +247,14 @@ export function ConfirmProductSheet({
       if (clashAck && liveClashes.length > 0) {
         alarmFunnel.clashAck();
       }
-      onSuccess?.({ mode: 'add', stackItemId: id });
+      onSuccess?.({ mode: 'add', stackItemId: id, alarmsDisabled });
       onClose();
     } catch (e) {
       // Restore swap intent if swap failed after take so user can retry
       if (isSwap && swapIntent && !peekSwapIntent()) {
         setSwapIntent(swapIntent);
       }
-      setError(mapConfirmError(e));
+      setError(mapConfirmError(e, isSwap ? 'swap' : 'add'));
     }
   }
 
@@ -467,14 +471,14 @@ export function ConfirmProductSheet({
   );
 }
 
-function mapConfirmError(e: unknown): string {
+function mapConfirmError(e: unknown, mode: 'add' | 'swap' = 'add'): string {
   if (e instanceof StackApiError) {
     if (e.code === 'already_in_stack') return ko.stack.alreadyInStack;
     if (e.code === 'not_authenticated') return ko.search.loginRequired;
     if (e.code === 'not_configured') return ko.auth.notConfigured;
     if (e.code === 'invalid_product') return ko.stack.invalidProduct;
   }
-  return ko.stack.addFailed;
+  return mode === 'swap' ? ko.stack.swapFailed : ko.stack.addFailed;
 }
 
 const styles = StyleSheet.create({

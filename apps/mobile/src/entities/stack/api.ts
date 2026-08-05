@@ -1,8 +1,7 @@
 import { getSupabase, isSupabaseReady } from '@/shared/api/supabase';
 
+import { resolveScheduleForWrite } from './resolve-schedule-write';
 import {
-  DEFAULT_SCHEDULE_DAYS,
-  DEFAULT_SCHEDULE_TIMES,
   stackTodayListSchema,
   type AddToStackInput,
   type StackTodayItem,
@@ -98,44 +97,9 @@ export async function getMyStackToday(takenOn?: string | null): Promise<StackTod
 }
 
 /**
- * Resolve schedule_times / schedule_days for stack insert (KD-S13 / KD-S14).
- * - alarmsDisabled → [] / []
- * - explicit non-empty times → as provided
- * - omit / empty without flag → defaults (never silent empty for opt-out)
- */
-function resolveScheduleForWrite(input: {
-  scheduleTimes?: string[];
-  scheduleDays?: number[];
-  alarmsDisabled?: boolean;
-}): { scheduleTimes: string[]; scheduleDays: number[] } {
-  if (input.alarmsDisabled) {
-    return {
-      scheduleTimes: [],
-      scheduleDays: input.scheduleDays?.length ? input.scheduleDays : [],
-    };
-  }
-  if (input.scheduleTimes && input.scheduleTimes.length > 0) {
-    return {
-      scheduleTimes: input.scheduleTimes,
-      scheduleDays:
-        input.scheduleDays && input.scheduleDays.length > 0
-          ? input.scheduleDays
-          : [...DEFAULT_SCHEDULE_DAYS],
-    };
-  }
-  return {
-    scheduleTimes: [...DEFAULT_SCHEDULE_TIMES],
-    scheduleDays:
-      input.scheduleDays && input.scheduleDays.length > 0
-        ? input.scheduleDays
-        : [...DEFAULT_SCHEDULE_DAYS],
-  };
-}
-
-/**
  * Insert stack row after confirm sheet (KD7).
  * Copies catalog min_interval_hours / timing_text defaults (KD30).
- * Schedule write contract: KD-S13.
+ * Schedule write contract: KD-S13 (`resolveScheduleForWrite`).
  */
 export async function addToStack(input: AddToStackInput): Promise<{ id: string }> {
   if (!isSupabaseReady()) {

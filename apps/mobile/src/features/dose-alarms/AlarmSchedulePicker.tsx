@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Pressable,
   StyleSheet,
@@ -7,6 +7,7 @@ import {
 } from 'react-native';
 
 import { ko } from '@/shared/i18n/ko';
+import { alarmFunnel } from '@/shared/observability';
 import { Colors } from '@/shared/ui/colors';
 import { Text, View } from '@/shared/ui/Themed';
 import { useColorScheme } from '@/shared/ui/useColorScheme';
@@ -181,6 +182,15 @@ export function AlarmSchedulePicker({
       : normalizedTimes.length * normalizedDays.length * itemCount;
   const showWeeklySoftCap =
     !alarmsDisabled && weeklyProjected > IOS_PENDING_SOFT_CAP;
+
+  // Emit soft-cap once per rising edge (KD-S17 observability).
+  const wasSoftCapRef = useRef(false);
+  useEffect(() => {
+    if (showWeeklySoftCap && !wasSoftCapRef.current) {
+      alarmFunnel.softCapWarning({ projected_weekly: weeklyProjected });
+    }
+    wasSoftCapRef.current = showWeeklySoftCap;
+  }, [showWeeklySoftCap, weeklyProjected]);
 
   const controlsDisabled = disabled || alarmsDisabled;
   const addDisabled = controlsDisabled || atHardMax;

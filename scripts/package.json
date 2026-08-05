@@ -9,6 +9,7 @@
     "seed:dry": "tsx seed-catalog.ts --dry-run",
     "test:adapters": "tsx test-adapters.ts",
     "test:catalog-schedule": "tsx test-catalog-schedule-defaults.ts",
+    "test:stack-schedule-write": "tsx test-stack-schedule-write.ts",
     "test:issue-link": "tsx test-issue-link.ts",
     "test:issue-push": "tsx test-issue-push.ts",
     "manual-link": "tsx manual-link-issue.ts"

@@ -61,14 +61,28 @@ export function StackPage() {
   }, [editParam, items, router]);
 
   // Success toast after confirm schedule step (no forced edit sheet).
+  // Reset dedupe ref when query is cleared so consecutive add/swap toasts reappear.
   useEffect(() => {
-    if (!toastParam) return;
+    if (!toastParam) {
+      handledToastRef.current = null;
+      return;
+    }
     if (handledToastRef.current === toastParam) return;
     handledToastRef.current = toastParam;
-    if (toastParam === 'swap') {
-      setToastMsg(ko.stack.swapSuccess);
-    } else {
-      setToastMsg(ko.stack.addSuccessWithAlarm);
+    switch (toastParam) {
+      case 'swap':
+        setToastMsg(ko.stack.swapSuccess);
+        break;
+      case 'swap_quiet':
+        setToastMsg(ko.stack.swapSuccessQuiet);
+        break;
+      case 'add_quiet':
+        setToastMsg(ko.stack.addSuccess);
+        break;
+      case 'add':
+      default:
+        setToastMsg(ko.stack.addSuccessWithAlarm);
+        break;
     }
     router.replace('/(tabs)/stack' as Href);
   }, [toastParam, router]);

@@ -22,6 +22,7 @@
     "lint": "pnpm --filter mobile lint",
     "typecheck": "pnpm --filter mobile typecheck",
     "test:adapters": "pnpm --dir scripts exec tsx test-adapters.ts",
+    "test:stack-schedule-write": "pnpm --dir scripts exec tsx test-stack-schedule-write.ts",
     "test:issue-link": "pnpm --dir scripts exec tsx test-issue-link.ts",
     "test:issue-push": "pnpm --dir scripts exec tsx test-issue-push.ts",
     "ci": "pnpm lint && pnpm typecheck"
