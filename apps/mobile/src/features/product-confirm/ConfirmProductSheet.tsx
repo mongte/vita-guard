@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Modal,
@@ -10,6 +10,11 @@ import {
 import type { ProductCore, ProductMatch } from '@/entities/product';
 import { StackApiError } from '@/entities/stack';
 import {
+  AlarmSchedulePicker,
+  findIntervalClashes,
+  parseDoseScheduleDefaults,
+} from '@/features/dose-alarms';
+import {
   useAddToStack,
   useSwapStackProduct,
 } from '@/features/stack-today';
@@ -20,14 +25,14 @@ import {
   takeSwapIntent,
 } from '@/features/stack-today/swap-intent';
 import { ko } from '@/shared/i18n/ko';
+import { alarmFunnel } from '@/shared/observability';
 import { Colors } from '@/shared/ui/colors';
 import { Text, View } from '@/shared/ui/Themed';
 import { useColorScheme } from '@/shared/ui/useColorScheme';
 
 /**
- * Confirm sheet (KD7) — mandatory identity fields before stack write.
- * On confirm: insert user_stack_items with started_at + catalog interval copy (KD30),
- * or swap when swap intent is active.
+ * Confirm sheet (KD7 / B.2) — two-step: identity → schedule picker.
+ * Step 2 shown for both add and swap (KD-S14). Suppress never exposed (KD-S16).
  */
 
 export type ConfirmCandidate = Pick<
@@ -53,6 +58,8 @@ type Props = {
   onConfirm?: (candidate: ConfirmCandidate) => void;
 };
 
+type Step = 1 | 2;
+
 function Field({
   label,
   value,
@@ -72,6 +79,11 @@ function Field({
   );
 }
 
+function productKey(c: ConfirmCandidate | null): string {
+  if (!c) return '';
+  return c.product_id ?? c.id ?? c.barcode ?? c.name ?? '';
+}
+
 export function ConfirmProductSheet({
   visible,
   candidate,
@@ -83,7 +95,47 @@ export function ConfirmProductSheet({
   const palette = Colors[scheme];
   const addMutation = useAddToStack();
   const swapMutation = useSwapStackProduct();
+
+  const [step, setStep] = useState<Step>(1);
   const [error, setError] = useState<string | null>(null);
+  const [scheduleTimes, setScheduleTimes] = useState<string[]>([]);
+  const [scheduleDays, setScheduleDays] = useState<number[]>([0, 1, 2, 3, 4, 5, 6]);
+  const [alarmsDisabled, setAlarmsDisabled] = useState(false);
+  const [guidanceText, setGuidanceText] = useState<string | null>(null);
+  const [minIntervalHours, setMinIntervalHours] = useState<number | null>(null);
+  const [clashAck, setClashAck] = useState(false);
+
+  // Prefill schedule from catalog parser when sheet opens / product changes (KD-S15).
+  useEffect(() => {
+    if (!visible || !candidate) return;
+    const parsed = parseDoseScheduleDefaults({
+      dailyDoseText: candidate.daily_dose_text,
+      howToTakeText: candidate.how_to_take_text,
+      timingText: candidate.timing_text,
+      minIntervalHours: candidate.min_interval_hours,
+    });
+    setStep(1);
+    setError(null);
+    setClashAck(false);
+    setAlarmsDisabled(false);
+    setScheduleTimes(parsed.times);
+    setScheduleDays(parsed.days.length ? [...parsed.days] : [0, 1, 2, 3, 4, 5, 6]);
+    setGuidanceText(parsed.guidanceText);
+    setMinIntervalHours(parsed.minIntervalHours);
+    alarmFunnel.defaultsParsed({
+      source: parsed.source,
+      times_count: parsed.times.length,
+      frequency_n: parsed.frequencyN,
+    });
+    addMutation.reset();
+    swapMutation.reset();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reset when identity opens/changes
+  }, [visible, productKey(candidate)]);
+
+  const liveClashes = useMemo(() => {
+    if (alarmsDisabled) return [];
+    return findIntervalClashes(scheduleTimes, minIntervalHours);
+  }, [scheduleTimes, minIntervalHours, alarmsDisabled]);
 
   if (!candidate) {
     return null;
@@ -99,7 +151,17 @@ export function ConfirmProductSheet({
   const isSwap = Boolean(swapIntent);
   const busy = addMutation.isPending || swapMutation.isPending;
 
-  async function handleConfirm() {
+  function goToScheduleStep() {
+    setError(null);
+    if (!productId) {
+      setError(ko.confirm.missingProductId);
+      return;
+    }
+    onConfirm?.(candidate!);
+    setStep(2);
+  }
+
+  async function handleSave() {
     setError(null);
     const current = candidate;
     if (!current) return;
@@ -108,7 +170,38 @@ export function ConfirmProductSheet({
       return;
     }
 
-    onConfirm?.(current);
+    if (!alarmsDisabled) {
+      if (scheduleTimes.length === 0) {
+        setError(ko.alarms.noTimesSelected);
+        return;
+      }
+      if (scheduleDays.length === 0) {
+        setError(ko.alarms.invalidDays);
+        return;
+      }
+      if (liveClashes.length > 0 && !clashAck) {
+        const c = liveClashes[0]!;
+        setError(
+          ko.alarms.intervalClash(c.minIntervalHours, c.earlierTime, c.laterTime),
+        );
+        setClashAck(true);
+        return;
+      }
+    }
+
+    const schedulePayload = {
+      scheduleTimes: alarmsDisabled ? [] : scheduleTimes,
+      scheduleDays: alarmsDisabled
+        ? []
+        : scheduleDays.length
+          ? scheduleDays
+          : [0, 1, 2, 3, 4, 5, 6],
+      alarmsDisabled,
+      // Confirm never exposes suppress — always false (KD-S16)
+      suppressAlarmsWithinInterval: false,
+      minIntervalHours: current.min_interval_hours ?? null,
+      intervalGuidanceText: current.timing_text ?? null,
+    };
 
     try {
       if (isSwap && swapIntent) {
@@ -121,9 +214,17 @@ export function ConfirmProductSheet({
           stackItemId: intent.stackItemId,
           newProductId: productId,
           startedAt: intent.startedAt,
-          minIntervalHours: current.min_interval_hours ?? null,
-          intervalGuidanceText: current.timing_text ?? null,
+          ...schedulePayload,
         });
+        alarmFunnel.scheduleConfirmed({
+          times_count: alarmsDisabled ? 0 : scheduleTimes.length,
+          days_count: alarmsDisabled ? 0 : scheduleDays.length,
+          alarms_disabled: alarmsDisabled,
+          mode: 'swap',
+        });
+        if (clashAck && liveClashes.length > 0) {
+          alarmFunnel.clashAck();
+        }
         onSuccess?.({ mode: 'swap', stackItemId: id });
         onClose();
         return;
@@ -131,9 +232,17 @@ export function ConfirmProductSheet({
 
       const { id } = await addMutation.mutateAsync({
         productId,
-        minIntervalHours: current.min_interval_hours ?? null,
-        intervalGuidanceText: current.timing_text ?? null,
+        ...schedulePayload,
       });
+      alarmFunnel.scheduleConfirmed({
+        times_count: alarmsDisabled ? 0 : scheduleTimes.length,
+        days_count: alarmsDisabled ? 0 : scheduleDays.length,
+        alarms_disabled: alarmsDisabled,
+        mode: 'add',
+      });
+      if (clashAck && liveClashes.length > 0) {
+        alarmFunnel.clashAck();
+      }
       onSuccess?.({ mode: 'add', stackItemId: id });
       onClose();
     } catch (e) {
@@ -149,15 +258,31 @@ export function ConfirmProductSheet({
     if (busy) return;
     setError(null);
     // Do not clear swap intent on dismiss — user may reopen from detail.
-    // Clear only when user explicitly cancels from confirm with swap banner.
     onClose();
   }
 
   function handleCancelSwap() {
+    if (busy) return;
     clearSwapIntent();
     setError(null);
     onClose();
   }
+
+  function handleBack() {
+    if (busy) return;
+    setError(null);
+    setClashAck(false);
+    setStep(1);
+  }
+
+  const primaryLabel =
+    step === 1
+      ? ko.confirm.nextSchedule
+      : clashAck && liveClashes.length > 0 && !alarmsDisabled
+        ? ko.alarms.intervalClashKeep
+        : isSwap
+          ? ko.confirm.confirmSwap
+          : ko.confirm.confirmAdd;
 
   return (
     <Modal
@@ -173,113 +298,168 @@ export function ConfirmProductSheet({
           darkColor={palette.background}
         >
           <Text style={styles.title}>
-            {isSwap ? ko.confirm.swapTitle : ko.confirm.title}
+            {step === 1
+              ? isSwap
+                ? ko.confirm.swapTitle
+                : ko.confirm.title
+              : ko.confirm.scheduleStepTitle}
           </Text>
           <Text style={[styles.subtitle, { color: palette.muted }]}>
-            {isSwap ? ko.confirm.swapSubtitle : ko.confirm.subtitle}
+            {step === 1
+              ? isSwap
+                ? ko.confirm.swapSubtitle
+                : ko.confirm.subtitle
+              : ko.confirm.scheduleStepSubtitle}
           </Text>
 
-          {isSwap && swapIntent?.productName ? (
+          {step === 1 && isSwap && swapIntent?.productName ? (
             <Text style={[styles.swapBanner, { color: palette.muted }]}>
               {ko.confirm.swapFrom(swapIntent.productName)}
             </Text>
           ) : null}
 
-          <ScrollView style={styles.fields} bounces={false}>
-            <Field label={ko.confirm.name} value={candidate.name} muted={palette.muted} />
-            <Field
-              label={ko.confirm.manufacturer}
-              value={manufacturer}
-              muted={palette.muted}
-            />
-            <Field
-              label={ko.confirm.brand}
-              value={candidate.brand_name}
-              muted={palette.muted}
-            />
-            <Field
-              label={ko.confirm.barcode}
-              value={candidate.barcode}
-              muted={palette.muted}
-            />
-            <Field
-              label={ko.confirm.reportNo}
-              value={candidate.report_no}
-              muted={palette.muted}
-            />
-
-            <Text style={[styles.sectionLabel, { color: palette.muted }]}>
-              {ko.confirm.doseSection}
+          {step === 2 ? (
+            <Text style={[styles.modelANote, { color: palette.muted }]}>
+              {ko.confirm.multiAlarmModelANote}
             </Text>
-            <Field
-              label={ko.product.dailyDose}
-              value={candidate.daily_dose_text}
-              muted={palette.muted}
-            />
-            <Field
-              label={ko.product.howToTake}
-              value={candidate.how_to_take_text}
-              muted={palette.muted}
-            />
-            <Field
-              label={ko.product.timing}
-              value={candidate.timing_text}
-              muted={palette.muted}
-            />
-            {candidate.min_interval_hours != null ? (
-              <Field
-                label={ko.product.minInterval}
-                value={ko.product.minIntervalValue(candidate.min_interval_hours)}
-                muted={palette.muted}
-              />
-            ) : null}
+          ) : null}
 
-            {!isSwap ? (
+          <ScrollView
+            style={styles.body}
+            contentContainerStyle={styles.bodyContent}
+            bounces={false}
+            keyboardShouldPersistTaps="handled"
+          >
+            {step === 1 ? (
               <>
-                <Text style={[styles.sectionLabel, { color: palette.muted }]}>
-                  {ko.confirm.alarmSection}
-                </Text>
+                <Field label={ko.confirm.name} value={candidate.name} muted={palette.muted} />
                 <Field
-                  label={ko.alarms.sectionTitle}
-                  value={ko.alarms.defaultScheduleShort}
+                  label={ko.confirm.manufacturer}
+                  value={manufacturer}
                   muted={palette.muted}
                 />
-                <Text style={[styles.alarmHint, { color: palette.muted }]}>
-                  {ko.alarms.defaultScheduleNote}
+                <Field
+                  label={ko.confirm.brand}
+                  value={candidate.brand_name}
+                  muted={palette.muted}
+                />
+                <Field
+                  label={ko.confirm.barcode}
+                  value={candidate.barcode}
+                  muted={palette.muted}
+                />
+                <Field
+                  label={ko.confirm.reportNo}
+                  value={candidate.report_no}
+                  muted={palette.muted}
+                />
+
+                <Text style={[styles.sectionLabel, { color: palette.muted }]}>
+                  {ko.confirm.doseSection}
                 </Text>
+                <Field
+                  label={ko.product.dailyDose}
+                  value={candidate.daily_dose_text}
+                  muted={palette.muted}
+                />
+                <Field
+                  label={ko.product.howToTake}
+                  value={candidate.how_to_take_text}
+                  muted={palette.muted}
+                />
+                <Field
+                  label={ko.product.timing}
+                  value={candidate.timing_text}
+                  muted={palette.muted}
+                />
+                {candidate.min_interval_hours != null ? (
+                  <Field
+                    label={ko.product.minInterval}
+                    value={ko.product.minIntervalValue(candidate.min_interval_hours)}
+                    muted={palette.muted}
+                  />
+                ) : null}
               </>
-            ) : null}
+            ) : (
+              <AlarmSchedulePicker
+                times={scheduleTimes}
+                days={scheduleDays}
+                onChangeTimes={(t) => {
+                  setScheduleTimes(t);
+                  setClashAck(false);
+                  setError(null);
+                }}
+                onChangeDays={(d) => {
+                  setScheduleDays(d);
+                  setClashAck(false);
+                  setError(null);
+                }}
+                alarmsDisabled={alarmsDisabled}
+                onAlarmsDisabledChange={(v) => {
+                  setAlarmsDisabled(v);
+                  setClashAck(false);
+                  setError(null);
+                }}
+                guidanceText={guidanceText}
+                minIntervalHours={minIntervalHours}
+                disabled={busy}
+              />
+            )}
           </ScrollView>
 
           {error ? (
             <Text style={[styles.error, { color: palette.danger }]}>{error}</Text>
           ) : null}
 
+          {/* Sticky footer actions (KD-S20) */}
           <View style={styles.actions} lightColor="transparent" darkColor="transparent">
-            <Pressable
-              style={[styles.btn, styles.btnGhost, { borderColor: palette.border }]}
-              onPress={isSwap ? handleCancelSwap : handleClose}
-              disabled={busy}
-            >
-              <Text style={{ fontWeight: '600' }}>{ko.common.cancel}</Text>
-            </Pressable>
-            <Pressable
-              style={[
-                styles.btn,
-                styles.btnPrimary,
-                { backgroundColor: palette.tint, opacity: busy ? 0.7 : 1 },
-              ]}
-              onPress={() => void handleConfirm()}
-              disabled={busy}
-            >
-              {busy ? (
-                <ActivityIndicator color="#fff" />
-              ) : (
-                <Text style={styles.btnPrimaryText}>
-                  {isSwap ? ko.confirm.confirmSwap : ko.confirm.confirmAdd}
-                </Text>
-              )}
-            </Pressable>
+            {step === 1 ? (
+              <>
+                <Pressable
+                  style={[styles.btn, styles.btnGhost, { borderColor: palette.border }]}
+                  onPress={isSwap ? handleCancelSwap : handleClose}
+                  disabled={busy}
+                >
+                  <Text style={{ fontWeight: '600' }}>{ko.common.cancel}</Text>
+                </Pressable>
+                <Pressable
+                  style={[
+                    styles.btn,
+                    styles.btnPrimary,
+                    { backgroundColor: palette.tint, opacity: busy ? 0.7 : 1 },
+                  ]}
+                  onPress={goToScheduleStep}
+                  disabled={busy}
+                >
+                  <Text style={styles.btnPrimaryText}>{primaryLabel}</Text>
+                </Pressable>
+              </>
+            ) : (
+              <>
+                <Pressable
+                  style={[styles.btn, styles.btnGhost, { borderColor: palette.border }]}
+                  onPress={handleBack}
+                  disabled={busy}
+                >
+                  <Text style={{ fontWeight: '600' }}>{ko.confirm.backToIdentity}</Text>
+                </Pressable>
+                <Pressable
+                  style={[
+                    styles.btn,
+                    styles.btnPrimary,
+                    { backgroundColor: palette.tint, opacity: busy ? 0.7 : 1 },
+                  ]}
+                  onPress={() => void handleSave()}
+                  disabled={busy}
+                >
+                  {busy ? (
+                    <ActivityIndicator color="#fff" />
+                  ) : (
+                    <Text style={styles.btnPrimaryText}>{primaryLabel}</Text>
+                  )}
+                </Pressable>
+              </>
+            )}
           </View>
         </View>
       </View>
@@ -309,7 +489,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 20,
     paddingBottom: 28,
-    maxHeight: '85%',
+    maxHeight: '90%',
     gap: 10,
   },
   title: {
@@ -325,20 +505,22 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 17,
   },
-  fields: {
-    maxHeight: 340,
+  modelANote: {
+    fontSize: 12,
+    lineHeight: 17,
+  },
+  body: {
+    flexGrow: 0,
+    flexShrink: 1,
+  },
+  bodyContent: {
+    paddingBottom: 8,
   },
   sectionLabel: {
     fontSize: 12,
     fontWeight: '700',
     marginTop: 14,
     marginBottom: 2,
-  },
-  alarmHint: {
-    fontSize: 12,
-    lineHeight: 17,
-    marginTop: 6,
-    marginBottom: 4,
   },
   field: {
     paddingVertical: 10,
@@ -360,7 +542,7 @@ const styles = StyleSheet.create({
   actions: {
     flexDirection: 'row',
     gap: 10,
-    marginTop: 8,
+    marginTop: 4,
   },
   btn: {
     flex: 1,

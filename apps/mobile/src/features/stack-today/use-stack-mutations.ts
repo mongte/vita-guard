@@ -64,11 +64,15 @@ export function useDeactivateStackItem() {
 }
 
 export function useSwapStackProduct() {
-  const invalidate = useInvalidateStackToday();
+  const qc = useQueryClient();
+  const { ensurePermissionAndSync } = useDoseAlarmSync();
+
   return useMutation({
     mutationFn: (input: SwapStackProductInput) => swapStackProduct(input),
-    onSuccess: () => {
-      void invalidate();
+    onSuccess: async () => {
+      await qc.invalidateQueries({ queryKey: stackTodayKeys.all });
+      // New row may have schedule times — request permission + reconcile (parity with add)
+      await ensurePermissionAndSync();
     },
   });
 }

@@ -22,7 +22,9 @@ import { StackItemRow } from '@/widgets/today-stack';
 /**
  * My Stack list — hydrate only via get_my_stack_today RPC.
  * Tap row → edit schedule / alarms / interval.
- * Deep link: `/(tabs)/stack?edit=<stack_item_id>` opens edit after add/scan flow.
+ * Deep links:
+ * - `?edit=<stack_item_id>` opens edit (optional / legacy)
+ * - `?toast=add|swap` shows success banner after confirm two-step (KD-S21)
  */
 export function StackPage() {
   const router = useRouter();
@@ -32,14 +34,20 @@ export function StackPage() {
   const { permission, ensurePermissionAndSync } = useDoseAlarmSync();
   const [editing, setEditing] = useState<StackTodayItem | null>(null);
   const [afterAddBanner, setAfterAddBanner] = useState(false);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
 
-  const params = useLocalSearchParams<{ edit?: string | string[] }>();
+  const params = useLocalSearchParams<{
+    edit?: string | string[];
+    toast?: string | string[];
+  }>();
   const editParam = Array.isArray(params.edit) ? params.edit[0] : params.edit;
+  const toastParam = Array.isArray(params.toast) ? params.toast[0] : params.toast;
   const handledEditRef = useRef<string | null>(null);
+  const handledToastRef = useRef<string | null>(null);
 
   const items = useMemo(() => data ?? [], [data]);
 
-  // Open edit sheet when arriving from product confirm (scan → detail → add).
+  // Open edit sheet when deep-linked with ?edit= (manual / optional post-add).
   useEffect(() => {
     if (!editParam || !items.length) return;
     if (handledEditRef.current === editParam) return;
@@ -51,6 +59,19 @@ export function StackPage() {
     // Clear query so back/refresh doesn't re-open unexpectedly
     router.replace('/(tabs)/stack' as Href);
   }, [editParam, items, router]);
+
+  // Success toast after confirm schedule step (no forced edit sheet).
+  useEffect(() => {
+    if (!toastParam) return;
+    if (handledToastRef.current === toastParam) return;
+    handledToastRef.current = toastParam;
+    if (toastParam === 'swap') {
+      setToastMsg(ko.stack.swapSuccess);
+    } else {
+      setToastMsg(ko.stack.addSuccessWithAlarm);
+    }
+    router.replace('/(tabs)/stack' as Href);
+  }, [toastParam, router]);
 
   const onStartSwap = useCallback(() => {
     router.push('/(tabs)/search' as Href);
@@ -100,6 +121,19 @@ export function StackPage() {
           permission={permission}
           onRequest={() => void ensurePermissionAndSync()}
         />
+
+        {toastMsg ? (
+          <View
+            style={[styles.toast, { borderColor: palette.border, backgroundColor: palette.card }]}
+            lightColor={palette.card}
+            darkColor={palette.card}
+          >
+            <Text style={[styles.toastText, { color: palette.tint }]}>{toastMsg}</Text>
+            <Pressable onPress={() => setToastMsg(null)} hitSlop={8}>
+              <Text style={{ fontWeight: '600', color: palette.muted }}>{ko.common.close}</Text>
+            </Pressable>
+          </View>
+        ) : null}
 
         {items.length === 0 ? (
           <View
@@ -194,6 +228,22 @@ const styles = StyleSheet.create({
     lineHeight: 18,
     marginTop: 4,
     marginBottom: 12,
+  },
+  toast: {
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    marginBottom: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  toastText: {
+    flex: 1,
+    fontSize: 13,
+    fontWeight: '600',
+    lineHeight: 18,
   },
   emptyCard: {
     borderWidth: 1,

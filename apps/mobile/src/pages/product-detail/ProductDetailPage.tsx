@@ -324,13 +324,15 @@ export function ProductDetailPage({ productId, highlightIssueId }: Props) {
           setConfirmOpen(false);
           setSwapActive(Boolean(peekSwapIntent()));
         }}
-        onSuccess={({ mode, stackItemId }) => {
+        onSuccess={({ mode }) => {
           setSuccessMsg(
             mode === 'swap' ? ko.stack.swapSuccess : ko.stack.addSuccessWithAlarm,
           );
           setSwapActive(Boolean(peekSwapIntent()));
-          // Phone E2E: land on stack with edit sheet open for schedule/alarms.
-          router.replace(`/(tabs)/stack?edit=${stackItemId}` as Href);
+          // KD-S21: schedule already set on confirm step 2 — stack tab + toast, no forced ?edit=
+          router.replace(
+            `/(tabs)/stack?toast=${mode === 'swap' ? 'swap' : 'add'}` as Href,
+          );
         }}
       />
     </>

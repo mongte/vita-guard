@@ -18,7 +18,11 @@
 
 ## Scheduling (`schedule_times` × `schedule_days`)
 
-- [ ] Default add schedules ~09:00 all days
+- [ ] Default add (no catalog frequency) schedules ~09:00 all days
+- [ ] Confirm step 2: multi-select prefilled from catalog (`1일 2회` 등) → multi times on `user_stack_items`
+- [ ] Confirm “알람 끄기” → `schedule_times=[]` (not coerced to 09:00) · no local dose IDs
+- [ ] Swap path: step 2 picker shown; new row has chosen times (re-parsed from new product)
+- [ ] Post-add: stack tab + toast · **no** forced `?edit=` sheet (open edit manually if needed)
 - [ ] Edit times (e.g. `09:00, 21:00`) → pending IDs `dose:{stackItemId}:{weekday}:{HHMM}` (or rolling `:dN` suffix)
 - [ ] Edit days (weekdays only) → weekend does not fire
 - [ ] Two stack items × 3 times each → both product names in notification body
@@ -41,10 +45,12 @@
 
 ## Model A check-in
 
+- [ ] Confirm copy visible: multi alarms / one check-in per day
 - [ ] Taken / skip / undo on Home and Stack rows
-- [ ] One row per item per local day (second taken updates, no multi-dose count)
+- [ ] One row per item per local day (second taken updates, no multi-dose count) even with multi `schedule_times`
 - [ ] Off-schedule day (not in `schedule_days`) → check-in still available; no alarms that day
 - [ ] Undo deletes intake for that day
+- [ ] Suppress not shown on confirm (always off); edit sheet can still enable
 
 ## Offline LWW
 

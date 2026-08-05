@@ -78,10 +78,19 @@ export type AddToStackInput = {
   doseLabel?: string | null;
   notes?: string | null;
   watchEnabled?: boolean;
-  /** HH:MM or HH:MM:SS — defaults to DEFAULT_SCHEDULE_TIMES */
+  /**
+   * Explicit times (HH:MM or HH:MM:SS).
+   * Omitted/empty without `alarmsDisabled` → DEFAULT_SCHEDULE_TIMES (KD-S13).
+   * With `alarmsDisabled: true` → persisted as [].
+   */
   scheduleTimes?: string[];
-  /** 0=Sun … 6=Sat — defaults to all days */
+  /** 0=Sun … 6=Sat — defaults to all days (empty when alarmsDisabled) */
   scheduleDays?: number[];
+  /**
+   * When true, persist schedule_times=[] (and empty days).
+   * Must not fall back to DEFAULT_SCHEDULE_TIMES (KD-S13).
+   */
+  alarmsDisabled?: boolean;
   suppressAlarmsWithinInterval?: boolean;
 };
 
@@ -105,4 +114,12 @@ export type SwapStackProductInput = {
   startedAt?: string | null;
   minIntervalHours?: number | null;
   intervalGuidanceText?: string | null;
+  /** Same write contract as AddToStackInput (KD-S14) */
+  scheduleTimes?: string[];
+  scheduleDays?: number[];
+  alarmsDisabled?: boolean;
+  suppressAlarmsWithinInterval?: boolean;
+  doseLabel?: string | null;
+  notes?: string | null;
+  watchEnabled?: boolean;
 };

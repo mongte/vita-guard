@@ -130,8 +130,9 @@ export const ko = {
     intakeNone: '미기록',
     loadFailed: '스택을 불러오지 못했습니다.',
     addSuccess: '스택에 추가했습니다. 알람 일정을 확인해 주세요.',
-    addSuccessWithAlarm: '스택에 추가했습니다. 기본 알람(매일 09:00)이 설정됩니다. 알림 권한을 허용해 주세요.',
-    swapSuccess: '제품을 교체했습니다.',
+    addSuccessWithAlarm:
+      '스택에 추가했습니다. 선택한 알람이 설정됩니다. 알림 권한을 허용해 주세요.',
+    swapSuccess: '제품을 교체했습니다. 새 제품 알람이 적용됩니다.',
     addFailed: '스택 추가에 실패했습니다. 잠시 후 다시 시도해 주세요.',
     saveFailed: '저장에 실패했습니다. 잠시 후 다시 시도해 주세요.',
     swapFailed: '제품 교체에 실패했습니다.',
@@ -354,10 +355,19 @@ export const ko = {
     reportNo: '품목제조신고번호',
     doseSection: '카탈로그 섭취 안내',
     alarmSection: '알람 (추가 시 기본값)',
+    /** Step 2 — multi-dose schedule (B.2 / KD-S20) */
+    scheduleStepTitle: '알람 설정',
+    scheduleStepSubtitle:
+      '카탈로그 안내를 바탕으로 시각을 미리 채웠어요. 원하는 대로 수정한 뒤 저장하세요.',
+    nextSchedule: '다음: 알람 설정',
+    backToIdentity: '이전',
+    /** Model A: multi alarms, one check-in per day (KD-S16) */
+    multiAlarmModelANote:
+      '알림은 여러 번 울릴 수 있어요. 오늘 체크인은 한 번이에요.',
     notAvailable: '정보 없음',
     confirm: '이 제품이 맞아요',
-    confirmAdd: '확인 후 스택에 추가',
-    confirmSwap: '확인 후 교체',
+    confirmAdd: '추가 완료',
+    confirmSwap: '교체 완료',
     missingProductId: '제품 식별자가 없습니다.',
     stackAddLater: '스택 저장은 곧 제공됩니다. 지금은 확인 화면만 지원합니다.',
   },
@@ -452,6 +462,7 @@ alarmsTitle: '복용 알람',
     retry: '다시 시도',
     cancel: '취소',
     back: '뒤로',
+    close: '닫기',
   },
 } as const;
 

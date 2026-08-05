@@ -129,3 +129,25 @@ export const trustFunnel = {
   confirmedOpened: () => emit('trust_confirmed_opened'),
   possibleOpened: () => emit('trust_possible_opened'),
 } as const;
+
+// ── Alarm schedule funnel (confirm two-step / multi-dose) ─────
+// No product names; product_id ok if needed later.
+
+export type AlarmDefaultsSource = 'structured' | 'heuristic' | 'fallback_0900';
+
+export const alarmFunnel = {
+  defaultsParsed: (p: {
+    source: AlarmDefaultsSource;
+    times_count: number;
+    frequency_n?: number | null;
+  }) => emit('alarm_defaults_parsed', p),
+  scheduleConfirmed: (p: {
+    times_count: number;
+    days_count: number;
+    alarms_disabled: boolean;
+    mode: 'add' | 'swap';
+  }) => emit('alarm_schedule_confirmed', p),
+  clashAck: () => emit('alarm_interval_clash_ack'),
+  softCapWarning: (p: { projected_weekly: number }) =>
+    emit('alarm_soft_cap_warning', p),
+} as const;
