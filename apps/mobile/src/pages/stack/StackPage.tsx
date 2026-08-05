@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -37,7 +37,7 @@ export function StackPage() {
   const editParam = Array.isArray(params.edit) ? params.edit[0] : params.edit;
   const handledEditRef = useRef<string | null>(null);
 
-  const items = data ?? [];
+  const items = useMemo(() => data ?? [], [data]);
 
   // Open edit sheet when arriving from product confirm (scan → detail → add).
   useEffect(() => {
