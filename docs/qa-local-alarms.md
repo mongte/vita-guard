@@ -55,20 +55,24 @@ These assert `reconcileDoseAlarms` mode and OS pending IDs — independent of pi
 
 **How projection works:** `AlarmSchedulePicker` uses  
 `projected_weekly = weeklySlotEstimate ?? (times × days × stackItemCount)` with default `stackItemCount = 1`.  
-Single-item max is **6×7 = 42 < 56**, so the warning **never** fires unless a parent passes multi-item pressure.
+With `stackItemCount === 1` (empty stack on add, or cache miss), max projection is **6×7 = 42 < 56** — warning never fires.  
+As soon as existing stack **N ≥ 1** on **add**, count becomes **N+1 ≥ 2** and 6×7×2 = **84 > 56** (warning can fire).
 
 **Confirm wiring (this branch):** `ConfirmProductSheet` passes `stackItemCount` from `useMyStackToday()`:
 
-| Mode | `stackItemCount` |
-|------|------------------|
-| **add** | `existing.length + 1` (post-write size) |
-| **swap** | `existing.length` (row replaced) |
-| cache empty / signed-out query disabled | falls back to **1** (no warning) |
+| Existing N | Mode | `stackItemCount` | Max 6×7 | Warn at 6×7? |
+|------------|------|------------------|---------|--------------|
+| 0 (empty) | add | 1 | 42 | no |
+| 1 | add | **2** | **84** | **yes** |
+| 2 | add | 3 | 126 | yes |
+| N | swap | N | 6×7×N | yes if N≥2 (or fewer times if N large) |
+| cache empty / signed-out | — | **1** | 42 | no |
 
 Rough estimate only (multiplies **this** picker’s times×days by stack size; not exact Σ over items). Edit free-text sheet does **not** host the picker yet (PR-S4).
 
-- [ ] **Empty / 1-item stack, add:** even 6 times × 7 days → **no** soft-cap warning (42 ≤ 56)
-- [ ] **Multi-item dogfood:** stack already has ≥2 active items → open confirm add → choose times×days so `times × days × (N+1) > 56` (e.g. N=2 → 3×7×3=63) → Korean soft-cap warning copy visible
+- [ ] **Empty stack, add (count=1):** even 6 times × 7 days → **no** soft-cap warning (42 ≤ 56)
+- [ ] **Existing N=1, add (count=2):** choose times×days so product > 56 (e.g. 5×7×2=70 or 6×7×2=84) → Korean soft-cap warning copy visible
+- [ ] **Existing N≥2, add (count=N+1):** e.g. N=2 → 3×7×3=63 → warning visible
 - [ ] Soft-cap warning is **advisory only** — save still succeeds; does not block multi-dose selection
 - [ ] “알람 끄기” while over projection → soft-cap warning hidden
 - [ ] Rising edge: `alarm_soft_cap_warning` once when projection crosses above 56; `projected_weekly` matches UI (see funnel section)
@@ -135,8 +139,8 @@ Verify in `__DEV__` analytics console (or wired provider).
 - [ ] Alarms disabled path → `alarm_schedule_confirmed` with `alarms_disabled: true` (and `times_count` 0)
 - [ ] Swap confirm → `mode: 'swap'`
 - [ ] Clash ack path → `alarm_interval_clash_ack` once on save (not only on first warn)
-- [ ] Soft-cap multi-item path (stack N such that times×days×count > 56 on Confirm step 2) → `alarm_soft_cap_warning` **once per rising edge**; `projected_weekly` matches UI estimate
-- [ ] Single-item / empty stack → **no** `alarm_soft_cap_warning` even at 6×7 (42)
+- [ ] Soft-cap path on Confirm step 2 when `times × days × stackItemCount > 56` (e.g. existing N=1 add → count=2, 5×7×2=70) → `alarm_soft_cap_warning` **once per rising edge**; `projected_weekly` matches UI estimate
+- [ ] **Empty stack only (count=1)** → **no** `alarm_soft_cap_warning` even at 6×7 (42); do **not** treat existing 1-item stack the same (add uses count=2)
 
 ## Negative / copy
 
