@@ -1,3 +1,8 @@
+export {
+  MAX_SCHEDULE_TIMES,
+  parseDoseScheduleDefaults,
+  type ParsedScheduleDefault,
+} from './catalog-schedule-defaults';
 export { DoseAlarmProvider, useDoseAlarmSync } from './dose-alarm-context';
 export { findIntervalClashes, suppressUntil, type IntervalClash } from './interval-guard';
 export {
