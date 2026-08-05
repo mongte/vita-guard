@@ -58,12 +58,19 @@ CameraView onBarcodeScanned
 
 1. **스캔** 탭 → 카메라 권한 허용 → 바코드 정렬  
 2. 매칭 성공 → **제품 상세** (1일 섭취량·섭취 방법·기능성·원료)  
-3. **내 스택에 추가 (확인)** → 확인 시트에 섭취 안내 + **기본 알람 매일 09:00** 표시  
-4. 확인 → **스택 탭**으로 이동 + **알람·섭취 일정 확인** 시트 자동 오픈  
-5. 알림 권한 배너에서 **허용** (로컬 dose 알람)  
-6. 시각/요일 수정 후 **저장**  
-7. 홈/스택에서 체크인 가능  
-8. 설정 또는 OS 알림 목록에 로컬 스케줄 반영 여부 확인 (매일 09:00 등)
+3. **내 스택에 추가 (확인)** → **Step 1** 제품 확인 (identity + 섭취 안내)  
+4. **다음: 알람 설정** → **Step 2** AlarmSchedulePicker (카탈로그 기반 프리필; 다회차 가능)  
+5. 시각/요일 조정 또는 기본 유지 후 **추가 완료**  
+6. **스택 탭** + 성공 토스트 (강제 편집 시트 없음 — 항목 탭으로 수동 편집)  
+7. 알림 권한 배너에서 **허용** (로컬 dose 알람)  
+8. 홈/스택에서 체크인 가능 (Model A: 하루 1회)  
+9. 설정 또는 OS 알림 목록에 로컬 스케줄 반영 여부 확인 (프리필 시각 등)
+
+### 다회차 / 알람 끄기
+
+- 카탈로그 `1일 2회` 제품: Step 2에 2개 시각 프리체크 → 저장 후 스택 행 `schedule_times` 2개  
+- “알람 끄기” 토글 후 저장 → `schedule_times=[]` · 로컬 dose 알림 없음  
+- 교체(swap): Step 2 동일 표시 · 새 제품 파서 기본값 (이전 시각 자동 유지 없음)
 
 ## Miss path
 
@@ -78,12 +85,14 @@ CameraView onBarcodeScanned
 | not_authenticated | OTP 로그인 |
 | 바코드 miss | seed `--apply`, 바코드 정규화(숫자만) |
 | 알람 안 울림 | 알림 권한, schedule_times 비어 있지 않은지, OS 절전 |
-| 확인 후 시트 안 열림 | `stack?edit=` 딥링크, 스택 refetch 후 item 존재 |
+| 확인 후 편집 시트 안 열림 | **정상 (PR-S3)** — 스케줄은 confirm Step 2에서 저장. 수동으로 스택 항목 탭 |
+| 토스트 안 보임 | `stack?toast=add|add_quiet|swap|swap_quiet` · consecutive add resets after query clear |
+| 알람 끄기 후 토스트 | `add_quiet` / `swap_quiet` — 알람 약속 문구 없음 |
 
 ## 관련 코드
 
 - `features/scan-barcode` → `pages/scan`
-- `pages/product-detail` + `product-confirm`
-- `entities/stack` `DEFAULT_SCHEDULE_TIMES = 09:00:00`
-- `features/dose-alarms` 로컬 스케줄
-- `pages/stack` `?edit=` post-add
+- `pages/product-detail` + `product-confirm` (two-step)
+- `entities/stack` write contract (`alarmsDisabled` → `[]`; omit → defaults)
+- `features/dose-alarms` parser + AlarmSchedulePicker + 로컬 스케줄
+- `pages/stack` `?toast=` post-add · optional `?edit=`

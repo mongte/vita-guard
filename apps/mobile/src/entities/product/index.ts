@@ -39,6 +39,12 @@ export {
 } from './schemas';
 export {
   resolveProductEdu,
+  resolveProductDetailEnrichment,
+  composeProductNarrative,
+  filterEduCardsAgainstHero,
+  resolveConsumerSegments,
   INGREDIENT_EDU_DISCLAIMER_KO,
   type EduCard,
+  type ConsumerSegment,
+  type ProductNarrative,
 } from './ingredient-edu';

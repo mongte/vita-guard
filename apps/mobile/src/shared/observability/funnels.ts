@@ -129,3 +129,39 @@ export const trustFunnel = {
   confirmedOpened: () => emit('trust_confirmed_opened'),
   possibleOpened: () => emit('trust_possible_opened'),
 } as const;
+
+// ── Alarm schedule funnel (confirm two-step / multi-dose) ─────
+// No product names; product_id ok if needed later.
+// QA: docs/qa-local-alarms.md — soft-cap multi-item, rolling :dN, Model A.
+// Events: alarm_defaults_parsed | alarm_schedule_confirmed |
+//         alarm_interval_clash_ack | alarm_soft_cap_warning (KD-S17 rising edge).
+
+export type AlarmDefaultsSource = 'structured' | 'heuristic' | 'fallback_0900';
+
+export const alarmFunnel = {
+  /**
+   * Catalog/parser defaults prefilled when Confirm sheet opens (or product changes).
+   * Fires in the open/prefill effect (step resets to 1); step 2 reuses the same state.
+   */
+  defaultsParsed: (p: {
+    source: AlarmDefaultsSource;
+    times_count: number;
+    frequency_n?: number | null;
+  }) => emit('alarm_defaults_parsed', p),
+  /** Add/swap schedule write committed (including alarms_disabled). */
+  scheduleConfirmed: (p: {
+    times_count: number;
+    days_count: number;
+    alarms_disabled: boolean;
+    mode: 'add' | 'swap';
+  }) => emit('alarm_schedule_confirmed', p),
+  /** User acknowledged interval clash and saved anyway. */
+  clashAck: () => emit('alarm_interval_clash_ack'),
+  /**
+   * Projected weekly slots (times × days × stackItemCount) exceeded IOS_PENDING_SOFT_CAP (56).
+   * Emit once per rising edge in AlarmSchedulePicker — advisory only; schedule may use rolling7.
+   * Confirm passes post-write stack size via stackItemCount (add N+1, swap N). Without it, max is 6×7=42.
+   */
+  softCapWarning: (p: { projected_weekly: number }) =>
+    emit('alarm_soft_cap_warning', p),
+} as const;
