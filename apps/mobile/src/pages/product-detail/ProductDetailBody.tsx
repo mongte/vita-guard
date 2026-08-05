@@ -49,8 +49,9 @@ export type ProductDetailBodyProps = {
 
 /**
  * Full detail scroll body (current product detail IA).
+ * Identity header (name / translation / manufacturer) lives on page chrome
+ * with ProductViewSegment — not duplicated here.
  * Thin banner before hero (KD-V17). Sticky CTA lives on page chrome, not here.
- * PR-V2a extract — behavior parity with pre-split monolith.
  */
 export function ProductDetailBody({
   product: p,
@@ -70,31 +71,9 @@ export function ProductDetailBody({
   successMsg,
   palette,
 }: ProductDetailBodyProps) {
-  const translationPending =
-    p.translation_status === 'pending' || p.translation_status === 'partial';
-
   return (
     <>
-      <Text style={styles.name}>{p.name}</Text>
-      {translationPending ? (
-        <Text style={[styles.translationChip, { color: palette.muted }]}>
-          {p.translation_status === 'partial'
-            ? ko.product.translationPartial
-            : ko.product.translationPending}
-        </Text>
-      ) : null}
-      {p.name_original?.trim() && p.name_original.trim() !== p.name.trim() ? (
-        <Text style={[styles.nameOriginal, { color: palette.muted }]}>
-          {ko.product.nameOriginal}: {p.name_original}
-        </Text>
-      ) : null}
-      <Text style={[styles.manufacturer, { color: palette.muted }]}>
-        {p.manufacturer_name?.trim() ||
-          p.brand_name?.trim() ||
-          ko.search.unknownManufacturer}
-      </Text>
-
-      {/* KD-V17: thin banner before hero (both modes; segment deferred) */}
+      {/* KD-V17: thin banner before hero (both modes) */}
       {isThin ? (
         <View
           style={[styles.thinBanner, { borderColor: palette.border, backgroundColor: palette.card }]}
@@ -248,16 +227,6 @@ export function ProductDetailBody({
 }
 
 const styles = StyleSheet.create({
-  translationChip: {
-    fontSize: 12,
-    fontWeight: '600',
-    marginTop: 4,
-  },
-  nameOriginal: {
-    fontSize: 12,
-    lineHeight: 16,
-    marginTop: 4,
-  },
   thinBanner: {
     borderWidth: 1,
     borderRadius: 12,
@@ -299,14 +268,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 16,
     marginTop: 4,
-  },
-  name: {
-    fontSize: 22,
-    fontWeight: '700',
-  },
-  manufacturer: {
-    fontSize: 14,
-    marginTop: -8,
   },
   empty: {
     fontSize: 13,

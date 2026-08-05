@@ -23,6 +23,8 @@ import { Text, View } from '@/shared/ui/Themed';
 import { useColorScheme } from '@/shared/ui/useColorScheme';
 
 import { ProductDetailBody } from './ProductDetailBody';
+import { ProductSummaryBody } from './ProductSummaryBody';
+import { ProductViewSegment } from './ProductViewSegment';
 
 type Props = {
   productId: string;
@@ -35,12 +37,11 @@ type Props = {
 };
 
 /**
- * Product card: identity, dose/timing, claims, ingredients, Trust tiers.
- * Confirm sheet → insert user_stack_items (or swap) with started_at + interval (PR6).
+ * Product card: identity chrome + 요약|상세 dual body + sticky CTA.
+ * Confirm sheet → insert user_stack_items (or swap) with started_at + interval.
  *
- * PR-V1: sticky CTA footer + view-mode plumbing (segment UI deferred to PR-V2).
- * PR-V2a: scroll body extracted to ProductDetailBody + sections/* (parity only).
- * Mode changes (PR-V2): call setViewMode → router.setParams({ view }) → re-resolve.
+ * PR-V2b: ProductViewSegment + ProductSummaryBody (dual presentation).
+ * Mode changes: setViewMode → router.setParams({ view }) → re-resolve + scroll reset.
  */
 export function ProductDetailPage({
   productId,
@@ -57,13 +58,12 @@ export function ProductDetailPage({
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [swapActive, setSwapActive] = useState(() => Boolean(peekSwapIntent()));
 
-  // Derived from route; PR-V2 segment uses setViewMode → setParams → re-render.
   const viewMode = resolveInitialView({
     viewParam,
     issueId: highlightIssueId,
   });
 
-  /** URL-backed mode switch (plumbing for ProductViewSegment in PR-V2). */
+  /** URL-backed mode switch for ProductViewSegment. */
   const setViewMode = useCallback(
     (next: ProductViewMode) => {
       router.setParams({ view: next });
@@ -74,7 +74,6 @@ export function ProductDetailPage({
   const scrollRef = useRef<ScrollView>(null);
 
   // KD-V14: reset scroll on mode/product change (ScrollView key remounts too).
-  // setViewMode is intentional plumbing for PR-V2 segment (setParams); listed so it stays live.
   useEffect(() => {
     scrollRef.current?.scrollTo({ y: 0, animated: false });
   }, [viewMode, productId, setViewMode]);
@@ -149,6 +148,10 @@ export function ProductDetailPage({
       functionalClaims.length === 0);
 
   const footerPadBottom = Math.max(insets.bottom, 12);
+  const translationPending =
+    p.translation_status === 'pending' || p.translation_status === 'partial';
+  const confirmed = data.active_issues_confirmed;
+  const possible = data.active_issues_possible;
 
   return (
     <View style={styles.root} lightColor="transparent" darkColor="transparent">
@@ -158,24 +161,70 @@ export function ProductDetailPage({
         style={styles.scrollFlex}
         contentContainerStyle={[styles.scroll, { paddingBottom: 24 }]}
       >
-        <ProductDetailBody
-          product={p}
-          ingredients={data.ingredients}
-          claims={data.claims}
-          dataSources={data.data_sources ?? []}
-          confirmed={data.active_issues_confirmed}
-          possible={data.active_issues_possible}
-          segments={segments}
-          narrative={narrative}
-          productTypes={productTypes}
-          eduCards={eduCards}
-          functionalClaims={functionalClaims}
-          isThin={isThin}
-          isOverseas={isOverseas}
-          highlightIssueId={highlightIssueId}
-          successMsg={successMsg}
+        {/* Always-visible identity header (both modes) */}
+        <Text style={styles.name}>{p.name}</Text>
+        {translationPending ? (
+          <Text style={[styles.translationChip, { color: palette.muted }]}>
+            {p.translation_status === 'partial'
+              ? ko.product.translationPartial
+              : ko.product.translationPending}
+          </Text>
+        ) : null}
+        {p.name_original?.trim() && p.name_original.trim() !== p.name.trim() ? (
+          <Text style={[styles.nameOriginal, { color: palette.muted }]}>
+            {ko.product.nameOriginal}: {p.name_original}
+          </Text>
+        ) : null}
+        <Text style={[styles.manufacturer, { color: palette.muted }]}>
+          {p.manufacturer_name?.trim() ||
+            p.brand_name?.trim() ||
+            ko.search.unknownManufacturer}
+        </Text>
+
+        {/* KD-V2: segment visible now that dual body ships */}
+        <ProductViewSegment
+          value={viewMode}
+          onChange={setViewMode}
           palette={palette}
         />
+
+        {viewMode === 'summary' ? (
+          <ProductSummaryBody
+            product={p}
+            ingredients={data.ingredients}
+            claims={data.claims}
+            dataSources={data.data_sources ?? []}
+            confirmed={confirmed}
+            possible={possible}
+            segments={segments}
+            narrative={narrative}
+            functionalClaims={functionalClaims}
+            isThin={isThin}
+            isOverseas={isOverseas}
+            highlightIssueId={highlightIssueId}
+            palette={palette}
+            onOpenDetail={() => setViewMode('detail')}
+          />
+        ) : (
+          <ProductDetailBody
+            product={p}
+            ingredients={data.ingredients}
+            claims={data.claims}
+            dataSources={data.data_sources ?? []}
+            confirmed={confirmed}
+            possible={possible}
+            segments={segments}
+            narrative={narrative}
+            productTypes={productTypes}
+            eduCards={eduCards}
+            functionalClaims={functionalClaims}
+            isThin={isThin}
+            isOverseas={isOverseas}
+            highlightIssueId={highlightIssueId}
+            successMsg={successMsg}
+            palette={palette}
+          />
+        )}
       </ScrollView>
 
       {/* Sticky page footer CTA + legal (KD-V9); safe-area for home indicator */}
@@ -279,6 +328,24 @@ const styles = StyleSheet.create({
   scroll: {
     padding: 20,
     gap: 16,
+  },
+  name: {
+    fontSize: 22,
+    fontWeight: '700',
+  },
+  translationChip: {
+    fontSize: 12,
+    fontWeight: '600',
+    marginTop: 4,
+  },
+  nameOriginal: {
+    fontSize: 12,
+    lineHeight: 16,
+    marginTop: 4,
+  },
+  manufacturer: {
+    fontSize: 14,
+    marginTop: -8,
   },
   stickyFooter: {
     borderTopWidth: StyleSheet.hairlineWidth,
