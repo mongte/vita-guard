@@ -2,7 +2,7 @@
 title: 키-결정-KD
 tags: [architecture, decisions]
 status: active
-updated: 2026-08-04
+updated: 2026-08-05
 ---
 
 # 키-결정-KD
@@ -44,5 +44,4 @@ updated: 2026-08-04
 | KD31 | Trust store copy | Narrow: “공표 모니터링 + 가능 매칭 안내” |
 
 ## 관련
-- [[제품-개요]] · [[카탈로그-매칭]] · [[Trust-Watch]] · [[보안-RLS]] · [[인덱스 (MOC)]]
-- 원본: `raw/docs/design.md` Key Decisions
+- [[제품-개요]] · [[카탈로그-매칭]] · [[Trust-Watch]] · [[보안-RLS]] · [[설계-대안-OQ]] · [[인덱스 (MOC)]]

@@ -2,12 +2,13 @@
 title: 인덱스 (MOC)
 tags: [moc, index]
 status: active
-updated: 2026-08-04
+updated: 2026-08-05
 ---
 
 # 인덱스 (MOC)
 
-> Vita Guard LLM Wiki 시작점. 관련 노트만 따라 읽고, `raw/` 전체·`docs/design.md` 전체를 매번 읽지 않는다.
+> Vita Guard LLM Wiki 시작점. 관련 노트만 따라 읽고, `raw/` 전체를 매번 읽지 않는다.  
+> **설계 SoT = wiki + `supabase/migrations` + 코드.** 구 `docs/design.md`는 폐기(2026-08-05).
 
 ## 질문에 답하기 전
 1. `../graphify-out/GRAPH_REPORT.md` (있으면)
@@ -18,6 +19,8 @@ updated: 2026-08-04
 - [[제품-개요]] — 두 축(My Stack / Trust Watch), Goals·Non-Goals, 법적 포지션
 - [[키-결정-KD]] — KD1–KD31 요약
 - [[Phase0-MFDS]] — 카탈로그 게이트, counsel open, fixtures
+- [[설계-대안-OQ]] — 기각 대안, Open Questions, DoD, dual-track
+- [[PR-계획-이력]] — PR0–PR10d 의존성·마일스톤 (이력)
 
 ## 아키텍처·모노레포
 - [[아키텍처-개요]] — DB-first, Client↔Supabase↔MFDS
@@ -49,5 +52,5 @@ updated: 2026-08-04
 
 ## 원본 (raw, 수정 금지)
 - `raw/README.md`
-- `raw/docs/design.md` — 전체 설계 (2225줄; wiki 우선)
-- `raw/docs/ops/*`, `raw/docs/legal/*`, `raw/docs/phase0-*`
+- `raw/docs/ops/*`, `raw/docs/legal/*`, `raw/docs/phase0-*`, QA/perf 등
+- 주제별 상세 설계(유지): repo `docs/design-catalog-resolve-cascade.md`, `docs/design-catalog-ko-localization.md`

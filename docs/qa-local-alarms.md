@@ -1,7 +1,7 @@
 # QA checklist — Local dose alarms + Model A check-in (PR7)
 
 **Target:** EAS dev/production build (not Expo Go alone for exact-alarm / channel behavior).  
-**Contract:** design.md — Local notification reliability, KD26 device wall clock, KD30 interval, Model A.
+**Contract:** wiki [[알람-체크인]] · [[키-결정-KD]] — Local notification reliability, KD26 device wall clock, KD30 interval, Model A.
 
 ## Devices
 

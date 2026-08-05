@@ -6,7 +6,7 @@
 | **Date** | 2026-08-03 |
 | **Supabase** | `fxmxhcyfkokagplitdgi` |
 | **Scope** | Terms checklist, field map, stable IDs, issue join keys, `report_no` cardinality, rate limits, Trust coverage metrics, exit criteria |
-| **Related** | `docs/design.md` Phase 0 gate · KD23–25 · KD31 · G2/G5 |
+| **Related** | wiki [[Phase0-MFDS]] · [[키-결정-KD]] KD23–25 · KD31 · G2/G5 |
 | **Fixtures** | `scripts/fixtures/` (synthetic / masked shapes for adapter + seed scripts) |
 | **Counsel** | `docs/phase0-counsel-checklist.md` |
 

@@ -1,7 +1,7 @@
 # QA checklist — Trust remote push (PR9)
 
 **Target:** EAS dev/production build (not Expo Go alone).  
-**Contract:** design.md — Push strategy, outbox claim/lease, Confirmed-only, `watch_enabled`.
+**Contract:** wiki [[Trust-Watch]] · [[Ops-푸시-EAS]] — Push strategy, outbox claim/lease, Confirmed-only, `watch_enabled`.
 
 See also: [ops/eas-push.md](./ops/eas-push.md).
 

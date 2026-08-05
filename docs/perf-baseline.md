@@ -53,6 +53,6 @@ _None yet._
 
 ## Related
 
-- `docs/design.md` — Performance targets, M2 perf gate
+- wiki [[아키텍처-개요]] · [[설계-대안-OQ]] — Performance targets, M2 perf gate
 - `scripts/seed-catalog.ts` — fixture / bulk seed
 - Indexes: `products_barcode_uidx`, `products_name_normalized_idx`, trgm GIN, `search_tsv` GIN (PR2a)

@@ -1,6 +1,6 @@
 # RPC match exclusive branches + Trust + grants (PR2c)
 
-Normative behavior from `docs/design.md` Canonical RPCs / Matching pipeline.
+Normative behavior from wiki [[RPC-API]] · [[카탈로그-매칭]] (exclusive match pipeline).
 
 | RPC | Owner | EXECUTE | Rate limit |
 |-----|-------|---------|------------|

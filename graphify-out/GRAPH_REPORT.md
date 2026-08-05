@@ -4,12 +4,13 @@
 - cluster-only mode — file stats not available
 
 ## Summary
-- 41 nodes · 106 edges · 5 communities
+- Note (2026-08-05): `raw/docs/design.md` retired; content in wiki `설계-대안-OQ` / `PR-계획-이력`.
+- 42 nodes · 113 edges · 5 communities
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `1aa1b754`
+- Built from commit: `92ed6e73`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -63,7 +64,7 @@ Nodes (9): raw:raw/docs/ops/app_config.md, Feature-Flags, RPC-API, 인증-Auth, 
 
 ### Community 3 - "Community 3"
 Cohesion: 0.54
-Nodes (8): raw:raw/docs/legal/README.md, raw:raw/README.md, raw:raw/docs/design.md, 키-결정-KD, 인덱스 (MOC), 제품-개요, 모노레포-구조, 아키텍처-개요
+Nodes (9+): raw:raw/README.md, 키-결정-KD, 인덱스 (MOC), 제품-개요, 모노레포-구조, 아키텍처-개요, 설계-대안-OQ, PR-계획-이력, …
 
 ### Community 4 - "Community 4"
 Cohesion: 0.50

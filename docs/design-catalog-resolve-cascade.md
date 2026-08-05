@@ -272,7 +272,7 @@ Client: if live resolve OFF, step 3 skipped → miss UI.
 
 ## 12. Relation to existing design
 
-Extends `docs/design.md` Feature 1 step 1 and wiki [[카탈로그-매칭]]:
+Extends wiki [[카탈로그-매칭]] (scan cascade step 1+):
 
 ```text
 barcode path := offline_json → match_products → catalog-resolve → miss
