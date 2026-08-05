@@ -37,10 +37,14 @@ def find_env_file() -> Optional[Path]:
             if p in seen:
                 continue
             seen.add(p)
-            for rel in ("apps/mobile/.env", "mobile/.env", ".env"):
+            # Prefer scripts / repo root. Never load apps/mobile (no product secrets).
+            for rel in ("scripts/.env", ".env"):
                 env = p / rel
-                if env.is_file():
-                    return env
+                if not env.is_file():
+                    continue
+                if env.parent.name == "mobile":
+                    continue
+                return env
             if len(seen) > 40:
                 break
     return None

@@ -40,17 +40,18 @@ Vita Guard: **국내 MFDS miss / OFF thin** 시 **미국 라벨 성분·용량·
 ## 환경
 
 ```bash
-# 선택
+# 선택 (Edge / scripts / 리포 루트 .env)
 DSLD_BASE_URL=https://api.ods.od.nih.gov/dsld
 DSLD_USER_AGENT=VitaGuard/0.1 (dev@example.com)
 # FF
 FF_NIH_DSLD=true   # Edge: false 로 끄기
-# 한도 상향 시 (선택) data.gov API key — 공식 가이드 참고
+# 한도 상향 시 (선택) data.gov API key — **Edge/scripts only, never apps/mobile**
 # DSLD_API_KEY=...
 ```
 
 **기본 키 발급 불필요.** 익명 IP로 사용 가능.  
-한도 상향이 필요하면 data.gov 키 (선택).
+한도 상향이 필요하면 data.gov 키 (선택) — **서버 전용** (`apps/mobile` / `EXPO_PUBLIC_*` 금지).  
+Vita Guard 제품 경로: Edge `catalog-resolve` 등에서만 외부 호출.
 
 ## 호출 규약
 

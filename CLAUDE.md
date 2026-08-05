@@ -28,3 +28,49 @@
 - DSLD: 기본 키 불필요 · **1,000 req/h/IP** (data.gov 키 시 10k/h) · 초과 시 ~1h block · UPC digits `q=` miss 흔함 → 이름/브랜드 search 후 `upcSku` digits 매칭
 - DSLD structure/function 문구 ≠ 식약처 기능성 (`source_system: nih_dsld`)
 - 설계: `docs/design-catalog-resolve-cascade.md` · 위키 `[[카탈로그-resolve-cascade]]`
+
+## Role agents (Phase 1)
+
+Vita Guard role-based multi-agent scaffold. **Wiki-first** (above) before bulk code.
+Design SoT: `docs/design-vita-guard-role-agents.md`. Post-merge smoke: `docs/ops/agent-skills-smoke.md`.
+
+### Skills (6)
+
+| role_id | Skill | Kind | Primary scope |
+|---------|-------|------|----------------|
+| `orchestrator` | `.claude/skills/vita-orchestrator/` | **Parent only** (+ PM breakdown) | Task cards, spawn depth-1 leaves, gates, merge handoffs |
+| `mobile` | `.claude/skills/vita-mobile/` | implementer | `apps/mobile/**` minus exclusive carve-outs |
+| `supabase` | `.claude/skills/vita-supabase/` | implementer | migrations, RLS/RPC host, shared Edge shell, account-delete |
+| `catalog` | `.claude/skills/vita-catalog/` | implementer | catalog-resolve/sync, catalog adapters, i18n, offline bundle |
+| `trust` | `.claude/skills/vita-trust/` | implementer | issues-sync/issue-push, trust adapters, badge/push-register |
+| `habits` | `.claude/skills/vita-habits/` | implementer | dose-alarms, check-in, alarms widget (+ alarm hooks in stack-today per task) |
+
+Shared protocol (not a slash skill): `.claude/skills/_shared/` — wiki-first, hard-constraints, handoff schema, review Status grammar, role-catalog, gates.
+
+Gates (checklists, not Phase-1 skills): G-SEC, G-TRUST, G-LEGAL, G-QA, G-DOCS → `.claude/skills/_shared/gates/`.
+
+### Spawn / harness rules
+
+- **Depth limit 1:** only the **parent (main) session** may spawn subagents / Task leaves.
+- **`vita-orchestrator` is parent-session-only** — never run as a nested leaf expected to fan out.
+- Leaves **must not** call `spawn_subagent` or re-orchestrate.
+- Grok `spawn_subagent` has **no `persona` parameter**. Phase 1 prepends skill/gate text in `prompt`.
+- Domain implement + gate **write** (`review_file`): `general-purpose`. Pre-gate research only: `explore` (no file edits).
+- Templates: `.grok/prompts/parent-spawn-domain.md`, `.grok/prompts/parent-spawn-gate.md`.
+- Grok pointer: `.grok/AGENTS.md`.
+
+### Aliases (prompt convention only)
+
+Harness does **not** natively resolve `@trust` etc. Parent/human expands to skill paths.
+
+| Alias | Resolves to |
+|-------|-------------|
+| `@mobile`, `@expo`, `@fsd` | mobile / vita-mobile |
+| `@backend`, `@supabase`, `@rls` | supabase / vita-supabase |
+| `@catalog`, `@mfds`, `@dsld`, `@off` | catalog / vita-catalog |
+| `@trust`, `@issues`, `@push` | trust / vita-trust |
+| `@habits`, `@alarms`, `@checkin` | habits / vita-habits |
+| `@tl`, `@orchestrator` | orchestrator (parent only) |
+| `@sec`, `@legal`, `@qa`, `@docs` | gates g-sec / g-legal / g-qa / g-docs |
+
+Path ownership matrix: `.claude/skills/_shared/role-catalog.md`.
