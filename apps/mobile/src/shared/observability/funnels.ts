@@ -139,7 +139,10 @@ export const trustFunnel = {
 export type AlarmDefaultsSource = 'structured' | 'heuristic' | 'fallback_0900';
 
 export const alarmFunnel = {
-  /** Catalog/parser defaults applied on confirm step 2. */
+  /**
+   * Catalog/parser defaults prefilled when Confirm sheet opens (or product changes).
+   * Fires in the open/prefill effect (step resets to 1); step 2 reuses the same state.
+   */
   defaultsParsed: (p: {
     source: AlarmDefaultsSource;
     times_count: number;
@@ -155,8 +158,9 @@ export const alarmFunnel = {
   /** User acknowledged interval clash and saved anyway. */
   clashAck: () => emit('alarm_interval_clash_ack'),
   /**
-   * Projected weekly slots (times × days × items) exceeded IOS_PENDING_SOFT_CAP (56).
+   * Projected weekly slots (times × days × stackItemCount) exceeded IOS_PENDING_SOFT_CAP (56).
    * Emit once per rising edge in AlarmSchedulePicker — advisory only; schedule may use rolling7.
+   * Confirm passes post-write stack size via stackItemCount (add N+1, swap N). Without it, max is 6×7=42.
    */
   softCapWarning: (p: { projected_weekly: number }) =>
     emit('alarm_soft_cap_warning', p),

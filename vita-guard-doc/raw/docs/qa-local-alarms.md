@@ -42,13 +42,37 @@ Weekly desired size ≈ `sum over items (times × days)`. Cap constant: `IOS_PEN
 | 3 items × 3 × 7 | 63 | **>56 → rolling7** |
 | 5 items × 2 × 7 | 70 | rolling7 + may truncate to 56 fires |
 
+### Reconcile / pending (always dogfoodable)
+
+These assert `reconcileDoseAlarms` mode and OS pending IDs — independent of picker warning.
+
 - [ ] 1 item × 6 times × 7 days (42) → weekly mode; IDs `dose:{id}:{weekday}:{HHMM}` **without** `:dN`
 - [ ] 3 items × 3 times × 7 days (63) → reconcile `mode: 'rolling7'`; pending IDs end with `:d{offset}`
 - [ ] 5 items × 2 × 7 (70) → rolling7; **scheduled count ≤ 56**; nearer wall-clock fires preferred (slice after sort)
-- [ ] Picker: projected weekly `times × days × stackItemCount` (or `weeklySlotEstimate`) **> 56** → Korean soft-cap warning copy visible
-- [ ] Soft-cap warning is **advisory only** — save still succeeds; does not block multi-dose selection
-- [ ] “알람 끄기” → soft-cap warning hidden (projected slots not counted while disabled)
 - [ ] Deactivate one of several multi-dose items → cancel-by-prefix clears that item’s weekly **and** rolling IDs; other items keep firing
+
+### Picker soft-cap warning + `alarm_soft_cap_warning`
+
+**How projection works:** `AlarmSchedulePicker` uses  
+`projected_weekly = weeklySlotEstimate ?? (times × days × stackItemCount)` with default `stackItemCount = 1`.  
+Single-item max is **6×7 = 42 < 56**, so the warning **never** fires unless a parent passes multi-item pressure.
+
+**Confirm wiring (this branch):** `ConfirmProductSheet` passes `stackItemCount` from `useMyStackToday()`:
+
+| Mode | `stackItemCount` |
+|------|------------------|
+| **add** | `existing.length + 1` (post-write size) |
+| **swap** | `existing.length` (row replaced) |
+| cache empty / signed-out query disabled | falls back to **1** (no warning) |
+
+Rough estimate only (multiplies **this** picker’s times×days by stack size; not exact Σ over items). Edit free-text sheet does **not** host the picker yet (PR-S4).
+
+- [ ] **Empty / 1-item stack, add:** even 6 times × 7 days → **no** soft-cap warning (42 ≤ 56)
+- [ ] **Multi-item dogfood:** stack already has ≥2 active items → open confirm add → choose times×days so `times × days × (N+1) > 56` (e.g. N=2 → 3×7×3=63) → Korean soft-cap warning copy visible
+- [ ] Soft-cap warning is **advisory only** — save still succeeds; does not block multi-dose selection
+- [ ] “알람 끄기” while over projection → soft-cap warning hidden
+- [ ] Rising edge: `alarm_soft_cap_warning` once when projection crosses above 56; `projected_weekly` matches UI (see funnel section)
+- [ ] **Manual / unit only (optional):** mount `AlarmSchedulePicker` with `stackItemCount={3}` or `weeklySlotEstimate={63}` without full stack — same warning path
 
 ## Rolling `:dN` cases
 
@@ -102,16 +126,17 @@ Verify in `__DEV__` analytics console (or wired provider).
 
 | Event | When | Key props |
 |-------|------|-----------|
-| `alarm_defaults_parsed` | Confirm step 2 opens / defaults applied | `source` (`structured` \| `heuristic` \| `fallback_0900`), `times_count`, `frequency_n?` |
-| `alarm_schedule_confirmed` | Add/swap schedule save | `times_count`, `days_count`, `alarms_disabled`, `mode` (`add` \| `swap`) |
-| `alarm_interval_clash_ack` | User saves after clash “이대로 저장” | — |
-| `alarm_soft_cap_warning` | Projected weekly slots > 56 (rising edge) | `projected_weekly` |
+| `alarm_defaults_parsed` | Confirm sheet **open / product change** prefill (`useEffect`; step resets to **1**). Step 2 reuses same defaults — does **not** re-emit on “다음: 알람 설정”. | `source` (`structured` \| `heuristic` \| `fallback_0900`), `times_count`, `frequency_n?` |
+| `alarm_schedule_confirmed` | Add/swap schedule save success | `times_count`, `days_count`, `alarms_disabled`, `mode` (`add` \| `swap`) |
+| `alarm_interval_clash_ack` | User saves after clash “이대로 저장” (after successful write) | — |
+| `alarm_soft_cap_warning` | Picker projected weekly slots **> 56** (rising edge). Requires parent `stackItemCount` / `weeklySlotEstimate` — Confirm wires stack size (see Soft-cap section). | `projected_weekly` |
 
-- [ ] Multi-dose catalog prefill → `alarm_defaults_parsed` with `times_count` ≥ 2 and non-`fallback_0900` when catalog signals multi-dose
+- [ ] Multi-dose catalog prefill → `alarm_defaults_parsed` on sheet open with `times_count` ≥ 2 and non-`fallback_0900` when catalog signals multi-dose (not when entering step 2)
 - [ ] Alarms disabled path → `alarm_schedule_confirmed` with `alarms_disabled: true` (and `times_count` 0)
 - [ ] Swap confirm → `mode: 'swap'`
 - [ ] Clash ack path → `alarm_interval_clash_ack` once on save (not only on first warn)
-- [ ] Soft-cap multi-item path → `alarm_soft_cap_warning` **once per rising edge** (no spam on re-render); `projected_weekly` matches UI estimate
+- [ ] Soft-cap multi-item path (stack N such that times×days×count > 56 on Confirm step 2) → `alarm_soft_cap_warning` **once per rising edge**; `projected_weekly` matches UI estimate
+- [ ] Single-item / empty stack → **no** `alarm_soft_cap_warning` even at 6×7 (42)
 
 ## Negative / copy
 

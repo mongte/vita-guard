@@ -16,6 +16,7 @@ import {
 } from '@/features/dose-alarms';
 import {
   useAddToStack,
+  useMyStackToday,
   useSwapStackProduct,
 } from '@/features/stack-today';
 import {
@@ -99,6 +100,8 @@ export function ConfirmProductSheet({
   const palette = Colors[scheme];
   const addMutation = useAddToStack();
   const swapMutation = useSwapStackProduct();
+  /** Soft-cap estimate (KD-S17): post-write active stack size. Cache miss → 1. */
+  const { data: stackItems } = useMyStackToday();
 
   const [step, setStep] = useState<Step>(1);
   const [error, setError] = useState<string | null>(null);
@@ -154,6 +157,12 @@ export function ConfirmProductSheet({
   const swapIntent = peekSwapIntent();
   const isSwap = Boolean(swapIntent);
   const busy = addMutation.isPending || swapMutation.isPending;
+  // Rough multi-item pressure: times×days×count (picker). Add = N+1, swap = N.
+  const existingStackCount = stackItems?.length ?? 0;
+  const softCapStackItemCount = Math.max(
+    1,
+    isSwap ? existingStackCount : existingStackCount + 1,
+  );
 
   function goToScheduleStep() {
     setError(null);
@@ -407,6 +416,7 @@ export function ConfirmProductSheet({
                 guidanceText={guidanceText}
                 minIntervalHours={minIntervalHours}
                 disabled={busy}
+                stackItemCount={softCapStackItemCount}
               />
             )}
           </ScrollView>
