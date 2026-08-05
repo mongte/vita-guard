@@ -3,6 +3,7 @@ export {
   SCHEDULE_PRESETS,
   SOFT_PREFER_TIMES,
   type AlarmSchedulePickerProps,
+  type ScheduleDay,
   type SchedulePresetId,
 } from './AlarmSchedulePicker';
 export {

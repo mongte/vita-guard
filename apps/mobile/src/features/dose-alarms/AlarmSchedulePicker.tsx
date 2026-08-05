@@ -28,15 +28,26 @@ export const SCHEDULE_PRESETS = [
 
 export type SchedulePresetId = (typeof SCHEDULE_PRESETS)[number]['id'];
 
+/** Weekday index: JS getDay() style 0=Sun … 6=Sat. */
+export type ScheduleDay = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+
 /** Soft prefer ≤4 (KD-S11) — picker UX only; hard max remains MAX_SCHEDULE_TIMES. */
 export const SOFT_PREFER_TIMES = 4;
 
 export type AlarmSchedulePickerProps = {
-  times: string[]; // HH:MM:SS selected
-  days: number[]; // 0-6
+  times: string[]; // HH:MM:SS selected; display/commit capped at hard max
+  /**
+   * Days 0–6 (Sun–Sat). Values outside 0–6 are ignored for UI and weekly estimate.
+   * Prefer `ScheduleDay[]` at call sites.
+   */
+  days: number[];
   onChangeTimes: (times: string[]) => void;
   onChangeDays: (days: number[]) => void;
   alarmsDisabled?: boolean;
+  /**
+   * Parent owns KD-S13 write contract: on `true`, persist `scheduleTimes: []`
+   * (may keep local times for undo UI). Picker does not clear times/days.
+   */
   onAlarmsDisabledChange?: (v: boolean) => void;
   guidanceText?: string | null;
   clashHints?: IntervalClash[];
@@ -45,6 +56,13 @@ export type AlarmSchedulePickerProps = {
   maxTimes?: number;
   /** Disable interactive controls (parent save busy, etc.). */
   disabled?: boolean;
+  /**
+   * Optional multi-item weekly slot estimate (KD-S17). When set, used instead of
+   * `times × days × stackItemCount` for the soft-cap warning.
+   */
+  weeklySlotEstimate?: number | null;
+  /** Multiplies times×days for soft-cap when `weeklySlotEstimate` omitted (default 1). */
+  stackItemCount?: number;
 };
 
 function normalizeHhmmss(raw: string): string | null {
@@ -71,6 +89,29 @@ function sortAndDedupeTimes(times: string[]): string[] {
   return out.sort((a, b) => timeSortKey(a) - timeSortKey(b));
 }
 
+/** Clamp maxTimes to a finite integer in [1, MAX_SCHEDULE_TIMES]. */
+function resolveHardMax(maxTimes: number | undefined): number {
+  const raw =
+    maxTimes != null && Number.isFinite(maxTimes) && maxTimes > 0
+      ? Math.floor(maxTimes)
+      : MAX_SCHEDULE_TIMES;
+  return Math.max(1, Math.min(raw, MAX_SCHEDULE_TIMES));
+}
+
+/** Keep only integer day indices 0–6, sorted unique. */
+function normalizeDays(days: number[]): ScheduleDay[] {
+  const seen = new Set<ScheduleDay>();
+  const out: ScheduleDay[] = [];
+  for (const d of days) {
+    if (!Number.isInteger(d) || d < 0 || d > 6) continue;
+    const day = d as ScheduleDay;
+    if (seen.has(day)) continue;
+    seen.add(day);
+    out.push(day);
+  }
+  return out.sort((a, b) => a - b);
+}
+
 function displayHhmm(t: string): string {
   const p = parseTimeParts(t);
   if (!p) return t;
@@ -93,6 +134,7 @@ function presetLabel(id: SchedulePresetId): string {
 /**
  * Multi-select schedule picker (§B.4 / KD-S11 / KD-S17).
  * Controlled component — parent owns times/days and write contract (PR-S3).
+ * Clash ack / save gating stays in parent (Edit/Confirm sheets).
  */
 export function AlarmSchedulePicker({
   times,
@@ -106,14 +148,21 @@ export function AlarmSchedulePicker({
   minIntervalHours,
   maxTimes = MAX_SCHEDULE_TIMES,
   disabled = false,
+  weeklySlotEstimate,
+  stackItemCount = 1,
 }: AlarmSchedulePickerProps) {
   const scheme = useColorScheme() ?? 'light';
   const palette = Colors[scheme];
   const [customRaw, setCustomRaw] = useState('');
   const [localError, setLocalError] = useState<string | null>(null);
 
-  const hardMax = Math.max(1, Math.min(maxTimes, MAX_SCHEDULE_TIMES));
-  const normalizedTimes = useMemo(() => sortAndDedupeTimes(times), [times]);
+  const hardMax = resolveHardMax(maxTimes);
+  // Display self-caps at hard max even if parent props temporarily exceed it.
+  const normalizedTimes = useMemo(
+    () => sortAndDedupeTimes(times).slice(0, hardMax),
+    [times, hardMax],
+  );
+  const normalizedDays = useMemo(() => normalizeDays(days), [days]);
   const atHardMax = normalizedTimes.length >= hardMax;
   const atSoftPrefer = normalizedTimes.length >= SOFT_PREFER_TIMES;
 
@@ -122,11 +171,19 @@ export function AlarmSchedulePicker({
     return findIntervalClashes(normalizedTimes, minIntervalHours);
   }, [clashHints, normalizedTimes, minIntervalHours]);
 
-  const weeklyProjected = normalizedTimes.length * days.length;
+  const itemCount =
+    Number.isFinite(stackItemCount) && stackItemCount > 0
+      ? Math.floor(stackItemCount)
+      : 1;
+  const weeklyProjected =
+    weeklySlotEstimate != null && Number.isFinite(weeklySlotEstimate)
+      ? weeklySlotEstimate
+      : normalizedTimes.length * normalizedDays.length * itemCount;
   const showWeeklySoftCap =
     !alarmsDisabled && weeklyProjected > IOS_PENDING_SOFT_CAP;
 
   const controlsDisabled = disabled || alarmsDisabled;
+  const addDisabled = controlsDisabled || atHardMax;
 
   function commitTimes(next: string[]) {
     const sorted = sortAndDedupeTimes(next).slice(0, hardMax);
@@ -156,7 +213,7 @@ export function AlarmSchedulePicker({
   }
 
   function addCustomTime() {
-    if (controlsDisabled) return;
+    if (addDisabled) return;
     setLocalError(null);
     const n = normalizeHhmmss(customRaw);
     if (!n) {
@@ -175,12 +232,12 @@ export function AlarmSchedulePicker({
     setCustomRaw('');
   }
 
-  function toggleDay(d: number) {
+  function toggleDay(d: ScheduleDay) {
     if (controlsDisabled) return;
-    if (days.includes(d)) {
-      onChangeDays(days.filter((x) => x !== d).sort((a, b) => a - b));
+    if (normalizedDays.includes(d)) {
+      onChangeDays(normalizedDays.filter((x) => x !== d));
     } else {
-      onChangeDays([...days, d].sort((a, b) => a - b));
+      onChangeDays(normalizeDays([...normalizedDays, d]));
     }
   }
 
@@ -202,6 +259,8 @@ export function AlarmSchedulePicker({
             }}
             disabled={disabled}
             trackColor={{ true: palette.tint }}
+            accessibilityLabel={ko.alarms.alarmsDisabled}
+            accessibilityState={{ checked: alarmsDisabled, disabled }}
           />
         </View>
       ) : null}
@@ -228,17 +287,21 @@ export function AlarmSchedulePicker({
           // Soft prefer: at ≥4, unselected chips stay tappable (allow up to 6) but look muted.
           const softDim = !on && atSoftPrefer && !atHardMax;
           const hardDim = !on && atHardMax;
+          const chipDisabled = controlsDisabled || hardDim;
           return (
             <Pressable
               key={preset.id}
               onPress={() => togglePreset(preset.time)}
-              disabled={controlsDisabled}
+              disabled={chipDisabled}
+              accessibilityRole="button"
+              accessibilityLabel={presetLabel(preset.id)}
+              accessibilityState={{ selected: on, disabled: chipDisabled }}
               style={[
                 styles.chip,
                 {
                   borderColor: palette.border,
                   backgroundColor: on ? palette.tint : palette.card,
-                  opacity: controlsDisabled || hardDim ? 0.45 : softDim ? 0.75 : 1,
+                  opacity: chipDisabled ? 0.45 : softDim ? 0.75 : 1,
                 },
               ]}
             >
@@ -265,7 +328,8 @@ export function AlarmSchedulePicker({
       <Text style={[styles.label, { color: palette.muted }]}>
         {ko.alarms.selectedTimes}
       </Text>
-      {normalizedTimes.length === 0 ? (
+      {/* When alarms off, show empty copy even if parent kept times for undo (KD-S13). */}
+      {alarmsDisabled || normalizedTimes.length === 0 ? (
         <Text style={[styles.hint, { color: palette.muted }]}>
           {alarmsDisabled ? ko.alarms.alarmsDisabledEmpty : ko.alarms.noTimesSelected}
         </Text>
@@ -276,6 +340,9 @@ export function AlarmSchedulePicker({
               key={t}
               onPress={() => removeTime(t)}
               disabled={controlsDisabled}
+              accessibilityRole="button"
+              accessibilityLabel={`${displayHhmm(t)}, ${ko.alarms.removeTime}`}
+              accessibilityState={{ disabled: controlsDisabled }}
               style={[
                 styles.chip,
                 {
@@ -284,7 +351,6 @@ export function AlarmSchedulePicker({
                   opacity: controlsDisabled ? 0.45 : 1,
                 },
               ]}
-              accessibilityLabel={`${displayHhmm(t)}, ${ko.alarms.removeTime}`}
             >
               <Text style={{ color: palette.text, fontWeight: '600', fontSize: 12 }}>
                 {displayHhmm(t)} ×
@@ -311,6 +377,7 @@ export function AlarmSchedulePicker({
           editable={!controlsDisabled}
           keyboardType="numbers-and-punctuation"
           onSubmitEditing={() => addCustomTime()}
+          accessibilityLabel={ko.alarms.customTime}
           style={[
             styles.input,
             styles.customInput,
@@ -324,12 +391,15 @@ export function AlarmSchedulePicker({
         />
         <Pressable
           onPress={addCustomTime}
-          disabled={controlsDisabled}
+          disabled={addDisabled}
+          accessibilityRole="button"
+          accessibilityLabel={ko.alarms.addCustomTime}
+          accessibilityState={{ disabled: addDisabled }}
           style={[
             styles.addBtn,
             {
               backgroundColor: palette.tint,
-              opacity: controlsDisabled ? 0.5 : 1,
+              opacity: addDisabled ? 0.5 : 1,
             },
           ]}
         >
@@ -342,12 +412,16 @@ export function AlarmSchedulePicker({
       </Text>
       <View style={styles.chips} lightColor="transparent" darkColor="transparent">
         {ko.alarms.dayLabels.map((label, idx) => {
-          const on = days.includes(idx);
+          const day = idx as ScheduleDay;
+          const on = normalizedDays.includes(day);
           return (
             <Pressable
               key={label}
-              onPress={() => toggleDay(idx)}
+              onPress={() => toggleDay(day)}
               disabled={controlsDisabled}
+              accessibilityRole="button"
+              accessibilityLabel={label}
+              accessibilityState={{ selected: on, disabled: controlsDisabled }}
               style={[
                 styles.dayChip,
                 {
