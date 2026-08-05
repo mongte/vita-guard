@@ -37,16 +37,19 @@ Vita Guard 매핑: [vita_guard_mapping.md](references/vita_guard_mapping.md)
 ## 환경
 
 ```bash
-# 선택 (쓰기/기여 시만)
-OPENFOODFACTS_USER_ID=your_username   # 이메일이 아님
-OPENFOODFACTS_PASSWORD=...
-# 권장
+# 권장 (Edge / scripts / 리포 루트 .env — 시크릿 아님)
 OPENFOODFACTS_USER_AGENT=VitaGuard/0.1 (dev@example.com)
 OPENFOODFACTS_BASE_URL=https://world.openfoodfacts.org   # prod
 # 스테이징: https://world.openfoodfacts.net  (+ Basic off:off)
+
+# 선택 (쓰기/기여 시만 — **server/scripts only**, never apps/mobile)
+# OPENFOODFACTS_USER_ID=your_username   # 이메일이 아님
+# OPENFOODFACTS_PASSWORD=...
 ```
 
-읽기 전용 조회는 **키 없이** 가능. User-Agent 미설정 시 봇으로 차단 위험.
+읽기 전용 조회는 **API 키 없이** 가능. User-Agent 미설정 시 봇으로 차단 위험.  
+쓰기 자격증명·세션은 **Edge/scripts 전용** (클라이언트 번들 금지).  
+식약처 `FOODSAFETYKOREA_KEY` 와 무관 — 그 키도 모바일에 두지 말 것.
 
 ## 호출 규약 (읽기)
 

@@ -59,3 +59,10 @@ jobs:
             exit 1
           fi
           echo "OK: no privileged key identifiers in mobile client"
+          echo "Scanning apps/mobile for FOODSAFETYKOREA_KEY / DSLD_API_KEY"
+          if grep -RInE 'FOODSAFETYKOREA_KEY|DSLD_API_KEY' apps/mobile \
+            --exclude='.env.example' --exclude-dir=node_modules --exclude-dir=.expo ; then
+            echo "ERROR: MFDS/DSLD key identifier found in mobile client (server/Edge/scripts only)"
+            exit 1
+          fi
+          echo "OK: no MFDS/DSLD key identifiers in mobile client"

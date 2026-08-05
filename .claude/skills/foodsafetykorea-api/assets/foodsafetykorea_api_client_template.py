@@ -2,7 +2,8 @@
 식품안전나라 OpenAPI 클라이언트 템플릿
 
 사용법:
-    1. mobile/.env (또는 리포 루트 .env) 에 FOODSAFETYKOREA_KEY 설정
+    1. Edge secrets / process env / 리포 루트 .env (또는 scripts/.env) 에
+       FOODSAFETYKOREA_KEY 설정 — **apps/mobile 금지**
     2. 이 파일을 import 하거나 복사해 사용
 
 필수 환경 변수:
@@ -31,9 +32,8 @@ BASE_URL = "http://openapi.foodsafetykorea.go.kr/api"
 DEFAULT_PAGE_SIZE = 1000
 DEFAULT_DELAY_SEC = 0.6
 
-
 def find_env_file() -> Optional[Path]:
-    """mobile/.env 우선, 그다음 상위 .env 탐색."""
+    """scripts/.env 또는 리포 루트 .env 탐색. apps/mobile 은 제외."""
     cwd = Path.cwd().resolve()
     start_points = [cwd, *cwd.parents, Path(__file__).resolve().parent]
 
@@ -43,12 +43,18 @@ def find_env_file() -> Optional[Path]:
             if p in seen:
                 continue
             seen.add(p)
-            mobile_env = p / "mobile" / ".env"
-            if mobile_env.is_file():
-                return mobile_env
-            root_env = p / ".env"
-            if root_env.is_file():
-                return root_env
+            # Prefer scripts/.env then repo-root .env; never mobile client env.
+            for rel in ("scripts/.env", ".env"):
+                env = p / rel
+                if not env.is_file():
+                    continue
+                # Reject if path is under .../apps/mobile/ or .../mobile/
+                parts = {part.lower() for part in env.parts}
+                if "mobile" in parts and "apps" in parts:
+                    continue
+                if env.parent.name == "mobile":
+                    continue
+                return env
             if len(seen) > 40:
                 break
     return None
@@ -65,7 +71,8 @@ def load_api_key() -> str:
     if not key:
         raise ValueError(
             "FOODSAFETYKOREA_KEY 가 없습니다.\n"
-            "mobile/.env 또는 리포 루트 .env 에 설정하세요.\n"
+            "Edge secret, 리포 루트 .env, 또는 scripts/.env 에 설정하세요.\n"
+            "apps/mobile/.env 에는 두지 마세요.\n"
             "예: FOODSAFETYKOREA_KEY=발급키"
         )
     return key

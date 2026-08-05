@@ -13,10 +13,19 @@
 **기본 읽기: API 키 불필요.**  
 익명 IP 기준으로도 호출 가능 (우리는 `Authorization` 없이 사용 중).
 
-선택: **data.gov API key** 를 발급하면 한도 상향.  
+선택: **data.gov API key** (`DSLD_API_KEY`) 를 발급하면 한도 상향.  
 가이드: https://dsld.od.nih.gov/api-guide  
 (Higher limit signup via data.gov Developer Network.)
 
+### 키 배치 (Vita Guard)
+
+| 변수 | 허용 | 금지 |
+|------|------|------|
+| (키 없음) 기본 호출 | Edge, scripts | — |
+| `DSLD_API_KEY` (선택) | **Edge secrets / scripts / 서버 env** | `apps/mobile/.env`, `EXPO_PUBLIC_*`, 클라이언트 번들 |
+| `DSLD_USER_AGENT` | Edge / scripts (권장) | 시크릿 아님 |
+
+키 값 로그·커밋 금지. MFDS `FOODSAFETYKOREA_KEY` 와 동일하게 **server-only**.
 ## License
 
 CC0 1.0 Public Domain Dedication (API UI).  

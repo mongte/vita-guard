@@ -14,16 +14,23 @@
 
 **API 키 없음** (읽기). 식약처 키와 무관.
 
-### 이 프로젝트 위치
+### 이 프로젝트 위치 (서버 / 스크립트 우선)
 
-1. `apps/mobile/.env`
-2. 리포 루트 `.env`
+| 변수 | 허용 위치 | 금지 |
+|------|-----------|------|
+| `OPENFOODFACTS_USER_AGENT` | Edge env, scripts, 리포 루트 `.env` (권장 기본값 코드에도 있음) | — |
+| `OPENFOODFACTS_USER_ID` / `PASSWORD` (쓰기) | **scripts / 서버 전용** | `apps/mobile/.env`, 클라이언트 번들 |
+| 기타 OFF 자격증명 | Edge / scripts | 모바일 제품 경로 |
+
+읽기 전용 cascade는 Edge `catalog-resolve`에서 호출한다.  
+**MFDS `FOODSAFETYKOREA_KEY` 와 무관** — 그 키도 모바일에 두지 말 것.
 
 ```bash
+# 리포 루트 .env 또는 Edge/scripts (apps/mobile 아님)
 OPENFOODFACTS_USER_AGENT=VitaGuard/0.1 (dev@example.com)
 # OPENFOODFACTS_BASE_URL=https://world.openfoodfacts.org
-# OPENFOODFACTS_USER_ID=
-# OPENFOODFACTS_PASSWORD=
+# OPENFOODFACTS_USER_ID=     # write only — server/scripts
+# OPENFOODFACTS_PASSWORD=    # write only — server/scripts; never commit
 ```
 
 ## Deployments

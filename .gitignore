@@ -56,3 +56,6 @@ supabase/.temp
 scripts/out/
 apps/mobile/dist-test2/
 apps/mobile/dist-test/
+
+# Agent local handoffs (not skills; see .agent/README.md)
+.agent/handoffs/
