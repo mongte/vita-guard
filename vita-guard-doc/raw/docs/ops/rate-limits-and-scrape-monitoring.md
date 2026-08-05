@@ -68,6 +68,10 @@ order by call_count desc;
 | `match_search_zero_results` | Catalog miss / bad query |
 | `match_barcode_miss_to_search` | Barcode miss → search conversion |
 | `match_confirmed` / `match_rejected` | Confirm-before-add funnel |
+| `alarm_defaults_parsed` | Confirm schedule defaults (source + times_count; multi-dose signal) |
+| `alarm_schedule_confirmed` | Add/swap schedule saved (`alarms_disabled`, mode) |
+| `alarm_interval_clash_ack` | User saved despite KD30 clash |
+| `alarm_soft_cap_warning` | Projected weekly slots > 56 (KD-S17; multi-item pressure) |
 
 Edge jobs: structured JSON logs (`run_id`, job, counts, duration, error). Durable history in `ingest_runs`.
 

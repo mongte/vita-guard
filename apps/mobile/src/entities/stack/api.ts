@@ -1,8 +1,7 @@
 import { getSupabase, isSupabaseReady } from '@/shared/api/supabase';
 
+import { resolveScheduleForWrite } from './resolve-schedule-write';
 import {
-  DEFAULT_SCHEDULE_DAYS,
-  DEFAULT_SCHEDULE_TIMES,
   stackTodayListSchema,
   type AddToStackInput,
   type StackTodayItem,
@@ -100,6 +99,7 @@ export async function getMyStackToday(takenOn?: string | null): Promise<StackTod
 /**
  * Insert stack row after confirm sheet (KD7).
  * Copies catalog min_interval_hours / timing_text defaults (KD30).
+ * Schedule write contract: KD-S13 (`resolveScheduleForWrite`).
  */
 export async function addToStack(input: AddToStackInput): Promise<{ id: string }> {
   if (!isSupabaseReady()) {
@@ -108,15 +108,7 @@ export async function addToStack(input: AddToStackInput): Promise<{ id: string }
 
   const userId = await requireUserId();
   const startedAt = input.startedAt?.trim() || localDateIso();
-
-  const scheduleTimes =
-    input.scheduleTimes && input.scheduleTimes.length > 0
-      ? input.scheduleTimes
-      : [...DEFAULT_SCHEDULE_TIMES];
-  const scheduleDays =
-    input.scheduleDays && input.scheduleDays.length > 0
-      ? input.scheduleDays
-      : [...DEFAULT_SCHEDULE_DAYS];
+  const { scheduleTimes, scheduleDays } = resolveScheduleForWrite(input);
 
   const row = {
     user_id: userId,
@@ -194,6 +186,7 @@ export async function deactivateStackItem(stackItemId: string): Promise<void> {
 /**
  * Product swap: soft-deactivate old row + insert new active row (design Feature 1 step 6).
  * Preserves started_at when provided so 복용 기간 continuity is optional.
+ * Schedule fields use the same write contract as add (KD-S14).
  */
 export async function swapStackProduct(input: SwapStackProductInput): Promise<{ id: string }> {
   if (!isSupabaseReady()) {
@@ -214,6 +207,7 @@ export async function swapStackProduct(input: SwapStackProductInput): Promise<{ 
   }
 
   const startedAt = input.startedAt?.trim() || localDateIso();
+  const { scheduleTimes, scheduleDays } = resolveScheduleForWrite(input);
 
   const { data, error } = await getSupabase()
     .from('user_stack_items')
@@ -223,7 +217,12 @@ export async function swapStackProduct(input: SwapStackProductInput): Promise<{ 
       started_at: startedAt,
       min_interval_hours: input.minIntervalHours ?? null,
       interval_guidance_text: input.intervalGuidanceText?.trim() || null,
-      watch_enabled: true,
+      dose_label: input.doseLabel?.trim() || null,
+      notes: input.notes?.trim() || null,
+      watch_enabled: input.watchEnabled ?? true,
+      suppress_alarms_within_interval: input.suppressAlarmsWithinInterval ?? false,
+      schedule_times: scheduleTimes,
+      schedule_days: scheduleDays,
       is_active: true,
     })
     .select('id')

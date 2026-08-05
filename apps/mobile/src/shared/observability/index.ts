@@ -10,8 +10,10 @@ export {
   matchFunnel,
   habitFunnel,
   trustFunnel,
+  alarmFunnel,
   mapAuthFailReason,
   type AuthFailReason,
   type MatchSource,
+  type AlarmDefaultsSource,
 } from './funnels';
 export type { AnalyticsProps, AnalyticsProvider, SentryLike } from './types';

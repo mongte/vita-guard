@@ -13,7 +13,11 @@ import {
   type ProductClaim,
   type ProductCore,
 } from '@/entities/product';
-import { resolveProductEdu } from '@/entities/product/ingredient-edu';
+import {
+  resolveProductDetailEnrichment,
+  type ConsumerSegment,
+  type ProductNarrative,
+} from '@/entities/product/ingredient-edu';
 import { ConfirmProductSheet } from '@/features/product-confirm';
 import { useProductDetail } from '@/features/product-detail';
 import { peekSwapIntent } from '@/features/stack-today/swap-intent';
@@ -89,26 +93,15 @@ export function ProductDetailPage({ productId, highlightIssueId }: Props) {
   const isOverseas =
     (data.data_sources ?? []).some((s) => s.source_system === 'open_food_facts') ||
     data.claims.some((c) => c.source_system === 'open_food_facts');
-  const edu = resolveProductEdu({
-    productName: p.name,
+  const enrichment = resolveProductDetailEnrichment({
+    product: p,
     ingredientNames: data.ingredients.map((i) => i.name),
     claims: data.claims,
   });
-  // Also try original EN name for profile match (offline / legacy)
-  const eduExtra =
-    p.name_original && p.name_original !== p.name
-      ? resolveProductEdu({
-          productName: p.name_original,
-          ingredientNames: data.ingredients.map((i) => i.name),
-          claims: [],
-        })
-      : null;
-  const productTypes =
-    edu.productTypes.length > 0
-      ? edu.productTypes
-      : (eduExtra?.productTypes ?? []);
-  const eduCards =
-    edu.eduCards.length > 0 ? edu.eduCards : (eduExtra?.eduCards ?? []);
+  const productTypes = enrichment.productTypes;
+  const eduCards = enrichment.eduCards;
+  const segments = enrichment.segments;
+  const narrative = enrichment.narrative;
   const functionalClaims = data.claims.filter(
     (c) =>
       c.claim_code !== 'attribution' &&
@@ -145,6 +138,12 @@ export function ProductDetailPage({ productId, highlightIssueId }: Props) {
             p.brand_name?.trim() ||
             ko.search.unknownManufacturer}
         </Text>
+
+        <SegmentChipRow segments={segments} palette={palette} />
+
+        {narrative ? (
+          <HeroNarrativeBlock narrative={narrative} palette={palette} />
+        ) : null}
 
         {isThin ? (
           <View
@@ -191,7 +190,8 @@ export function ProductDetailPage({ productId, highlightIssueId }: Props) {
           ) : null}
         </Section>
 
-        {productTypes.length > 0 ? (
+        {/* product_type section: skip when hero already shows the type line (anti-duplication KD-S19) */}
+        {productTypes.length > 0 && !narrative ? (
           <Section title={ko.product.productType}>
             {productTypes.map((t, i) => (
               <Text key={`pt-${i}`} style={[styles.eduText, { color: palette.muted }]}>
@@ -324,16 +324,123 @@ export function ProductDetailPage({ productId, highlightIssueId }: Props) {
           setConfirmOpen(false);
           setSwapActive(Boolean(peekSwapIntent()));
         }}
-        onSuccess={({ mode, stackItemId }) => {
+        onSuccess={({ mode, alarmsDisabled }) => {
+          const toastKey =
+            mode === 'swap'
+              ? alarmsDisabled
+                ? 'swap_quiet'
+                : 'swap'
+              : alarmsDisabled
+                ? 'add_quiet'
+                : 'add';
           setSuccessMsg(
-            mode === 'swap' ? ko.stack.swapSuccess : ko.stack.addSuccessWithAlarm,
+            mode === 'swap'
+              ? alarmsDisabled
+                ? ko.stack.swapSuccessQuiet
+                : ko.stack.swapSuccess
+              : alarmsDisabled
+                ? ko.stack.addSuccess
+                : ko.stack.addSuccessWithAlarm,
           );
           setSwapActive(Boolean(peekSwapIntent()));
-          // Phone E2E: land on stack with edit sheet open for schedule/alarms.
-          router.replace(`/(tabs)/stack?edit=${stackItemId}` as Href);
+          // KD-S21: schedule already set on confirm step 2 — stack tab + toast, no forced ?edit=
+          router.replace(`/(tabs)/stack?toast=${toastKey}` as Href);
         }}
       />
     </>
+  );
+}
+
+/** Consumer segment chips near title; pregnancy chip always has adjacent disclaimer (KD-S18). */
+function SegmentChipRow({
+  segments,
+  palette,
+}: {
+  segments: ConsumerSegment[];
+  palette: (typeof Colors)['light'];
+}) {
+  if (segments.length === 0) return null;
+  // Local invariant: chip present ⇔ strengthened disclaimer (do not accept external flag).
+  const hasPregnancySegment = segments.some((s) => s.id === 'pregnancy_interest');
+  return (
+    <View style={styles.segmentBlock} lightColor="transparent" darkColor="transparent">
+      <Text style={[styles.segmentTitle, { color: palette.muted }]}>
+        {ko.product.segmentsTitle}
+      </Text>
+      <View style={styles.segmentChipRow} lightColor="transparent" darkColor="transparent">
+        {segments.map((seg) => {
+          const isPregnancy = seg.id === 'pregnancy_interest';
+          return (
+            <View
+              key={seg.id}
+              style={[
+                styles.segmentChip,
+                {
+                  borderColor: isPregnancy ? palette.danger : palette.border,
+                  backgroundColor: palette.card,
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.segmentChipText,
+                  { color: isPregnancy ? palette.danger : palette.text },
+                ]}
+              >
+                {seg.label_ko}
+              </Text>
+              {isPregnancy ? (
+                <Text style={[styles.segmentChipHint, { color: palette.muted }]}>
+                  {ko.product.segmentPregnancyChipHint}
+                </Text>
+              ) : null}
+            </View>
+          );
+        })}
+      </View>
+      {hasPregnancySegment ? (
+        <Text style={[styles.segmentPregnancyDisclaimer, { color: palette.danger }]}>
+          {ko.product.segmentPregnancyDisclaimer}
+        </Text>
+      ) : null}
+      <Text style={[styles.segmentDisclaimer, { color: palette.muted }]}>
+        {ko.product.segmentDisclaimer}
+      </Text>
+    </View>
+  );
+}
+
+function HeroNarrativeBlock({
+  narrative,
+  palette,
+}: {
+  narrative: ProductNarrative;
+  palette: (typeof Colors)['light'];
+}) {
+  return (
+    <View
+      style={[styles.heroCard, { borderColor: palette.border, backgroundColor: palette.card }]}
+      lightColor={palette.card}
+      darkColor={palette.card}
+    >
+      <Text style={styles.heroText}>{narrative.summary_ko}</Text>
+      {narrative.attribution ? (
+        <View
+          style={[styles.heroAttrChip, { borderColor: palette.border }]}
+          lightColor="transparent"
+          darkColor="transparent"
+        >
+          <Text style={[styles.heroAttrText, { color: palette.muted }]}>
+            {narrative.attribution}
+          </Text>
+        </View>
+      ) : null}
+      {narrative.nonFunctionalNote ? (
+        <Text style={[styles.heroNonFunctionalNote, { color: palette.muted }]}>
+          {narrative.nonFunctionalNote}
+        </Text>
+      ) : null}
+    </View>
   );
 }
 
@@ -486,6 +593,69 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 16,
     marginTop: 4,
+  },
+  segmentBlock: {
+    gap: 8,
+    marginTop: 4,
+  },
+  segmentTitle: {
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  segmentChipRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  segmentChip: {
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    gap: 2,
+  },
+  segmentChipText: {
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  segmentChipHint: {
+    fontSize: 10,
+    fontWeight: '500',
+  },
+  segmentPregnancyDisclaimer: {
+    fontSize: 12,
+    lineHeight: 17,
+    fontWeight: '600',
+  },
+  segmentDisclaimer: {
+    fontSize: 11,
+    lineHeight: 15,
+  },
+  heroCard: {
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 14,
+    gap: 8,
+  },
+  heroText: {
+    fontSize: 15,
+    lineHeight: 22,
+    fontWeight: '600',
+  },
+  heroAttrChip: {
+    alignSelf: 'flex-start',
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  heroAttrText: {
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  heroNonFunctionalNote: {
+    fontSize: 11,
+    lineHeight: 15,
   },
   thinBanner: {
     borderWidth: 1,

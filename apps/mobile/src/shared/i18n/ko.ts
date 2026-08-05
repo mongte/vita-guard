@@ -54,22 +54,45 @@ export const ko = {
     delayCopy: 'OS 절전으로 알람이 수 분 지연될 수 있어요.',
     notificationTitle: '복용 시간이에요',
     notificationBody: (name: string) => `${name} — 오늘 체크인해 보세요.`,
-    scheduleTimes: '알람 시각 (쉼표 구분)',
-    scheduleTimesPlaceholder: '예: 09:00, 21:00',
-    scheduleTimesHint: '기기 로컬 시각 기준. 요일은 아래에서 선택합니다.',
     scheduleDays: '알람 요일',
     dayLabels: ['일', '월', '화', '수', '목', '금', '토'] as const,
     suppressInterval: '간격 가드 (복용 후 최소 간격 내 알람 숨김)',
     suppressIntervalHint:
       '켠 경우, 오늘 「복용함」 체크인 이후 최소 간격이 지날 때까지 남은 알람을 울리지 않습니다. 기본 꺼짐.',
+    /** KD-S16 — shown in edit when multi-dose times selected */
+    suppressMultiDoseWarning:
+      '켠 뒤 오늘 복용 체크하면 남은 당일 알람도 최소 간격 동안 억제될 수 있어요 (다회차 포함).',
     intervalClash: (n: number, earlier: string, later: string) =>
       `최소 간격 ${n}시간 미만 — ${earlier}와 ${later} 알람이 가깝습니다. 조정이 필요할 수 있어요.`,
     intervalClashKeep: '이대로 저장',
+    /** Sheet-level ack when picker already surfaces the clash line */
+    intervalClashAckHint: '간격 충돌을 확인한 뒤 다시 저장해 주세요.',
     invalidTimes: '시각은 HH:MM 형식으로 입력해 주세요. (예: 09:00, 21:00)',
     invalidDays: '알람 요일을 하나 이상 선택해 주세요.',
     scheduledSummary: (n: number) => `등록된 로컬 알람 슬롯 약 ${n}개`,
     defaultScheduleNote: '기본 알람: 매일 오전 9시 (기기 로컬 시각). 추가 후 스택에서 시각·요일을 바꿀 수 있어요.',
     defaultScheduleShort: '매일 09:00',
+    /** AlarmSchedulePicker (§B.4) */
+    presetSection: '시간대 프리셋',
+    presetMorning: '아침 08:30',
+    presetNoon: '점심 13:00',
+    presetEvening: '저녁 19:30',
+    presetNight: '취침 21:00',
+    selectedTimes: '선택된 시각',
+    noTimesSelected: '프리셋 또는 직접 입력으로 시각을 선택하세요.',
+    customTime: '직접 입력',
+    customTimePlaceholder: 'HH:MM',
+    addCustomTime: '추가',
+    removeTime: '제거',
+    alarmsDisabled: '알람 끄기',
+    alarmsDisabledHint:
+      '켜면 이 항목에 로컬 알람을 등록하지 않습니다. 스택에는 시각 없이 저장됩니다.',
+    alarmsDisabledEmpty: '알람이 꺼져 있습니다.',
+    softPreferFour: '하루 4회면 충분해요 (최대 6)',
+    hardMaxTimes: (n: number) => `알람 시각은 최대 ${n}개까지 선택할 수 있어요.`,
+    weeklySoftCapWarning: (n: number) =>
+      `주간 알람 슬롯 약 ${n}개 — 기기 알림 한도에 가까워 일부만 예약될 수 있어요.`,
+    guidanceLabel: '섭취 안내',
   },
   stack: {
     title: '내 스택',
@@ -108,9 +131,11 @@ export const ko = {
     intakeSkipped: '건너뜀',
     intakeNone: '미기록',
     loadFailed: '스택을 불러오지 못했습니다.',
-    addSuccess: '스택에 추가했습니다. 알람 일정을 확인해 주세요.',
-    addSuccessWithAlarm: '스택에 추가했습니다. 기본 알람(매일 09:00)이 설정됩니다. 알림 권한을 허용해 주세요.',
-    swapSuccess: '제품을 교체했습니다.',
+    addSuccess: '스택에 추가했습니다.',
+    addSuccessWithAlarm:
+      '스택에 추가했습니다. 선택한 알람이 설정됩니다. 알림 권한을 허용해 주세요.',
+    swapSuccess: '제품을 교체했습니다. 새 제품 알람이 적용됩니다.',
+    swapSuccessQuiet: '제품을 교체했습니다. 알람 없이 저장했습니다.',
     addFailed: '스택 추가에 실패했습니다. 잠시 후 다시 시도해 주세요.',
     saveFailed: '저장에 실패했습니다. 잠시 후 다시 시도해 주세요.',
     swapFailed: '제품 교체에 실패했습니다.',
@@ -278,6 +303,24 @@ export const ko = {
     ingredientEdu: '원료 안내 (참고)',
     ingredientEduDisclaimer:
       '일반 정보이며 식약처 기능성 표시·의료 조언이 아닙니다.',
+    /** Consumer-context chips (not medical suitability). */
+    segmentsTitle: '이런 관심 맥락에서 자주 언급',
+    segmentLabels: {
+      general_adult: '성인 일반',
+      office: '직장·일상',
+      sport_recovery: '운동·회복',
+      bone_joint: '뼈·관절 관심',
+      beauty_skin: '피부·미용 관심',
+      vegan: '비건·채식',
+      senior: '시니어 관심',
+      pregnancy_interest: '임신·수유 관심',
+    } as const,
+    segmentDisclaimer:
+      '소비층 표시는 일반 정보이며 개인 적합·추천·안전을 의미하지 않습니다.',
+    segmentPregnancyDisclaimer:
+      '임신·수유 관련 표시는 관심 맥락 안내일 뿐이며, 섭취 적합·안전·의사 조언을 대체하지 않습니다. 섭취 전 라벨과 전문가 상담을 권장합니다.',
+    segmentPregnancyChipHint: '관심 · 의료 조언 아님',
+    narrativeAttribution: '카탈로그 / 원료 안내 (식약처 기능성 아님)',
     thinCatalogTitle: '원천 정보가 부족한 제품',
     thinCatalogBody:
       '해외 공개 DB에 이름만 등록된 경우가 있습니다. 용량·성분은 병 라벨을 확인하세요. 식약처 기능성 표시는 없을 수 있습니다.',
@@ -315,10 +358,19 @@ export const ko = {
     reportNo: '품목제조신고번호',
     doseSection: '카탈로그 섭취 안내',
     alarmSection: '알람 (추가 시 기본값)',
+    /** Step 2 — multi-dose schedule (B.2 / KD-S20) */
+    scheduleStepTitle: '알람 설정',
+    scheduleStepSubtitle:
+      '카탈로그 안내를 바탕으로 시각을 미리 채웠어요. 원하는 대로 수정한 뒤 저장하세요.',
+    nextSchedule: '다음: 알람 설정',
+    backToIdentity: '이전',
+    /** Model A: multi alarms, one check-in per day (KD-S16) */
+    multiAlarmModelANote:
+      '알림은 여러 번 울릴 수 있어요. 오늘 체크인은 한 번이에요.',
     notAvailable: '정보 없음',
     confirm: '이 제품이 맞아요',
-    confirmAdd: '확인 후 스택에 추가',
-    confirmSwap: '확인 후 교체',
+    confirmAdd: '추가 완료',
+    confirmSwap: '교체 완료',
     missingProductId: '제품 식별자가 없습니다.',
     stackAddLater: '스택 저장은 곧 제공됩니다. 지금은 확인 화면만 지원합니다.',
   },
@@ -413,6 +465,7 @@ alarmsTitle: '복용 알람',
     retry: '다시 시도',
     cancel: '취소',
     back: '뒤로',
+    close: '닫기',
   },
 } as const;
 

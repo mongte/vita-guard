@@ -10,6 +10,17 @@
  * @see docs/design-catalog-ko-localization.md
  */
 
+/** Curated consumer-segment ids (UI labels live in mobile ko.ts). */
+export type ConsumerSegmentId =
+  | "general_adult"
+  | "office"
+  | "sport_recovery"
+  | "bone_joint"
+  | "beauty_skin"
+  | "vegan"
+  | "senior"
+  | "pregnancy_interest";
+
 export type IngredientProfile = {
   /** Canonical Korean display name */
   nameKo: string;
@@ -21,6 +32,11 @@ export type IngredientProfile = {
   summaryKo: string;
   /** Optional related nutrients for UI chips */
   related?: string[];
+  /**
+   * Optional consumer-context chips (not medical suitability).
+   * `pregnancy_interest` requires adjacent strengthened disclaimer in UI (KD-S18).
+   */
+  segments?: ConsumerSegmentId[];
 };
 
 export const INGREDIENT_EDU_DISCLAIMER_KO =
@@ -44,6 +60,7 @@ export const INGREDIENT_PROFILES: IngredientProfile[] = [
     summaryKo:
       "맥주효모는 단백질과 비타민B군을 포함하는 식품 원료로 알려져 있으며, 식이보충제·건강기능식품 원료로 사용됩니다.",
     related: ["비타민B군", "단백질"],
+    segments: ["beauty_skin", "vegan"],
   },
   {
     nameKo: "뉴트리셔널 이스트",
@@ -52,6 +69,7 @@ export const INGREDIENT_PROFILES: IngredientProfile[] = [
     summaryKo:
       "뉴트리셔널 이스트는 비활성 효모로, 흔히 비타민B군·단백질을 포함하는 식품 원료로 사용됩니다.",
     related: ["비타민B군"],
+    segments: ["vegan"],
   },
   {
     nameKo: "오메가3",
@@ -71,6 +89,7 @@ export const INGREDIENT_PROFILES: IngredientProfile[] = [
     summaryKo:
       "오메가3(EPA·DHA 등)는 생선 기름 등에서 얻는 지방산으로, 식이보충제에 흔히 포함됩니다. 함량·형태는 제품 라벨을 확인하세요.",
     related: ["EPA", "DHA"],
+    segments: ["general_adult", "senior"],
   },
   {
     nameKo: "비타민D",
@@ -88,6 +107,7 @@ export const INGREDIENT_PROFILES: IngredientProfile[] = [
     summaryKo:
       "비타민D는 뼈·칼슘 대사와 관련해 널리 알려진 지용성 비타민으로, 보충제 형태로 섭취되는 경우가 많습니다.",
     related: ["칼슘"],
+    segments: ["bone_joint", "senior"],
   },
   {
     nameKo: "비타민C",
@@ -101,6 +121,7 @@ export const INGREDIENT_PROFILES: IngredientProfile[] = [
     productType: "비타민C 보충제",
     summaryKo:
       "비타민C(아스코르브산)는 항산화와 관련된 수용성 비타민으로, 다양한 제형의 보충제에 사용됩니다.",
+    segments: ["general_adult", "office"],
   },
   {
     nameKo: "비타민B군",
@@ -116,6 +137,7 @@ export const INGREDIENT_PROFILES: IngredientProfile[] = [
     productType: "비타민B군 보충제",
     summaryKo:
       "비타민B군은 에너지 대사 등 여러 생리 과정에 관여하는 수용성 비타민 묶음으로, 복합 보충제로 판매됩니다.",
+    segments: ["office"],
   },
   {
     nameKo: "마그네슘",
@@ -130,6 +152,7 @@ export const INGREDIENT_PROFILES: IngredientProfile[] = [
     productType: "마그네슘 보충제",
     summaryKo:
       "마그네슘은 신경·근육 기능 등과 관련해 흔히 언급되는 무기질로, 형태(글리시네이트·시트레이트 등)에 따라 흡수·특성이 다를 수 있습니다.",
+    segments: ["office", "sport_recovery"],
   },
   {
     nameKo: "칼슘",
@@ -138,6 +161,7 @@ export const INGREDIENT_PROFILES: IngredientProfile[] = [
     summaryKo:
       "칼슘은 뼈·치아 구성과 관련해 널리 알려진 무기질입니다. 비타민D와 함께 설계된 제품이 많습니다.",
     related: ["비타민D"],
+    segments: ["bone_joint", "senior"],
   },
   {
     nameKo: "아연",
@@ -145,6 +169,7 @@ export const INGREDIENT_PROFILES: IngredientProfile[] = [
     productType: "아연 보충제",
     summaryKo:
       "아연은 면역·세포 대사 등과 관련해 언급되는 미량 무기질로, 보충제·종합비타민에 자주 포함됩니다.",
+    segments: ["general_adult"],
   },
   {
     nameKo: "철분",
@@ -152,6 +177,8 @@ export const INGREDIENT_PROFILES: IngredientProfile[] = [
     productType: "철분 보충제",
     summaryKo:
       "철분은 적혈구·산소 운반과 관련해 알려진 무기질입니다. 과다 섭취 위험이 있어 라벨 용량을 지키세요.",
+    /** Interest context only — not suitability/safety (KD-S18). */
+    segments: ["pregnancy_interest", "general_adult"],
   },
   {
     nameKo: "루테인",
@@ -159,6 +186,7 @@ export const INGREDIENT_PROFILES: IngredientProfile[] = [
     productType: "루테인·지아잔틴 눈 건강 보충제",
     summaryKo:
       "루테인·지아잔틴은 눈 황반 등에 존재하는 카로티노이드로, 눈 건강 관련 보충제에 흔히 사용됩니다.",
+    segments: ["office", "senior"],
   },
   {
     nameKo: "코엔자임Q10",
@@ -173,6 +201,7 @@ export const INGREDIENT_PROFILES: IngredientProfile[] = [
     productType: "코엔자임Q10 보충제",
     summaryKo:
       "코엔자임Q10은 체내 에너지 대사에 관여하는 성분으로, 연질캡슐 등 보충제 형태로 판매됩니다.",
+    segments: ["senior", "sport_recovery"],
   },
   {
     nameKo: "프로바이오틱스",
@@ -187,6 +216,7 @@ export const INGREDIENT_PROFILES: IngredientProfile[] = [
     productType: "프로바이오틱스(유산균) 보충제",
     summaryKo:
       "프로바이오틱스는 특정 미생물 균주를 포함하는 제품군으로, 균주·CFU·보관 조건은 제품마다 다릅니다.",
+    segments: ["general_adult"],
   },
   {
     nameKo: "콜라겐",
@@ -200,6 +230,7 @@ export const INGREDIENT_PROFILES: IngredientProfile[] = [
     productType: "콜라겐 보충제",
     summaryKo:
       "콜라겐은 피부·결합조직 구성 단백질로, 펩타이드·분말 형태 보충제로 섭취되는 경우가 많습니다.",
+    segments: ["beauty_skin"],
   },
   {
     nameKo: "밀크씨슬",
@@ -207,6 +238,7 @@ export const INGREDIENT_PROFILES: IngredientProfile[] = [
     productType: "밀크씨슬 추출물 보충제",
     summaryKo:
       "밀크씨슬(실리마린)은 식물 추출물로, 간 건강 관련 보충제 원료로 널리 사용됩니다.",
+    segments: ["general_adult"],
   },
   {
     nameKo: "홍삼",
@@ -214,6 +246,7 @@ export const INGREDIENT_PROFILES: IngredientProfile[] = [
     productType: "홍삼·인삼 관련 제품",
     summaryKo:
       "홍삼·인삼은 국내에서 건강기능식품 원료로도 쓰이는 식물 원료입니다. 기능성 표시 여부는 개별 제품·식약처 정보를 확인하세요.",
+    segments: ["office", "senior"],
   },
   {
     nameKo: "아슈와간다",
@@ -221,6 +254,7 @@ export const INGREDIENT_PROFILES: IngredientProfile[] = [
     productType: "아슈와간다 추출물 보충제",
     summaryKo:
       "아슈와간다는 허브 추출물로, 스트레스·적응 관련 해외 보충제에 자주 사용됩니다. 국내 기능성 여부는 제품별로 다릅니다.",
+    segments: ["office", "sport_recovery"],
   },
   {
     nameKo: "강황·커큐민",
@@ -228,6 +262,7 @@ export const INGREDIENT_PROFILES: IngredientProfile[] = [
     productType: "강황·커큐민 보충제",
     summaryKo:
       "강황의 주요 성분인 커큐민은 식물성 폴리페놀로, 추출물 보충제로 판매됩니다.",
+    segments: ["bone_joint"],
   },
   {
     nameKo: "멜라토닌",
@@ -235,6 +270,7 @@ export const INGREDIENT_PROFILES: IngredientProfile[] = [
     productType: "멜라토닌 관련 제품",
     summaryKo:
       "멜라토닌은 수면 주기와 관련해 알려진 성분입니다. 국가·규제에 따라 판매 형태가 다르니 라벨·규제를 확인하세요.",
+    segments: ["office"],
   },
   {
     nameKo: "멀티비타민",
@@ -248,6 +284,11 @@ export const INGREDIENT_PROFILES: IngredientProfile[] = [
     productType: "멀티비타민·종합 영양 보충제",
     summaryKo:
       "멀티비타민은 여러 비타민·무기질을 한 제품에 담은 보충제입니다. 함량·대상(성인·임산부 등)은 라벨을 확인하세요.",
+    /**
+     * No pregnancy_interest on generic multi (men’s/kids/sport multis are noisy).
+     * Prenatal interest still surfaces when iron (or future prenatal) profiles match.
+     */
+    segments: ["general_adult"],
   },
   {
     nameKo: "글루코사민",
@@ -255,6 +296,7 @@ export const INGREDIENT_PROFILES: IngredientProfile[] = [
     productType: "글루코사민·콘드로이틴 관절 관련 보충제",
     summaryKo:
       "글루코사민·콘드로이틴은 관절 건강 관련 보충제에 자주 조합되는 성분입니다.",
+    segments: ["bone_joint", "senior"],
   },
   {
     nameKo: "크레아틴",
@@ -262,6 +304,7 @@ export const INGREDIENT_PROFILES: IngredientProfile[] = [
     productType: "크레아틴 보충제",
     summaryKo:
       "크레아틴은 운동·근력 관련 보충제로 널리 쓰이는 성분으로, 모노하이드레이트 형태가 일반적입니다.",
+    segments: ["sport_recovery"],
   },
   {
     nameKo: "유청 단백질",
@@ -269,6 +312,7 @@ export const INGREDIENT_PROFILES: IngredientProfile[] = [
     productType: "유청 단백질 보충제",
     summaryKo:
       "유청 단백질은 우유에서 얻는 단백질 원료로, 분말 보충제 형태로 흔히 섭취됩니다.",
+    segments: ["sport_recovery"],
   },
 ];
 
