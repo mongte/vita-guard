@@ -165,3 +165,24 @@ export const alarmFunnel = {
   softCapWarning: (p: { projected_weekly: number }) =>
     emit('alarm_soft_cap_warning', p),
 } as const;
+
+// ── Product view funnel (summary | detail dual mode) ─────────
+// Entry `from` is set at Scan/Search call sites (?from=). Trust issue
+// deep links use ?issueId= only (never view=summary). No product names.
+
+export type ProductViewEntry = 'scan' | 'search' | 'push' | 'link' | 'unknown';
+export type ProductViewModeEvent = 'summary' | 'detail';
+
+export const productFunnel = {
+  /** Product detail focused with catalog data loaded. */
+  viewModeImpression: (p: {
+    mode: ProductViewModeEvent;
+    from: ProductViewEntry;
+    has_issue_id: boolean;
+  }) => emit('product_view_mode_impression', p),
+  /** User switched 요약|상세 segment. */
+  viewModeToggle: (p: {
+    from_mode: ProductViewModeEvent;
+    to_mode: ProductViewModeEvent;
+  }) => emit('product_view_mode_toggle', p),
+} as const;

@@ -98,7 +98,9 @@ export function ScanPage() {
           if (matches.length === 1) {
             const only = matches[0];
             if (only) {
-              router.push(`/product/${only.product_id}` as Href);
+              router.push(
+                `/product/${only.product_id}?view=summary&from=scan` as Href,
+              );
               return;
             }
           }
@@ -168,7 +170,9 @@ export function ScanPage() {
         if (matches.length === 1) {
           const only = matches[0];
           if (only) {
-            router.push(`/product/${only.product_id}` as Href);
+            router.push(
+              `/product/${only.product_id}?view=summary&from=scan` as Href,
+            );
             return;
           }
         }
@@ -187,7 +191,7 @@ export function ScanPage() {
   }, [isFocused, matchOcr, ocrEnabled, router]);
 
   function onSelectMatch(item: ProductMatch) {
-    router.push(`/product/${item.product_id}` as Href);
+    router.push(`/product/${item.product_id}?view=summary&from=scan` as Href);
   }
 
   const manualEntry = (
