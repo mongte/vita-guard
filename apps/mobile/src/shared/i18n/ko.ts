@@ -278,6 +278,24 @@ export const ko = {
     ingredientEdu: '원료 안내 (참고)',
     ingredientEduDisclaimer:
       '일반 정보이며 식약처 기능성 표시·의료 조언이 아닙니다.',
+    /** Consumer-context chips (not medical suitability). */
+    segmentsTitle: '이런 관심 맥락에서 자주 언급',
+    segmentLabels: {
+      general_adult: '성인 일반',
+      office: '직장·일상',
+      sport_recovery: '운동·회복',
+      bone_joint: '뼈·관절 관심',
+      beauty_skin: '피부·미용 관심',
+      vegan: '비건·채식',
+      senior: '시니어 관심',
+      pregnancy_interest: '임신·수유 관심',
+    } as const,
+    segmentDisclaimer:
+      '소비층 표시는 일반 정보이며 개인 적합·추천·안전을 의미하지 않습니다.',
+    segmentPregnancyDisclaimer:
+      '임신·수유 관련 표시는 관심 맥락 안내일 뿐이며, 섭취 적합·안전·의사 조언을 대체하지 않습니다. 섭취 전 라벨과 전문가 상담을 권장합니다.',
+    segmentPregnancyChipHint: '관심 · 의료 조언 아님',
+    narrativeAttribution: '카탈로그 / 원료 안내 (식약처 기능성 아님)',
     thinCatalogTitle: '원천 정보가 부족한 제품',
     thinCatalogBody:
       '해외 공개 DB에 이름만 등록된 경우가 있습니다. 용량·성분은 병 라벨을 확인하세요. 식약처 기능성 표시는 없을 수 있습니다.',
