@@ -174,6 +174,28 @@ assert(MAX_SCHEDULE_TIMES === 6, 'MAX_SCHEDULE_TIMES = 6');
   assert(r.source === 'structured', 'unsorted structured still structured');
 }
 
+// --- hard-cap drops wall-clock latest, not input-order latest (Issue 6) ---
+{
+  const r = parseDoseScheduleDefaults({
+    suggestedScheduleTimes: [
+      '22:00',
+      '21:00',
+      '20:00',
+      '19:00',
+      '18:00',
+      '17:00',
+      '07:00',
+      '08:00',
+    ],
+  });
+  assert(r.times.length === 6, 'unsorted >6 structured hard-cap length 6');
+  assertDeepEqual(
+    r.times,
+    ['07:00:00', '08:00:00', '17:00:00', '18:00:00', '19:00:00', '20:00:00'],
+    'hard-cap keeps earliest six by wall-clock (drops 21:00, 22:00)',
+  );
+}
+
 // --- before_meals family ---
 {
   const r = parseDoseScheduleDefaults({

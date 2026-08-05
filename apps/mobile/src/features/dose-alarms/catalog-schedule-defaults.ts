@@ -353,21 +353,35 @@ export function parseDoseScheduleDefaults(input: {
     }
   }
 
-  // 6 then 5: hard-cap before re-space so we never invent >6 then collapse (KD-S11)
-  times = times.slice(0, MAX_SCHEDULE_TIMES);
-  times = respaceByMinInterval(times, minIntervalHours);
-
-  // 7. Normalize HH:MM:SS, dedupe, sort ascending by wall-clock
+  // Normalize + chronological sort, then hard-cap by dropping latest extras (§B.3 step 6)
+  // before re-space so we never invent >6 then collapse (KD-S11).
   times = times
     .map((t) => toHhmmss(t))
     .filter((t): t is string => t != null);
+  {
+    const seen = new Set<string>();
+    times = times.filter((t) => {
+      if (seen.has(t)) return false;
+      seen.add(t);
+      return true;
+    });
+  }
+  times.sort((a, b) => (hhmmssToMinutes(a) ?? 0) - (hhmmssToMinutes(b) ?? 0));
+  times = times.slice(0, MAX_SCHEDULE_TIMES);
+  times = respaceByMinInterval(times, minIntervalHours);
 
-  const seen = new Set<string>();
-  times = times.filter((t) => {
-    if (seen.has(t)) return false;
-    seen.add(t);
-    return true;
-  });
+  // Re-normalize after re-space (already HH:MM:SS); keep chronological order
+  times = times
+    .map((t) => toHhmmss(t))
+    .filter((t): t is string => t != null);
+  {
+    const seen = new Set<string>();
+    times = times.filter((t) => {
+      if (seen.has(t)) return false;
+      seen.add(t);
+      return true;
+    });
+  }
   times.sort((a, b) => (hhmmssToMinutes(a) ?? 0) - (hhmmssToMinutes(b) ?? 0));
 
   if (times.length === 0) {
