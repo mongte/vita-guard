@@ -16,7 +16,8 @@ import {
 import {
   AlarmSchedulePicker,
   findIntervalClashes,
-  parseTimeParts,
+  MAX_SCHEDULE_TIMES,
+  normalizeScheduleTimes,
 } from '@/features/dose-alarms';
 import {
   useDeactivateStackItem,
@@ -36,25 +37,12 @@ type Props = {
   onStartSwap?: () => void;
   /** Opened right after scan→confirm add — emphasize alarm schedule */
   postAddMode?: boolean;
+  /**
+   * Active stack size for KD-S17 weekly soft-cap estimate
+   * (`times × days × stackItemCount`). Defaults to 1 when omitted.
+   */
+  stackItemCount?: number;
 };
-
-function normalizeScheduleTimes(times: string[]): string[] {
-  const seen = new Set<string>();
-  const out: string[] = [];
-  for (const t of times) {
-    const p = parseTimeParts(t);
-    if (!p) continue;
-    const n = `${String(p.hour).padStart(2, '0')}:${String(p.minute).padStart(2, '0')}:00`;
-    if (seen.has(n)) continue;
-    seen.add(n);
-    out.push(n);
-  }
-  return out.sort((a, b) => {
-    const pa = parseTimeParts(a)!;
-    const pb = parseTimeParts(b)!;
-    return pa.hour * 60 + pa.minute - (pb.hour * 60 + pb.minute);
-  });
-}
 
 /**
  * Edit stack defaults: schedule, started_at, min_interval_hours (KD30), suppress, deactivate, swap.
@@ -67,6 +55,7 @@ export function EditStackItemSheet({
   onClose,
   onStartSwap,
   postAddMode = false,
+  stackItemCount,
 }: Props) {
   const scheme = useColorScheme() ?? 'light';
   const palette = Colors[scheme];
@@ -92,7 +81,11 @@ export function EditStackItemSheet({
       item.min_interval_hours != null ? String(item.min_interval_hours) : '',
     );
     setGuidance(item.interval_guidance_text ?? '');
-    const initialTimes = normalizeScheduleTimes(item.schedule_times ?? []);
+    // Prefill hard-capped (KD-S11) so legacy >6 rows display/save consistently.
+    const initialTimes = normalizeScheduleTimes(
+      item.schedule_times ?? [],
+      MAX_SCHEDULE_TIMES,
+    );
     setTimes(initialTimes);
     // Empty persisted times = no alarms (parity); prefill alarms-off toggle.
     setAlarmsDisabled(initialTimes.length === 0);
@@ -140,6 +133,16 @@ export function EditStackItemSheet({
     return n;
   }
 
+  function applyTimes(next: string[]) {
+    const capped = normalizeScheduleTimes(next, MAX_SCHEDULE_TIMES);
+    setTimes(capped);
+    // B.4: empty times = alarms off (clear-all auto-toggles; avoids "pick a time" UX).
+    if (capped.length === 0) {
+      setAlarmsDisabled(true);
+    }
+    setClashAck(false);
+  }
+
   async function onSave() {
     setError(null);
     try {
@@ -151,17 +154,18 @@ export function EditStackItemSheet({
       }
 
       // Empty times or alarmsDisabled → no alarms (updateStackItem parity).
-      const scheduleTimes = alarmsDisabled ? [] : times;
+      // Cap again on save (defense-in-depth KD-S11).
+      const scheduleTimes = alarmsDisabled
+        ? []
+        : normalizeScheduleTimes(times, MAX_SCHEDULE_TIMES);
       if (scheduleTimes.length > 0 && days.length === 0) {
         setError(ko.alarms.invalidDays);
         return;
       }
 
       if (liveClashes.length > 0 && !clashAck) {
-        const c = liveClashes[0]!;
-        setError(
-          ko.alarms.intervalClash(c.minIntervalHours, c.earlierTime, c.laterTime),
-        );
+        // Picker already surfaces clash via clashHints — avoid duplicate full copy.
+        setError(ko.alarms.intervalClashAckHint);
         setClashAck(true);
         return;
       }
@@ -264,14 +268,15 @@ export function EditStackItemSheet({
             </View>
           ) : null}
 
-          <ScrollView style={styles.form} bounces={false} keyboardShouldPersistTaps="handled">
+          <ScrollView
+            style={styles.form}
+            bounces={false}
+            keyboardShouldPersistTaps="handled"
+          >
             <AlarmSchedulePicker
               times={times}
               days={days}
-              onChangeTimes={(next) => {
-                setTimes(next);
-                setClashAck(false);
-              }}
+              onChangeTimes={applyTimes}
               onChangeDays={(next) => {
                 setDays(next);
                 setClashAck(false);
@@ -284,6 +289,7 @@ export function EditStackItemSheet({
               minIntervalHours={parsedIntervalHours}
               clashHints={liveClashes}
               disabled={busy}
+              stackItemCount={stackItemCount}
             />
 
             <FieldLabel muted={palette.muted}>{ko.stack.startedAt}</FieldLabel>
@@ -353,7 +359,14 @@ export function EditStackItemSheet({
 
             <View style={styles.switchRow} lightColor="transparent" darkColor="transparent">
               <View style={styles.switchText} lightColor="transparent" darkColor="transparent">
-                <Text style={styles.switchTitle}>{ko.alarms.suppressInterval}</Text>
+                <Text
+                  style={[
+                    styles.switchTitle,
+                    alarmsDisabled ? { color: palette.muted } : null,
+                  ]}
+                >
+                  {ko.alarms.suppressInterval}
+                </Text>
                 <Text style={[styles.hint, { color: palette.muted }]}>
                   {ko.alarms.suppressIntervalHint}
                 </Text>
@@ -366,7 +379,7 @@ export function EditStackItemSheet({
               <Switch
                 value={suppress}
                 onValueChange={setSuppress}
-                disabled={busy}
+                disabled={busy || alarmsDisabled}
                 trackColor={{ true: palette.tint }}
               />
             </View>
@@ -512,7 +525,8 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   form: {
-    maxHeight: 360,
+    // Taller than free-text era (360) so picker + suppress stay reachable on small phones.
+    maxHeight: 520,
   },
   label: {
     fontSize: 12,

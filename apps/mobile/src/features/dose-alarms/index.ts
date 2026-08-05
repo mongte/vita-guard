@@ -1,5 +1,6 @@
 export {
   AlarmSchedulePicker,
+  normalizeScheduleTimes,
   SCHEDULE_PRESETS,
   SOFT_PREFER_TIMES,
   type AlarmSchedulePickerProps,

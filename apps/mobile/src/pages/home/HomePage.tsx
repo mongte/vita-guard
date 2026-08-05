@@ -5,6 +5,7 @@ import { ScrollView, StyleSheet } from 'react-native';
 import type { StackTodayItem } from '@/entities/stack';
 import { useDoseAlarmSync } from '@/features/dose-alarms';
 import { EditStackItemSheet } from '@/features/stack-edit';
+import { useMyStackToday } from '@/features/stack-today';
 import { ko } from '@/shared/i18n/ko';
 import { Colors } from '@/shared/ui/colors';
 import { Text } from '@/shared/ui/Themed';
@@ -21,6 +22,9 @@ export function HomePage() {
   const palette = Colors[scheme];
   const [editing, setEditing] = useState<StackTodayItem | null>(null);
   const { permission, ensurePermissionAndSync } = useDoseAlarmSync();
+  // Shared query cache with TodayWidget — for KD-S17 soft-cap estimate only.
+  const { data: stackToday } = useMyStackToday();
+  const stackItemCount = stackToday?.length;
 
   const onStartSwap = useCallback(() => {
     router.push('/(tabs)/search' as Href);
@@ -58,6 +62,7 @@ export function HomePage() {
         item={editing}
         onClose={() => setEditing(null)}
         onStartSwap={onStartSwap}
+        stackItemCount={stackItemCount}
       />
     </>
   );

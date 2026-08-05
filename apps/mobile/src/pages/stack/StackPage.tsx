@@ -205,6 +205,7 @@ export function StackPage() {
         onClose={onCloseEdit}
         onStartSwap={onStartSwap}
         postAddMode={afterAddBanner}
+        stackItemCount={items.length}
       />
     </>
   );

@@ -54,9 +54,6 @@ export const ko = {
     delayCopy: 'OS 절전으로 알람이 수 분 지연될 수 있어요.',
     notificationTitle: '복용 시간이에요',
     notificationBody: (name: string) => `${name} — 오늘 체크인해 보세요.`,
-    scheduleTimes: '알람 시각 (쉼표 구분)',
-    scheduleTimesPlaceholder: '예: 09:00, 21:00',
-    scheduleTimesHint: '기기 로컬 시각 기준. 요일은 아래에서 선택합니다.',
     scheduleDays: '알람 요일',
     dayLabels: ['일', '월', '화', '수', '목', '금', '토'] as const,
     suppressInterval: '간격 가드 (복용 후 최소 간격 내 알람 숨김)',
@@ -68,6 +65,8 @@ export const ko = {
     intervalClash: (n: number, earlier: string, later: string) =>
       `최소 간격 ${n}시간 미만 — ${earlier}와 ${later} 알람이 가깝습니다. 조정이 필요할 수 있어요.`,
     intervalClashKeep: '이대로 저장',
+    /** Sheet-level ack when picker already surfaces the clash line */
+    intervalClashAckHint: '간격 충돌을 확인한 뒤 다시 저장해 주세요.',
     invalidTimes: '시각은 HH:MM 형식으로 입력해 주세요. (예: 09:00, 21:00)',
     invalidDays: '알람 요일을 하나 이상 선택해 주세요.',
     scheduledSummary: (n: number) => `등록된 로컬 알람 슬롯 약 ${n}개`,

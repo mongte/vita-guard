@@ -99,6 +99,17 @@ function resolveHardMax(maxTimes: number | undefined): number {
   return Math.max(1, Math.min(raw, MAX_SCHEDULE_TIMES));
 }
 
+/**
+ * Normalize wall-clock times to unique sorted HH:MM:SS, hard-capped (KD-S11).
+ * Shared by picker commits and edit/confirm prefill/save paths.
+ */
+export function normalizeScheduleTimes(
+  times: string[],
+  maxTimes: number = MAX_SCHEDULE_TIMES,
+): string[] {
+  return sortAndDedupeTimes(times).slice(0, resolveHardMax(maxTimes));
+}
+
 /** Keep only integer day indices 0–6, sorted unique. */
 function normalizeDays(days: number[]): ScheduleDay[] {
   const seen = new Set<ScheduleDay>();
