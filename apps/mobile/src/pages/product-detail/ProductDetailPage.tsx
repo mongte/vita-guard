@@ -1,11 +1,12 @@
 import { useFocusEffect, useRouter, type Href } from 'expo-router';
-import { useCallback, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Pressable,
   ScrollView,
   StyleSheet,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   ProductApiError,
@@ -19,7 +20,11 @@ import {
   type ProductNarrative,
 } from '@/entities/product/ingredient-edu';
 import { ConfirmProductSheet } from '@/features/product-confirm';
-import { useProductDetail } from '@/features/product-detail';
+import {
+  resolveInitialView,
+  useProductDetail,
+  type ProductViewMode,
+} from '@/features/product-detail';
 import { peekSwapIntent } from '@/features/stack-today/swap-intent';
 import { ko } from '@/shared/i18n/ko';
 import { Colors } from '@/shared/ui/colors';
@@ -31,20 +36,55 @@ type Props = {
   productId: string;
   /** From Trust push deep link ?issueId= */
   highlightIssueId?: string;
+  /** ?view=summary|detail (expo-router may pass string[]) */
+  viewParam?: string | string[] | null;
+  /** ?from=scan|search|push|link — analytics only (PR-V3) */
+  fromParam?: string | string[] | null;
 };
 
 /**
  * Product card: identity, dose/timing, claims, ingredients, Trust tiers.
  * Confirm sheet → insert user_stack_items (or swap) with started_at + interval (PR6).
+ *
+ * PR-V1: sticky CTA footer + view-mode plumbing (segment UI deferred to PR-V2).
+ * Mode changes (PR-V2): call setViewMode → router.setParams({ view }) → re-resolve.
  */
-export function ProductDetailPage({ productId, highlightIssueId }: Props) {
+export function ProductDetailPage({
+  productId,
+  highlightIssueId,
+  viewParam,
+  fromParam: _fromParam,
+}: Props) {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const scheme = useColorScheme() ?? 'light';
   const palette = Colors[scheme];
   const { data, isLoading, isError, error, refetch } = useProductDetail(productId);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [swapActive, setSwapActive] = useState(() => Boolean(peekSwapIntent()));
+
+  // Derived from route; PR-V2 segment uses setViewMode → setParams → re-render.
+  const viewMode = resolveInitialView({
+    viewParam,
+    issueId: highlightIssueId,
+  });
+
+  /** URL-backed mode switch (plumbing for ProductViewSegment in PR-V2). */
+  const setViewMode = useCallback(
+    (next: ProductViewMode) => {
+      router.setParams({ view: next });
+    },
+    [router],
+  );
+
+  const scrollRef = useRef<ScrollView>(null);
+
+  // KD-V14: reset scroll on mode/product change (ScrollView key remounts too).
+  // setViewMode is intentional plumbing for PR-V2 segment (setParams); listed so it stays live.
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+  }, [viewMode, productId, setViewMode]);
 
   useFocusEffect(
     useCallback(() => {
@@ -117,9 +157,16 @@ export function ProductDetailPage({ productId, highlightIssueId }: Props) {
       data.ingredients.length === 0 &&
       functionalClaims.length === 0);
 
+  const footerPadBottom = Math.max(insets.bottom, 12);
+
   return (
-    <>
-      <ScrollView contentContainerStyle={styles.scroll}>
+    <View style={styles.root} lightColor="transparent" darkColor="transparent">
+      <ScrollView
+        ref={scrollRef}
+        key={`${productId}-${viewMode}`}
+        style={styles.scrollFlex}
+        contentContainerStyle={[styles.scroll, { paddingBottom: 24 }]}
+      >
         <Text style={styles.name}>{p.name}</Text>
         {translationPending ? (
           <Text style={[styles.translationChip, { color: palette.muted }]}>
@@ -139,12 +186,7 @@ export function ProductDetailPage({ productId, highlightIssueId }: Props) {
             ko.search.unknownManufacturer}
         </Text>
 
-        <SegmentChipRow segments={segments} palette={palette} />
-
-        {narrative ? (
-          <HeroNarrativeBlock narrative={narrative} palette={palette} />
-        ) : null}
-
+        {/* KD-V17: thin banner before hero (both modes; segment deferred) */}
         {isThin ? (
           <View
             style={[styles.thinBanner, { borderColor: palette.border, backgroundColor: palette.card }]}
@@ -158,6 +200,12 @@ export function ProductDetailPage({ productId, highlightIssueId }: Props) {
               {ko.product.thinCatalogBody}
             </Text>
           </View>
+        ) : null}
+
+        <SegmentChipRow segments={segments} palette={palette} />
+
+        {narrative ? (
+          <HeroNarrativeBlock narrative={narrative} palette={palette} />
         ) : null}
 
         <DataSourceBadges
@@ -288,7 +336,21 @@ export function ProductDetailPage({ productId, highlightIssueId }: Props) {
         {successMsg ? (
           <Text style={[styles.success, { color: palette.tint }]}>{successMsg}</Text>
         ) : null}
+      </ScrollView>
 
+      {/* Sticky page footer CTA + legal (KD-V9); safe-area for home indicator */}
+      <View
+        style={[
+          styles.stickyFooter,
+          {
+            borderTopColor: palette.border,
+            backgroundColor: palette.card,
+            paddingBottom: footerPadBottom,
+          },
+        ]}
+        lightColor={palette.card}
+        darkColor={palette.card}
+      >
         <Pressable
           style={[styles.cta, { backgroundColor: palette.tint }]}
           onPress={() => {
@@ -300,11 +362,10 @@ export function ProductDetailPage({ productId, highlightIssueId }: Props) {
             {swapActive ? ko.product.swapToStack : ko.product.addToStack}
           </Text>
         </Pressable>
-
         <Text style={[styles.disclaimer, { color: palette.muted }]}>
           {ko.legal.disclaimerShort}
         </Text>
-      </ScrollView>
+      </View>
 
       <ConfirmProductSheet
         visible={confirmOpen}
@@ -347,7 +408,7 @@ export function ProductDetailPage({ productId, highlightIssueId }: Props) {
           router.replace(`/(tabs)/stack?toast=${toastKey}` as Href);
         }}
       />
-    </>
+    </View>
   );
 }
 
@@ -577,6 +638,12 @@ function MetaRow({
 }
 
 const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+  scrollFlex: {
+    flex: 1,
+  },
   center: {
     flex: 1,
     alignItems: 'center',
@@ -661,7 +728,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 12,
     padding: 12,
-    marginTop: 12,
+    marginTop: 4,
     gap: 6,
   },
   thinTitle: {
@@ -732,7 +799,6 @@ const styles = StyleSheet.create({
   },
   scroll: {
     padding: 20,
-    paddingBottom: 40,
     gap: 16,
   },
   name: {
@@ -797,11 +863,16 @@ const styles = StyleSheet.create({
   ingAmount: {
     fontSize: 13,
   },
+  stickyFooter: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: 20,
+    paddingTop: 12,
+    gap: 8,
+  },
   cta: {
     borderRadius: 12,
     paddingVertical: 16,
     alignItems: 'center',
-    marginTop: 4,
   },
   ctaText: {
     color: '#ffffff',

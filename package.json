@@ -25,6 +25,7 @@
     "test:stack-schedule-write": "pnpm --dir scripts exec tsx test-stack-schedule-write.ts",
     "test:issue-link": "pnpm --dir scripts exec tsx test-issue-link.ts",
     "test:issue-push": "pnpm --dir scripts exec tsx test-issue-push.ts",
+    "test:product-view-mode": "pnpm --dir scripts exec tsx test-product-view-mode.ts",
     "ci": "pnpm lint && pnpm typecheck"
   },
   "engines": {

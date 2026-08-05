@@ -1,23 +1,28 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { StyleSheet } from 'react-native';
 
+import { normalizeQueryParam } from '@/features/product-detail';
 import { ProductDetailPage } from '@/pages/product-detail';
 import { ko } from '@/shared/i18n/ko';
 import { Text, View } from '@/shared/ui/Themed';
 
 /**
- * Product detail deep link: /product/:id (auth-gated via root useAuthGate).
+ * Catalog product detail: /product/:id (login optional).
+ * useAuthGate only restores returnTo after OTP — does not force login here.
  * Push / design scheme: vitaguard://products/:id/issues/:issueId → ?issueId=
+ * Optional: ?view=summary|detail · ?from=scan|search|push|link
  */
 export default function ProductDetailRoute() {
   const params = useLocalSearchParams<{
     id: string | string[];
     issueId?: string | string[];
+    view?: string | string[];
+    from?: string | string[];
   }>();
-  const raw = params.id;
-  const id = Array.isArray(raw) ? raw[0] : raw;
-  const issueRaw = params.issueId;
-  const issueId = Array.isArray(issueRaw) ? issueRaw[0] : issueRaw;
+  const id = normalizeQueryParam(params.id);
+  const issueId = normalizeQueryParam(params.issueId);
+  const viewParam = params.view;
+  const fromParam = params.from;
 
   if (!id) {
     return (
@@ -31,7 +36,12 @@ export default function ProductDetailRoute() {
   return (
     <>
       <Stack.Screen options={{ title: ko.product.title, headerBackTitle: ko.common.back }} />
-      <ProductDetailPage productId={id} highlightIssueId={issueId} />
+      <ProductDetailPage
+        productId={id}
+        highlightIssueId={issueId}
+        viewParam={viewParam}
+        fromParam={fromParam}
+      />
     </>
   );
 }
