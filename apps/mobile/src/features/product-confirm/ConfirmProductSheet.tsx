@@ -39,6 +39,8 @@ export type ConfirmCandidate = Pick<
   /** Catalog defaults copied into stack on add */
   min_interval_hours?: number | null;
   timing_text?: string | null;
+  daily_dose_text?: string | null;
+  how_to_take_text?: string | null;
 };
 
 type Props = {
@@ -205,12 +207,47 @@ export function ConfirmProductSheet({
               value={candidate.report_no}
               muted={palette.muted}
             />
+
+            <Text style={[styles.sectionLabel, { color: palette.muted }]}>
+              {ko.confirm.doseSection}
+            </Text>
+            <Field
+              label={ko.product.dailyDose}
+              value={candidate.daily_dose_text}
+              muted={palette.muted}
+            />
+            <Field
+              label={ko.product.howToTake}
+              value={candidate.how_to_take_text}
+              muted={palette.muted}
+            />
+            <Field
+              label={ko.product.timing}
+              value={candidate.timing_text}
+              muted={palette.muted}
+            />
             {candidate.min_interval_hours != null ? (
               <Field
                 label={ko.product.minInterval}
                 value={ko.product.minIntervalValue(candidate.min_interval_hours)}
                 muted={palette.muted}
               />
+            ) : null}
+
+            {!isSwap ? (
+              <>
+                <Text style={[styles.sectionLabel, { color: palette.muted }]}>
+                  {ko.confirm.alarmSection}
+                </Text>
+                <Field
+                  label={ko.alarms.sectionTitle}
+                  value={ko.alarms.defaultScheduleShort}
+                  muted={palette.muted}
+                />
+                <Text style={[styles.alarmHint, { color: palette.muted }]}>
+                  {ko.alarms.defaultScheduleNote}
+                </Text>
+              </>
             ) : null}
           </ScrollView>
 
@@ -289,7 +326,19 @@ const styles = StyleSheet.create({
     lineHeight: 17,
   },
   fields: {
-    maxHeight: 280,
+    maxHeight: 340,
+  },
+  sectionLabel: {
+    fontSize: 12,
+    fontWeight: '700',
+    marginTop: 14,
+    marginBottom: 2,
+  },
+  alarmHint: {
+    fontSize: 12,
+    lineHeight: 17,
+    marginTop: 6,
+    marginBottom: 4,
   },
   field: {
     paddingVertical: 10,

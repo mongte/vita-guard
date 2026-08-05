@@ -18,12 +18,13 @@ import { Text, View } from '@/shared/ui/Themed';
 import { useColorScheme } from '@/shared/ui/useColorScheme';
 
 export default function LoginScreen() {
-  const { sendOtp, isConfigured, signInDev } = useAuth();
+  const { sendOtp, signInWithPassword, isConfigured, signInDev } = useAuth();
   const router = useRouter();
   const scheme = useColorScheme() ?? 'light';
   const palette = Colors[scheme];
 
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const isDev = typeof __DEV__ !== 'undefined' && __DEV__;
@@ -32,7 +33,7 @@ export default function LoginScreen() {
     authFunnel.loginViewed();
   }, []);
 
-  // If user lands on login in __DEV__ (e.g. after sign-out), one-tap re-entry.
+  /** UI-only; no Supabase JWT — barcode/catalog RPC will not work. */
   function onDevContinue() {
     signInDev();
     router.replace('/(tabs)');
@@ -61,6 +62,28 @@ export default function LoginScreen() {
     });
   }
 
+  async function onPasswordLogin() {
+    if (!canSubmit) return;
+    setError(null);
+    setBusy(true);
+    const result = await signInWithPassword(email, password);
+    setBusy(false);
+    if (result.error) {
+      setError(result.error);
+      return;
+    }
+    router.replace('/(tabs)');
+  }
+
+  const inputStyle = [
+    styles.input,
+    {
+      color: palette.text,
+      borderColor: palette.border,
+      backgroundColor: palette.card,
+    },
+  ];
+
   return (
     <KeyboardAvoidingView
       style={styles.flex}
@@ -78,63 +101,103 @@ export default function LoginScreen() {
           keyboardType="email-address"
           placeholder={ko.auth.emailPlaceholder}
           placeholderTextColor={palette.muted}
-          style={[
-            styles.input,
-            {
-              color: palette.text,
-              borderColor: palette.border,
-              backgroundColor: palette.card,
-            },
-          ]}
+          style={inputStyle}
           value={email}
           onChangeText={setEmail}
           editable={!busy && isConfigured}
           onSubmitEditing={() => void onSubmit()}
         />
 
-        {error ? <Text style={[styles.error, { color: palette.danger }]}>{error}</Text> : null}
-        {isDev ? (
-          <Text style={[styles.warn, { color: palette.tint }]}>{ko.auth.devBypassHint}</Text>
+        {isDev && isConfigured ? (
+          <>
+            <Text style={styles.label}>{ko.auth.passwordLabel}</Text>
+            <TextInput
+              autoCapitalize="none"
+              autoComplete="password"
+              autoCorrect={false}
+              secureTextEntry
+              placeholder={ko.auth.passwordPlaceholder}
+              placeholderTextColor={palette.muted}
+              style={inputStyle}
+              value={password}
+              onChangeText={setPassword}
+              editable={!busy}
+              onSubmitEditing={() => void onPasswordLogin()}
+            />
+          </>
         ) : null}
-        {!isConfigured && !isDev ? (
+
+        {error ? <Text style={[styles.error, { color: palette.danger }]}>{error}</Text> : null}
+        {!isConfigured ? (
           <Text style={[styles.warn, { color: palette.muted }]}>{ko.auth.notConfigured}</Text>
         ) : null}
 
-        {isDev ? (
-          <Pressable
-            style={[styles.button, { backgroundColor: palette.tint }]}
-            onPress={onDevContinue}
-          >
+        {/* Live backend: OTP (production path) */}
+        <Pressable
+          style={[
+            styles.button,
+            {
+              backgroundColor: palette.tint,
+              opacity: canSubmit ? 1 : 0.5,
+            },
+          ]}
+          onPress={() => void onSubmit()}
+          disabled={!canSubmit}
+        >
+          {busy ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
             <Text style={styles.buttonText} lightColor="#fff" darkColor="#fff">
-              {ko.auth.devContinue}
+              {ko.auth.sendCode}
             </Text>
-          </Pressable>
-        ) : (
+          )}
+        </Pressable>
+
+        {isDev && isConfigured ? (
           <Pressable
             style={[
               styles.button,
               {
                 backgroundColor: palette.tint,
-                opacity: canSubmit ? 1 : 0.5,
+                opacity: canSubmit && password.length >= 6 ? 1 : 0.5,
               },
             ]}
-            onPress={() => void onSubmit()}
-            disabled={!canSubmit}
+            onPress={() => void onPasswordLogin()}
+            disabled={!canSubmit || password.length < 6}
           >
-            {busy ? (
-              <ActivityIndicator color="#fff" />
-            ) : (
-              <Text style={styles.buttonText} lightColor="#fff" darkColor="#fff">
-                {ko.auth.sendCode}
-              </Text>
-            )}
+            <Text style={styles.buttonText} lightColor="#fff" darkColor="#fff">
+              {ko.auth.passwordLogin}
+            </Text>
           </Pressable>
-        )}
+        ) : null}
 
-        {busy && !isDev ? (
+        {busy ? (
           <Text style={[styles.warn, { color: palette.muted, textAlign: 'center' }]}>
             {ko.auth.sending}
           </Text>
+        ) : null}
+
+        {isDev ? (
+          <>
+            <Text style={[styles.warn, { color: palette.muted, marginTop: 8 }]}>
+              {ko.auth.devBypassHint}
+            </Text>
+            <Pressable
+              style={[
+                styles.button,
+                {
+                  backgroundColor: 'transparent',
+                  borderWidth: 1,
+                  borderColor: palette.border,
+                },
+              ]}
+              onPress={onDevContinue}
+            >
+              <Text style={[styles.buttonText, { color: palette.text }]}>
+                {ko.auth.devContinue}
+              </Text>
+            </Pressable>
+          </>
         ) : null}
 
         <Text style={[styles.disclaimer, { color: palette.muted }]}>

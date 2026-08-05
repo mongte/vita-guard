@@ -8,6 +8,7 @@ import {
   getDosePermissionStatus,
   notificationsSupported,
 } from '@/features/dose-alarms/permissions';
+import { isExpoGo, remotePushSupported } from '@/shared/lib/runtime';
 
 export type PushRegisterResult =
   | { ok: true; token: string }
@@ -31,7 +32,9 @@ function resolveEasProjectId(): string | null {
  * Request/ensure permission + Android channels, fetch Expo push token,
  * upsert into user_devices. Safe to call on foreground / permission grant.
  *
- * Expo Go remote push is unreliable — EAS dev builds recommended (design PR9).
+ * Expo Go: remote push removed (SDK 53+ Android logs ERROR if token APIs used).
+ * Skip token fetch in Expo Go — use EAS development builds for Trust remote push.
+ * Local dose alarms do not need this function.
  */
 export async function registerPushForCurrentUser(): Promise<PushRegisterResult> {
   if (!notificationsSupported()) {
@@ -41,6 +44,11 @@ export async function registerPushForCurrentUser(): Promise<PushRegisterResult> 
   // Web cannot receive Expo remote push in this app
   if (Platform.OS === 'web') {
     return { ok: false, reason: 'web' };
+  }
+
+  // Never call getExpoPushTokenAsync in Expo Go (Android console.error redbox noise).
+  if (!remotePushSupported() || isExpoGo()) {
+    return { ok: false, reason: 'expo_go_no_remote_push' };
   }
 
   await ensureNotificationChannels();

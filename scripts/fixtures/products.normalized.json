@@ -2,8 +2,9 @@
   "meta": {
     "adapterShape": "NormalizedProduct",
     "sourceSystem": "mfds_catalog",
-    "count": 100,
-    "synthetic": true
+    "count": 101,
+    "synthetic": true,
+    "includes_real_upc": "898220013302"
   },
   "products": [
     {
@@ -5143,6 +5144,49 @@
         "DAY_NTK_CNT": "1일 1회, 1회 1포",
         "fixture": true,
         "masked": true
+      }
+    },
+    {
+      "id": "d326e100-15fd-4f4c-911f-a5d7f36a7a45",
+      "externalKey": "cgN:omega3:898220013302",
+      "name": "California Gold Nutrition 오메가3 프리미엄 피쉬오일",
+      "brandName": "California Gold Nutrition",
+      "manufacturerName": "iHerb LLC / Calgn",
+      "barcode": "898220013302",
+      "reportNo": null,
+      "dailyDoseText": "1일 2연질캡슐, 식사와 함께",
+      "howToTakeText": "라벨 및 Open Food Facts 성분 정보를 확인하세요.",
+      "timingText": "식사와 함께",
+      "minIntervalHours": 12,
+      "form": "softgel",
+      "claims": [
+        {
+          "claimText": "피쉬오일 농축물(오메가3). 라벨 참고 정보이며 식약처 기능성 표시가 아닙니다.",
+          "sourceSystem": "manual"
+        }
+      ],
+      "ingredients": [
+        {
+          "name": "피쉬오일(오메가3)",
+          "amountValue": null,
+          "amountUnit": null,
+          "amountText": "연질캡슐당 라벨 표기량",
+          "isPrimary": true
+        }
+      ],
+      "contentHash": "75b88f8bd2b805902236202a692f956508915779772db54fe560a01b4fb4c9ac",
+      "dataCompleteness": 75,
+      "isActive": true,
+      "isSearchable": true,
+      "sourceSystem": "manual",
+      "fixtureTag": "real_upc_calgn_omega3",
+      "nameOriginal": "California Gold Nutrition Omega-3 Premium Fish Oil",
+      "translationStatus": "ok",
+      "translationMethod": "glossary",
+      "raw": {
+        "note": "User phone-test product from bottle photo UPC 898220013302",
+        "upc": "898220013302",
+        "name_original": "California Gold Nutrition Omega-3 Premium Fish Oil"
       }
     }
   ]

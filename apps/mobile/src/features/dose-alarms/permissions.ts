@@ -1,9 +1,27 @@
 import { Linking, Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 
+import { isExpoGo } from '@/shared/lib/runtime';
+
 import { DOSE_CHANNEL_ID, TRUST_CHANNEL_ID } from './notification-ids';
 
 export type DosePermissionStatus = 'granted' | 'denied' | 'undetermined' | 'unsupported';
+
+let disabledExpoGoPushAutoReg = false;
+
+/**
+ * Stop expo-notifications DevicePushToken auto-registration in Expo Go
+ * (avoids further getDevicePushTokenAsync → Android console.error).
+ */
+async function disableExpoGoPushAutoRegistration(): Promise<void> {
+  if (disabledExpoGoPushAutoReg || !isExpoGo()) return;
+  disabledExpoGoPushAutoReg = true;
+  try {
+    await Notifications.setAutoServerRegistrationEnabledAsync(false);
+  } catch {
+    // Module may be unavailable — ignore
+  }
+}
 
 export function notificationsSupported(): boolean {
   return Platform.OS === 'ios' || Platform.OS === 'android';
@@ -13,6 +31,8 @@ export function notificationsSupported(): boolean {
 export async function ensureNotificationChannels(): Promise<void> {
   if (Platform.OS !== 'android') return;
 
+  await disableExpoGoPushAutoRegistration();
+
   await Notifications.setNotificationChannelAsync(DOSE_CHANNEL_ID, {
     name: '복용 알람',
     importance: Notifications.AndroidImportance.DEFAULT,
@@ -21,6 +41,7 @@ export async function ensureNotificationChannels(): Promise<void> {
     lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
   });
 
+  // Trust remote channel only useful outside Expo Go; still create for consistency.
   await Notifications.setNotificationChannelAsync(TRUST_CHANNEL_ID, {
     name: '공표 알림',
     importance: Notifications.AndroidImportance.HIGH,

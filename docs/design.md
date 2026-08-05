@@ -8,7 +8,7 @@
 | **Status** | Draft rev.4 — PO OQ answers incorporated (OQ2/10/11/12); implementation-ready |
 | **Codename / Repo** | Vita Guard · workspace `vita-guard` (greenfield) |
 | **Market** | Korea-first consumer (건강정보 + 습관 가드). **Not** a medical device / diagnosis / treatment product |
-| **Client** | React Native via **Expo SDK 53** (managed + EAS dev builds) |
+| **Client** | React Native via **Expo SDK 54** (managed + EAS dev builds) |
 | **Backend** | Supabase project **`fxmxhcyfkokagplitdgi`** (Postgres, Auth, RLS, Storage, Edge, pg_cron) |
 
 ---
@@ -135,7 +135,7 @@ MVP에서 “인터넷 화면 공유 / 사려는 제품 화면”은 **앱 내 �
 
 | # | Decision | Choice | Rationale |
 |---|----------|--------|-----------|
-| KD1 | Client | **Expo SDK 53** (managed + EAS) | 바코드·알림 API 고정. 바코드는 **`expo-camera` `CameraView`**. Bare는 hard-block 시에만. |
+| KD1 | Client | **Expo SDK 54** (managed + EAS) | 바코드·알림 API 고정. 바코드는 **`expo-camera` `CameraView`**. Bare는 hard-block 시에만. |
 | KD2 | Navigation / structure | **Expo Router + FSD-lite** | 파일 라우트 + 레이어로 RN 성장 관리. |
 | KD3 | Backend | **Supabase project `fxmxhcyfkokagplitdgi`** | Existing project; Auth, Postgres, RLS, Storage, Edge, Vault. Region: confirm in dashboard (PIPA if non-KR). |
 | KD4 | Catalog intelligence | **DB-first; LLM assist only** | 지연·비용·출처 귀속. |
@@ -175,7 +175,7 @@ MVP에서 “인터넷 화면 공유 / 사려는 제품 화면”은 **앱 내 �
 
 ```mermaid
 flowchart TB
-  subgraph Client["Expo RN App SDK 53"]
+  subgraph Client["Expo RN App SDK 54"]
     UI[Screens / FSD layers]
     LocalNotif[expo-notifications local]
     Camera[CameraView barcode / OCR]
@@ -218,7 +218,7 @@ flowchart TB
 ```text
 vita-guard/
   apps/
-    mobile/                 # Expo RN SDK 53
+    mobile/                 # Expo RN SDK 54
       app/                  # Expo Router (thin)
       src/
         pages/
@@ -1750,7 +1750,7 @@ UI: taken/skipped/none; strong trust badge if confirmed &gt; 0; muted if only po
 |-----------|------|
 | 네이티브 모듈 자유 | 속도·OTA·알림 보일러플레이트 |
 
-**Choose Expo SDK 53** + EAS.
+**Choose Expo SDK 54** + EAS.
 
 ### 5) Server-scheduled dose push
 
@@ -2006,7 +2006,7 @@ Slip strategy: cut OCR (PR10d) and enrichment-pass; keep barcode + tiered Trust 
 | OQ5 | Social login 타이밍 | post-MVP default / earlier if store requires | Auth UX; Apple Sign-In if other social |
 | OQ6 | Pending 상태 사용자 노출 깊이 | detailed / minimal | 지원 부하 |
 | OQ7 | 이후 모네타이제이션: free watch limit? | — | product |
-| OQ8 | Expo SDK 53 이후 업그레이드 cadence | — | maintenance |
+| OQ8 | Expo SDK 54 이후 업그레이드 cadence | — | maintenance |
 | OQ9 | Trust 카피 **세부 문구** legal 리뷰 (방향은 KD31 고정; 문장 polish) | legal | 규제 인식 |
 
 *설계 고정: Model A; raw 90d; RPC-only; KD23–31; OTP primary; tiered Trust; structured intervals; device wall-clock alarms; anon search off; project fxmxhcyfkokagplitdgi.*
@@ -2028,7 +2028,7 @@ Slip strategy: cut OCR (PR10d) and enrichment-pass; keep barcode + tiered Trust 
 
 ## Implementation checklist (DoD MVP)
 
-- [ ] Expo SDK 53 builds iOS/Android via EAS
+- [ ] Expo SDK 54 builds iOS/Android via EAS
 - [ ] CI: lint, tsc, RLS tests (every public table has RLS)
 - [ ] Auth **email OTP** primary; two-user isolation tests
 - [ ] Pending: user cannot set `promoted` / `matched_product_id`
@@ -2067,7 +2067,7 @@ Each PR is independently reviewable and mergeable. **Track A** calendar **7–9 
 
 ### PR1 — RN scaffold + OTP Auth + CI
 
-- **Title:** `chore: Expo SDK 53 scaffold, email OTP Auth, pnpm, CI`
+- **Title:** `chore: Expo SDK 54 scaffold, email OTP Auth, pnpm, CI`
 - **Files/components:** `apps/mobile/**`, `pnpm-workspace.yaml`, `.github/workflows/ci.yml`, supabase client, OTP auth screens, `returnTo` deep-link helper, i18n
 - **Dependencies:** none
 - **Description:** Expo Router tabs, **email OTP primary**, session restore, TanStack Query, scheme `vitaguard`, deep-link auth gate. CI lint/tsc.

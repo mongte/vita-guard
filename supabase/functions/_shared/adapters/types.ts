@@ -7,12 +7,17 @@ export type SourceSystem =
   | 'mfds_catalog'
   | 'mfds_issues'
   | 'barcode_map'
+  | 'nih_dsld'
+  | 'open_food_facts'
   | 'manual';
 
 /** Higher number = higher authority for scalar overwrite. */
 export const SOURCE_PRIORITY: Record<SourceSystem, number> = {
   mfds_catalog: 100,
   barcode_map: 50,
+  /** US NIH Dietary Supplement Label Database — richer than sparse OFF. */
+  nih_dsld: 40,
+  open_food_facts: 30,
   manual: 10,
   mfds_issues: 0,
 };

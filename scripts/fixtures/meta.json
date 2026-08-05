@@ -1,10 +1,10 @@
 {
   "version": 2,
   "createdAt": "2026-08-03",
-  "updatedAt": "2026-08-03",
+  "updatedAt": "2026-08-04",
   "note": "Synthetic fixtures only. Do NOT claim live MFDS dump was completed.",
   "counts": {
-    "products": 100,
+    "products": 101,
     "issues": 56,
     "productIssueLinks": 30,
     "unlinkedIssues": 29,
@@ -36,6 +36,9 @@
     "barcode_collide_secondary",
     "possible_near_match_name",
     "ops_name_no_mfr",
-    "ops_low_sim"
-  ]
+    "ops_low_sim",
+    "real_upc_calgn_omega3"
+  ],
+  "product_count": 101,
+  "includes_real_upc": "898220013302"
 }

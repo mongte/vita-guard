@@ -5,6 +5,22 @@ export {
   type MatchProductsParams,
 } from './api';
 export {
+  catalogResolveLive,
+  isLiveCatalogResolveEnabled,
+  type CatalogResolveLiveResult,
+} from './catalog-resolve-api';
+export {
+  getOfflineCatalogBundle,
+  offlineCatalogMeta,
+  offlineMatchByBarcode,
+  offlineProductCard,
+  type OfflineCatalogBundle,
+  type OfflineClaim,
+  type OfflineIngredient,
+  type OfflineProductCard,
+} from './offline-catalog';
+export {
+  dataSourceSchema,
   matchMethodSchema,
   productClaimSchema,
   productCoreSchema,
@@ -13,6 +29,7 @@ export {
   productMatchListSchema,
   productMatchSchema,
   trustIssueSchema,
+  type DataSource,
   type ProductClaim,
   type ProductCore,
   type ProductDetail,
@@ -20,3 +37,8 @@ export {
   type ProductMatch,
   type TrustIssue,
 } from './schemas';
+export {
+  resolveProductEdu,
+  INGREDIENT_EDU_DISCLAIMER_KO,
+  type EduCard,
+} from './ingredient-edu';

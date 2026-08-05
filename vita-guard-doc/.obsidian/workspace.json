@@ -1,0 +1,226 @@
+{
+  "main": {
+    "id": "4601975807fa5c5f",
+    "type": "split",
+    "children": [
+      {
+        "id": "df639e94ccb5f85d",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "e81482eeae5039b2",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "wiki/Edge-Functions.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "Edge-Functions"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "0481137b75fa4b04",
+    "type": "split",
+    "children": [
+      {
+        "id": "e6cf7e6137a9dea4",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "819c97621f0a5397",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "파일 탐색기"
+            }
+          },
+          {
+            "id": "cbca3c93b8925469",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "검색"
+            }
+          },
+          {
+            "id": "db59e2587d307f51",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-bookmark",
+              "title": "북마크"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 237.4140625
+  },
+  "right": {
+    "id": "03131d70f147c248",
+    "type": "split",
+    "children": [
+      {
+        "id": "7159edf85c385844",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "20f5da85ec64b9b2",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "raw/docs/legal/README.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "백링크"
+            }
+          },
+          {
+            "id": "34c516cd42441e19",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "raw/docs/legal/README.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "나가는 링크"
+            }
+          },
+          {
+            "id": "840c3c38dff0749c",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "태그"
+            }
+          },
+          {
+            "id": "3a4de30de328bcfd",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "모든 속성"
+            }
+          },
+          {
+            "id": "0d2aec7f3a9d749c",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "raw/docs/legal/README.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "개요"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:빠른 전환기 열기": false,
+      "graph:그래프 뷰 열기": false,
+      "canvas:새 캔버스 만들기": false,
+      "daily-notes:오늘의 일일 노트 열기": false,
+      "templates:템플릿 삽입": false,
+      "command-palette:명령어 팔레트 열기": false,
+      "bases:새 베이스 생성하기": false
+    }
+  },
+  "active": "e81482eeae5039b2",
+  "lastOpenFiles": [
+    "wiki/관측성.md",
+    "wiki/Edge-Functions.md",
+    "raw/docs/legal/README.md",
+    "wiki/카탈로그-매칭.md",
+    "wiki/제품-개요.md",
+    "wiki/보안-RLS.md",
+    "graphify-out",
+    "wiki/Ops-부트스트랩.md",
+    "wiki/Legal-컴플라이언스.md",
+    "wiki/QA-체크리스트.md",
+    "wiki/Ops-푸시-EAS.md",
+    "wiki/Trust-Watch.md",
+    "wiki/인증-Auth.md",
+    "wiki/알람-체크인.md",
+    "wiki/RPC-API.md",
+    "wiki/Feature-Flags.md",
+    "wiki/스키마-유저-도메인.md",
+    "wiki/스키마-카탈로그.md",
+    "wiki/모바일-FSD.md",
+    "wiki/키-결정-KD.md",
+    "wiki/인덱스 (MOC).md",
+    "wiki/아키텍처-개요.md",
+    "wiki/Phase0-MFDS.md",
+    "CLAUDE.md",
+    "wiki/모노레포-구조.md",
+    "환영합니다!.md",
+    "wiki",
+    "raw/docs/ops/rate-limits-and-scrape-monitoring.md",
+    "raw/docs/ops",
+    "raw/docs/legal",
+    "raw/docs",
+    "raw"
+  ]
+}

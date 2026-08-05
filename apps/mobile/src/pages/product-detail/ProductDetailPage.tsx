@@ -7,7 +7,13 @@ import {
   StyleSheet,
 } from 'react-native';
 
-import { ProductApiError, type ProductCore } from '@/entities/product';
+import {
+  ProductApiError,
+  type DataSource,
+  type ProductClaim,
+  type ProductCore,
+} from '@/entities/product';
+import { resolveProductEdu } from '@/entities/product/ingredient-edu';
 import { ConfirmProductSheet } from '@/features/product-confirm';
 import { useProductDetail } from '@/features/product-detail';
 import { peekSwapIntent } from '@/features/stack-today/swap-intent';
@@ -80,16 +86,86 @@ export function ProductDetailPage({ productId, highlightIssueId }: Props) {
   }
 
   const p = data.product;
+  const isOverseas =
+    (data.data_sources ?? []).some((s) => s.source_system === 'open_food_facts') ||
+    data.claims.some((c) => c.source_system === 'open_food_facts');
+  const edu = resolveProductEdu({
+    productName: p.name,
+    ingredientNames: data.ingredients.map((i) => i.name),
+    claims: data.claims,
+  });
+  // Also try original EN name for profile match (offline / legacy)
+  const eduExtra =
+    p.name_original && p.name_original !== p.name
+      ? resolveProductEdu({
+          productName: p.name_original,
+          ingredientNames: data.ingredients.map((i) => i.name),
+          claims: [],
+        })
+      : null;
+  const productTypes =
+    edu.productTypes.length > 0
+      ? edu.productTypes
+      : (eduExtra?.productTypes ?? []);
+  const eduCards =
+    edu.eduCards.length > 0 ? edu.eduCards : (eduExtra?.eduCards ?? []);
+  const functionalClaims = data.claims.filter(
+    (c) =>
+      c.claim_code !== 'attribution' &&
+      c.claim_code !== 'product_type' &&
+      c.claim_code !== 'ingredient_edu' &&
+      c.source_system !== 'open_food_facts',
+  );
+  const translationPending =
+    p.translation_status === 'pending' || p.translation_status === 'partial';
+  const isThin =
+    (p.data_completeness != null && p.data_completeness < 60) ||
+    (!p.daily_dose_text?.trim() &&
+      data.ingredients.length === 0 &&
+      functionalClaims.length === 0);
 
   return (
     <>
       <ScrollView contentContainerStyle={styles.scroll}>
         <Text style={styles.name}>{p.name}</Text>
+        {translationPending ? (
+          <Text style={[styles.translationChip, { color: palette.muted }]}>
+            {p.translation_status === 'partial'
+              ? ko.product.translationPartial
+              : ko.product.translationPending}
+          </Text>
+        ) : null}
+        {p.name_original?.trim() && p.name_original.trim() !== p.name.trim() ? (
+          <Text style={[styles.nameOriginal, { color: palette.muted }]}>
+            {ko.product.nameOriginal}: {p.name_original}
+          </Text>
+        ) : null}
         <Text style={[styles.manufacturer, { color: palette.muted }]}>
           {p.manufacturer_name?.trim() ||
             p.brand_name?.trim() ||
             ko.search.unknownManufacturer}
         </Text>
+
+        {isThin ? (
+          <View
+            style={[styles.thinBanner, { borderColor: palette.border, backgroundColor: palette.card }]}
+            lightColor={palette.card}
+            darkColor={palette.card}
+          >
+            <Text style={[styles.thinTitle, { color: palette.danger }]}>
+              {ko.product.thinCatalogTitle}
+            </Text>
+            <Text style={[styles.thinBody, { color: palette.muted }]}>
+              {ko.product.thinCatalogBody}
+            </Text>
+          </View>
+        ) : null}
+
+        <DataSourceBadges
+          sources={data.data_sources ?? []}
+          claims={data.claims}
+          palette={palette}
+        />
 
         <IdentityCard product={p} palette={palette} />
 
@@ -107,15 +183,57 @@ export function ProductDetailPage({ productId, highlightIssueId }: Props) {
             muted={palette.muted}
           />
           {p.form?.trim() ? (
-            <MetaRow label={ko.product.form} value={p.form} muted={palette.muted} />
+            <MetaRow
+              label={ko.product.form}
+              value={ko.product.formLabel(p.form)}
+              muted={palette.muted}
+            />
           ) : null}
         </Section>
 
+        {productTypes.length > 0 ? (
+          <Section title={ko.product.productType}>
+            {productTypes.map((t, i) => (
+              <Text key={`pt-${i}`} style={[styles.eduText, { color: palette.muted }]}>
+                {t}
+              </Text>
+            ))}
+          </Section>
+        ) : null}
+
+        {eduCards.length > 0 ? (
+          <Section title={ko.product.ingredientEdu}>
+            <Text style={[styles.eduDisclaimer, { color: palette.muted }]}>
+              {ko.product.ingredientEduDisclaimer}
+            </Text>
+            {eduCards.map((card, i) => (
+              <View
+                key={`edu-${card.nameKo}-${i}`}
+                style={[styles.eduCard, { borderColor: palette.border }]}
+                lightColor={palette.card}
+                darkColor={palette.card}
+              >
+                {card.source === 'profile' ? (
+                  <Text style={styles.eduName}>{card.nameKo}</Text>
+                ) : null}
+                <Text style={styles.eduText}>{card.summaryKo}</Text>
+                {card.related?.length ? (
+                  <Text style={[styles.eduRelated, { color: palette.muted }]}>
+                    관련: {card.related.join(' · ')}
+                  </Text>
+                ) : null}
+              </View>
+            ))}
+          </Section>
+        ) : null}
+
         <Section title={ko.product.claims}>
-          {data.claims.length === 0 ? (
-            <Text style={[styles.empty, { color: palette.muted }]}>{ko.product.noClaims}</Text>
+          {functionalClaims.length === 0 ? (
+            <Text style={[styles.empty, { color: palette.muted }]}>
+              {isOverseas ? ko.product.noMfdsClaimsOverseas : ko.product.noClaims}
+            </Text>
           ) : (
-            data.claims.map((c, i) => (
+            functionalClaims.map((c, i) => (
               <View
                 key={`${c.claim_text}-${i}`}
                 style={[styles.claimRow, { borderColor: palette.border }]}
@@ -199,17 +317,20 @@ export function ProductDetailPage({ productId, highlightIssueId }: Props) {
           report_no: p.report_no,
           min_interval_hours: p.min_interval_hours,
           timing_text: p.timing_text,
+          daily_dose_text: p.daily_dose_text,
+          how_to_take_text: p.how_to_take_text,
         }}
         onClose={() => {
           setConfirmOpen(false);
           setSwapActive(Boolean(peekSwapIntent()));
         }}
-        onSuccess={({ mode }) => {
-          setSuccessMsg(mode === 'swap' ? ko.stack.swapSuccess : ko.stack.addSuccess);
+        onSuccess={({ mode, stackItemId }) => {
+          setSuccessMsg(
+            mode === 'swap' ? ko.stack.swapSuccess : ko.stack.addSuccessWithAlarm,
+          );
           setSwapActive(Boolean(peekSwapIntent()));
-          if (mode === 'swap') {
-            router.replace('/(tabs)/stack' as Href);
-          }
+          // Phone E2E: land on stack with edit sheet open for schedule/alarms.
+          router.replace(`/(tabs)/stack?edit=${stackItemId}` as Href);
         }}
       />
     </>
@@ -233,6 +354,88 @@ function IdentityCard({
       <MetaRow label={ko.confirm.reportNo} value={product.report_no} muted={palette.muted} />
       {product.brand_name?.trim() ? (
         <MetaRow label={ko.confirm.brand} value={product.brand_name} muted={palette.muted} />
+      ) : null}
+    </View>
+  );
+}
+
+/** ODbL / catalog provenance badges (Open Food Facts, MFDS, …). */
+function DataSourceBadges({
+  sources,
+  claims,
+  palette,
+}: {
+  sources: DataSource[];
+  claims: ProductClaim[];
+  palette: (typeof Colors)['light'];
+}) {
+  const systems = new Set<string>();
+  for (const s of sources) {
+    if (s.source_system) systems.add(s.source_system);
+  }
+  for (const c of claims) {
+    if (c.source_system) systems.add(c.source_system);
+  }
+  if (systems.size === 0) return null;
+
+  const labels: string[] = [];
+  if (systems.has('open_food_facts')) {
+    labels.push(ko.product.sourceOpenFoodFactsShort);
+  }
+  if (systems.has('nih_dsld')) {
+    labels.push(ko.product.sourceNihDsldShort);
+  }
+  if (
+    systems.has('mfds_catalog') ||
+    systems.has('barcode_map') ||
+    systems.has('mfds_issues')
+  ) {
+    labels.push(ko.product.sourceMfds);
+  }
+  if (systems.has('manual')) {
+    labels.push(ko.product.sourceManual);
+  }
+  for (const s of systems) {
+    if (
+      ![
+        'open_food_facts',
+        'nih_dsld',
+        'mfds_catalog',
+        'barcode_map',
+        'mfds_issues',
+        'manual',
+      ].includes(s)
+    ) {
+      labels.push(ko.product.sourceGeneric(s));
+    }
+  }
+  if (labels.length === 0) return null;
+
+  return (
+    <View style={styles.badgeRow} lightColor="transparent" darkColor="transparent">
+      {labels.map((label) => (
+        <View
+          key={label}
+          style={[
+            styles.badge,
+            {
+              borderColor: palette.border,
+              backgroundColor: palette.card,
+            },
+          ]}
+        >
+          <Text style={[styles.badgeText, { color: palette.muted }]}>{label}</Text>
+        </View>
+      ))}
+      {systems.has('open_food_facts') ? (
+        <Text style={[styles.odblNote, { color: palette.muted }]}>
+          {ko.product.sourceOpenFoodFacts}
+        </Text>
+      ) : null}
+      {systems.has('nih_dsld') ? (
+        <Text style={[styles.odblNote, { color: palette.muted }]}>
+          {ko.product.sourceNihDsld}
+        </Text>
       ) : null}
     </View>
   );
@@ -274,6 +477,58 @@ const styles = StyleSheet.create({
     padding: 24,
     gap: 12,
   },
+  translationChip: {
+    fontSize: 12,
+    fontWeight: '600',
+    marginTop: 4,
+  },
+  nameOriginal: {
+    fontSize: 12,
+    lineHeight: 16,
+    marginTop: 4,
+  },
+  thinBanner: {
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 12,
+    marginTop: 12,
+    gap: 6,
+  },
+  thinTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  thinBody: {
+    fontSize: 12,
+    lineHeight: 17,
+  },
+  eduDisclaimer: {
+    fontSize: 11,
+    lineHeight: 15,
+    marginBottom: 8,
+  },
+  eduCard: {
+    borderWidth: 1,
+    borderRadius: 10,
+    padding: 12,
+    marginBottom: 8,
+    gap: 4,
+  },
+  eduName: {
+    fontSize: 15,
+    fontWeight: '700',
+    marginBottom: 2,
+  },
+  eduText: {
+    fontSize: 14,
+    lineHeight: 20,
+    marginBottom: 6,
+  },
+  eduRelated: {
+    fontSize: 12,
+    lineHeight: 16,
+    marginTop: 4,
+  },
   status: {
     fontSize: 14,
     textAlign: 'center',
@@ -283,6 +538,27 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     paddingHorizontal: 16,
     paddingVertical: 10,
+  },
+  badgeRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    alignItems: 'center',
+  },
+  badge: {
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  badgeText: {
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  odblNote: {
+    fontSize: 11,
+    lineHeight: 15,
+    flexBasis: '100%',
   },
   scroll: {
     padding: 20,

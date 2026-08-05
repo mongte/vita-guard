@@ -1,5 +1,6 @@
 import { getSupabase, isSupabaseReady } from '@/shared/api/supabase';
 
+import { offlineProductCard } from './offline-catalog';
 import {
   productDetailSchema,
   productMatchListSchema,
@@ -19,8 +20,28 @@ export class ProductApiError extends Error {
 
 function mapRpcError(error: { message?: string; code?: string } | null): ProductApiError {
   const msg = error?.message ?? 'RPC failed';
-  if (msg.includes('not authenticated') || msg.includes('JWT')) {
+  const lower = msg.toLowerCase();
+  // PostgREST returns 42501 "permission denied for function …" when called as anon
+  // (no user JWT / fake __DEV__ session). Map to login prompt, not generic failure.
+  if (
+    lower.includes('not authenticated') ||
+    lower.includes('permission denied') ||
+    lower.includes('jwt') ||
+    lower.includes('invalid claim') ||
+    lower.includes('invalid token') ||
+    error?.code === 'PGRST301' ||
+    error?.code === '42501'
+  ) {
     return new ProductApiError(msg, 'not_authenticated');
+  }
+  if (
+    lower.includes('invalid api key') ||
+    lower.includes('no api key') ||
+    lower.includes('apikey') ||
+    error?.code === '401' ||
+    error?.code === '403'
+  ) {
+    return new ProductApiError(msg, 'not_configured');
   }
   if (msg.includes('rate_limit_exceeded') || error?.code === 'P0001') {
     return new ProductApiError(msg, 'rate_limit');
@@ -76,30 +97,68 @@ export async function matchProducts(
 }
 
 /**
- * Authenticated product card (claims, ingredients, Trust tiers).
- * Calls SECURITY DEFINER `get_product_detail` — no raw_payload.
+ * Product card (claims, ingredients, Trust tiers).
+ * Prefer RPC `get_product_detail`; fall back to offline bundle card when DB miss.
  */
 export async function getProductDetail(productId: string): Promise<ProductDetail | null> {
-  if (!isSupabaseReady()) {
-    throw new ProductApiError('Supabase is not configured', 'not_configured');
+  if (isSupabaseReady()) {
+    const { data, error } = await getSupabase().rpc('get_product_detail', {
+      p_id: productId,
+    });
+
+    if (!error && data != null) {
+      const parsed = productDetailSchema.safeParse(data);
+      if (!parsed.success) {
+        throw new ProductApiError('Invalid get_product_detail response', 'parse_error');
+      }
+      return parsed.data;
+    }
+
+    // Network / not found → try offline pack before failing hard
+    if (error && !String(error.message ?? '').toLowerCase().includes('not found')) {
+      const offline = offlineDetailFromBundle(productId);
+      if (offline) return offline;
+      throw mapRpcError(error);
+    }
   }
 
-  const { data, error } = await getSupabase().rpc('get_product_detail', {
-    p_id: productId,
-  });
+  return offlineDetailFromBundle(productId);
+}
 
-  if (error) {
-    throw mapRpcError(error);
-  }
-
-  // RPC returns null when product missing / inactive
-  if (data == null) {
-    return null;
-  }
-
-  const parsed = productDetailSchema.safeParse(data);
-  if (!parsed.success) {
-    throw new ProductApiError('Invalid get_product_detail response', 'parse_error');
-  }
-  return parsed.data;
+/** ProductDetail from full offline JSON bundle (claims + ingredients; trust issues empty offline). */
+function offlineDetailFromBundle(productId: string): ProductDetail | null {
+  const card = offlineProductCard(productId);
+  if (!card) return null;
+  return {
+    product: {
+      id: card.product_id,
+      name: card.name,
+      brand_name: card.brand_name,
+      manufacturer_name: card.manufacturer_name,
+      barcode: card.barcode,
+      report_no: card.report_no,
+      daily_dose_text: card.daily_dose_text ?? null,
+      how_to_take_text: card.how_to_take_text ?? null,
+      timing_text: card.timing_text ?? null,
+      min_interval_hours: card.min_interval_hours ?? null,
+      form: card.form ?? null,
+      image_url: card.image_url ?? null,
+      data_completeness: card.data_completeness ?? null,
+    },
+    claims: (card.claims ?? []).map((c) => ({
+      claim_text: c.claim_text,
+      claim_code: c.claim_code,
+      source_system: c.source_system,
+    })),
+    ingredients: (card.ingredients ?? []).map((i) => ({
+      name: i.name,
+      amount_text: i.amount_text,
+      amount_value: i.amount_value,
+      amount_unit: i.amount_unit,
+      is_primary: i.is_primary,
+    })),
+    data_sources: [],
+    active_issues_confirmed: [],
+    active_issues_possible: [],
+  };
 }

@@ -8,7 +8,8 @@ export const DEFAULT_APP_CONFIG: AppConfig = {
   ff_llm_match_assist: false,
   ff_llm_issue_link: false,
   ff_push_trust: false,
-  ff_anon_search: false,
+  /** Catalog match/detail allowed without login (remote + local default for phone E2E). */
+  ff_anon_search: true,
   match_rerank_epsilon: 0.08,
 };
 

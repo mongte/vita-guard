@@ -10,6 +10,7 @@ import {
   normalizeReturnTo,
   saveReturnTo,
 } from '@/shared/lib/return-to';
+import { remotePushSupported } from '@/shared/lib/runtime';
 
 import { registerPushForCurrentUser } from './register-push';
 
@@ -39,20 +40,25 @@ function dataUrlFromNotification(
 /**
  * Registers Expo push token while session is live; refreshes on foreground.
  * Handles notification response → deep link (auth gate + returnTo if logged out).
+ *
+ * Expo Go: skips remote token registration entirely (SDK 53+ Android ERROR).
+ * Local notification tap handling still works for dose alarms.
  */
 export function usePushRegister(): void {
   const { session, isLoading } = useAuth();
   const router = useRouter();
   const lastTokenRef = useRef<string | null>(null);
   const handlingRef = useRef(false);
+  const canRemotePush = remotePushSupported();
 
   const sync = useCallback(async () => {
     if (!session) return;
+    if (!canRemotePush) return;
     const result = await registerPushForCurrentUser();
     if (result.ok) {
       lastTokenRef.current = result.token;
     }
-  }, [session]);
+  }, [session, canRemotePush]);
 
   useEffect(() => {
     if (isLoading) return;
@@ -64,13 +70,13 @@ export function usePushRegister(): void {
   }, [session, isLoading, sync]);
 
   useEffect(() => {
-    if (!session) return;
+    if (!session || !canRemotePush) return;
     const onChange = (next: AppStateStatus) => {
       if (next === 'active') void sync();
     };
     const sub = AppState.addEventListener('change', onChange);
     return () => sub.remove();
-  }, [session, sync]);
+  }, [session, sync, canRemotePush]);
 
   // Best-effort deactivate devices on logout (before session clears)
   useEffect(() => {
@@ -106,6 +112,7 @@ export function usePushRegister(): void {
       }
     }
 
+    // Local dose notification taps — safe in Expo Go (not remote push token API)
     const sub = Notifications.addNotificationResponseReceivedListener((response) => {
       void openFromResponse(response);
     });

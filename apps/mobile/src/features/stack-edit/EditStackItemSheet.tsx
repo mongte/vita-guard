@@ -30,6 +30,8 @@ type Props = {
   onClose: () => void;
   /** Navigate to search for product swap */
   onStartSwap?: () => void;
+  /** Opened right after scan→confirm add — emphasize alarm schedule */
+  postAddMode?: boolean;
 };
 
 function timesToInput(times: string[]): string {
@@ -64,6 +66,7 @@ export function EditStackItemSheet({
   item,
   onClose,
   onStartSwap,
+  postAddMode = false,
 }: Props) {
   const scheme = useColorScheme() ?? 'light';
   const palette = Colors[scheme];
@@ -221,10 +224,46 @@ export function EditStackItemSheet({
           lightColor={palette.background}
           darkColor={palette.background}
         >
-          <Text style={styles.title}>{ko.stack.editTitle}</Text>
-          <Text style={[styles.subtitle, { color: palette.muted }]} numberOfLines={2}>
-            {productName}
+          <Text style={styles.title}>
+            {postAddMode ? ko.stack.editTitleAfterAdd : ko.stack.editTitle}
           </Text>
+          <Text style={[styles.subtitle, { color: palette.muted }]} numberOfLines={postAddMode ? 4 : 2}>
+            {postAddMode ? ko.stack.editSubtitleAfterAdd : productName}
+          </Text>
+          {postAddMode ? (
+            <Text style={[styles.productLine, { color: palette.text }]} numberOfLines={2}>
+              {productName}
+            </Text>
+          ) : null}
+
+          {item.product.daily_dose_text ||
+          item.product.how_to_take_text ||
+          item.product.timing_text ? (
+            <View
+              style={[styles.doseCard, { borderColor: palette.border }]}
+              lightColor={palette.card}
+              darkColor={palette.card}
+            >
+              <Text style={[styles.doseTitle, { color: palette.muted }]}>
+                {ko.confirm.doseSection}
+              </Text>
+              {item.product.daily_dose_text ? (
+                <Text style={styles.doseLine}>
+                  {ko.product.dailyDose}: {item.product.daily_dose_text}
+                </Text>
+              ) : null}
+              {item.product.how_to_take_text ? (
+                <Text style={styles.doseLine}>
+                  {ko.product.howToTake}: {item.product.how_to_take_text}
+                </Text>
+              ) : null}
+              {item.product.timing_text ? (
+                <Text style={styles.doseLine}>
+                  {ko.product.timing}: {item.product.timing_text}
+                </Text>
+              ) : null}
+            </View>
+          ) : null}
 
           <ScrollView style={styles.form} bounces={false} keyboardShouldPersistTaps="handled">
             <FieldLabel muted={palette.muted}>{ko.alarms.scheduleTimes}</FieldLabel>
@@ -484,6 +523,28 @@ const styles = StyleSheet.create({
   subtitle: {
     fontSize: 13,
     marginBottom: 4,
+    lineHeight: 18,
+  },
+  productLine: {
+    fontSize: 15,
+    fontWeight: '600',
+    marginBottom: 4,
+  },
+  doseCard: {
+    borderWidth: 1,
+    borderRadius: 10,
+    padding: 12,
+    gap: 4,
+    marginBottom: 4,
+  },
+  doseTitle: {
+    fontSize: 11,
+    fontWeight: '700',
+    marginBottom: 2,
+  },
+  doseLine: {
+    fontSize: 13,
+    lineHeight: 18,
   },
   form: {
     maxHeight: 360,

@@ -40,6 +40,14 @@ export const productCoreSchema = z.object({
   form: z.string().nullable(),
   image_url: z.string().nullable(),
   data_completeness: z.number().nullable().optional(),
+  /** Original name before KO localization (overseas). */
+  name_original: z.string().nullable().optional(),
+  translation_status: z
+    .enum(['native', 'ok', 'pending', 'partial', 'failed'])
+    .nullable()
+    .optional(),
+  translation_method: z.string().nullable().optional(),
+  display_locale: z.string().nullable().optional(),
 });
 
 export const productClaimSchema = z.object({
@@ -69,10 +77,17 @@ export const trustIssueSchema = z.object({
   trust_tier: z.enum(['confirmed', 'possible']).optional(),
 });
 
+export const dataSourceSchema = z.object({
+  source_system: z.string(),
+  external_key: z.string().nullable().optional(),
+});
+
 export const productDetailSchema = z.object({
   product: productCoreSchema,
   claims: z.array(productClaimSchema).default([]),
   ingredients: z.array(productIngredientSchema).default([]),
+  /** Catalog provenance for attribution (e.g. open_food_facts ODbL). */
+  data_sources: z.array(dataSourceSchema).default([]),
   active_issues_confirmed: z.array(trustIssueSchema).default([]),
   active_issues_possible: z.array(trustIssueSchema).default([]),
 });
@@ -82,4 +97,5 @@ export type ProductCore = z.infer<typeof productCoreSchema>;
 export type ProductClaim = z.infer<typeof productClaimSchema>;
 export type ProductIngredient = z.infer<typeof productIngredientSchema>;
 export type TrustIssue = z.infer<typeof trustIssueSchema>;
+export type DataSource = z.infer<typeof dataSourceSchema>;
 export type ProductDetail = z.infer<typeof productDetailSchema>;

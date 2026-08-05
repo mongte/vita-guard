@@ -305,6 +305,8 @@ export async function reconcileDoseAlarms(
 /** Configure foreground presentation once at app boot. */
 export function configureNotificationHandler(): void {
   if (!notificationsSupported()) return;
+  // Best-effort: disable Expo Go remote auto-reg before any token path runs
+  void Notifications.setAutoServerRegistrationEnabledAsync?.(false).catch(() => undefined);
   Notifications.setNotificationHandler({
     handleNotification: async () => ({
       shouldShowAlert: true,

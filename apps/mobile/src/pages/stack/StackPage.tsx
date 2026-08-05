@@ -1,5 +1,5 @@
-import { useRouter, type Href } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -9,30 +9,57 @@ import {
 } from 'react-native';
 
 import { StackApiError, type StackTodayItem } from '@/entities/stack';
+import { useDoseAlarmSync } from '@/features/dose-alarms';
 import { EditStackItemSheet } from '@/features/stack-edit';
 import { useMyStackToday } from '@/features/stack-today';
 import { ko } from '@/shared/i18n/ko';
 import { Colors } from '@/shared/ui/colors';
 import { Text, View } from '@/shared/ui/Themed';
 import { useColorScheme } from '@/shared/ui/useColorScheme';
+import { PermissionBanner } from '@/widgets/alarms';
 import { StackItemRow } from '@/widgets/today-stack';
 
 /**
  * My Stack list — hydrate only via get_my_stack_today RPC.
- * Tap row → edit interval / started_at / swap / deactivate.
+ * Tap row → edit schedule / alarms / interval.
+ * Deep link: `/(tabs)/stack?edit=<stack_item_id>` opens edit after add/scan flow.
  */
 export function StackPage() {
   const router = useRouter();
   const scheme = useColorScheme() ?? 'light';
   const palette = Colors[scheme];
   const { data, isLoading, isError, error, refetch, isRefetching } = useMyStackToday();
+  const { permission, ensurePermissionAndSync } = useDoseAlarmSync();
   const [editing, setEditing] = useState<StackTodayItem | null>(null);
+  const [afterAddBanner, setAfterAddBanner] = useState(false);
+
+  const params = useLocalSearchParams<{ edit?: string | string[] }>();
+  const editParam = Array.isArray(params.edit) ? params.edit[0] : params.edit;
+  const handledEditRef = useRef<string | null>(null);
 
   const items = data ?? [];
+
+  // Open edit sheet when arriving from product confirm (scan → detail → add).
+  useEffect(() => {
+    if (!editParam || !items.length) return;
+    if (handledEditRef.current === editParam) return;
+    const found = items.find((i) => i.stack_item_id === editParam);
+    if (!found) return;
+    handledEditRef.current = editParam;
+    setEditing(found);
+    setAfterAddBanner(true);
+    // Clear query so back/refresh doesn't re-open unexpectedly
+    router.replace('/(tabs)/stack' as Href);
+  }, [editParam, items, router]);
 
   const onStartSwap = useCallback(() => {
     router.push('/(tabs)/search' as Href);
   }, [router]);
+
+  const onCloseEdit = useCallback(() => {
+    setEditing(null);
+    setAfterAddBanner(false);
+  }, []);
 
   if (isLoading) {
     return (
@@ -69,6 +96,11 @@ export function StackPage() {
         <Text style={styles.title}>{ko.stack.title}</Text>
         <Text style={[styles.hint, { color: palette.muted }]}>{ko.stack.subtitle}</Text>
 
+        <PermissionBanner
+          permission={permission}
+          onRequest={() => void ensurePermissionAndSync()}
+        />
+
         {items.length === 0 ? (
           <View
             style={[styles.emptyCard, { borderColor: palette.border }]}
@@ -81,9 +113,15 @@ export function StackPage() {
             </Text>
             <Pressable
               style={[styles.cta, { backgroundColor: palette.tint }]}
+              onPress={() => router.push('/(tabs)/scan' as Href)}
+            >
+              <Text style={styles.ctaText}>{ko.stack.goScan}</Text>
+            </Pressable>
+            <Pressable
+              style={[styles.ghost, { borderColor: palette.border }]}
               onPress={() => router.push('/(tabs)/search' as Href)}
             >
-              <Text style={styles.ctaText}>{ko.stack.goSearch}</Text>
+              <Text style={{ fontWeight: '600' }}>{ko.stack.goSearch}</Text>
             </Pressable>
           </View>
         ) : (
@@ -116,19 +154,15 @@ export function StackPage() {
       <EditStackItemSheet
         visible={editing != null}
         item={editing}
-        onClose={() => setEditing(null)}
+        onClose={onCloseEdit}
         onStartSwap={onStartSwap}
+        postAddMode={afterAddBanner}
       />
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    paddingHorizontal: 20,
-    paddingTop: 16,
-  },
   center: {
     flex: 1,
     alignItems: 'center',
@@ -146,31 +180,30 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 10,
   },
+  container: {
+    flex: 1,
+    paddingHorizontal: 20,
+    paddingTop: 16,
+  },
   title: {
     fontSize: 22,
     fontWeight: '700',
   },
   hint: {
     fontSize: 13,
+    lineHeight: 18,
     marginTop: 4,
     marginBottom: 12,
-    lineHeight: 18,
-  },
-  list: {
-    paddingBottom: 40,
-  },
-  sep: {
-    height: 10,
   },
   emptyCard: {
     borderWidth: 1,
-    borderRadius: 12,
-    padding: 16,
-    gap: 10,
-    marginTop: 8,
+    borderRadius: 16,
+    padding: 20,
+    gap: 12,
+    marginTop: 12,
   },
   emptyTitle: {
-    fontSize: 16,
+    fontSize: 17,
     fontWeight: '700',
   },
   emptyBody: {
@@ -178,18 +211,31 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   cta: {
-    borderRadius: 10,
-    paddingVertical: 12,
+    borderRadius: 12,
+    paddingVertical: 14,
     alignItems: 'center',
-    marginTop: 4,
   },
   ctaText: {
-    color: '#fff',
+    color: '#ffffff',
     fontWeight: '700',
+    fontSize: 15,
+  },
+  ghost: {
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingVertical: 12,
+    alignItems: 'center',
+  },
+  list: {
+    paddingBottom: 32,
+  },
+  sep: {
+    height: 10,
   },
   footer: {
     fontSize: 12,
-    marginTop: 16,
     lineHeight: 17,
+    marginTop: 16,
+    textAlign: 'center',
   },
 });

@@ -121,11 +121,14 @@ export function DoseAlarmProvider({ children }: { children: ReactNode }) {
     if (status === 'granted') {
       // Design reschedule trigger #4 — permission granted → full reconcile
       await reconcile();
-      // Trust remote token refresh on first grant (PR9). Dynamic import avoids
-      // circular module graph with features/push-register → dose-alarms permissions.
-      void import('@/features/push-register/register-push').then((m) =>
-        m.registerPushForCurrentUser(),
-      );
+      // Trust remote token refresh on first grant (PR9). Skip in Expo Go —
+      // getExpoPushTokenAsync logs Android ERROR there (SDK 53+).
+      void import('@/shared/lib/runtime').then(({ remotePushSupported }) => {
+        if (!remotePushSupported()) return;
+        void import('@/features/push-register/register-push').then((m) =>
+          m.registerPushForCurrentUser(),
+        );
+      });
     }
     return status;
   }, [reconcile]);

@@ -1,3 +1,6 @@
+// BEFORE expo-notifications (via dose-alarms / push-register): silence Expo Go push ERROR
+import '@/shared/lib/install-expo-go-guards';
+
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { useFonts } from 'expo-font';

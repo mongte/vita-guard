@@ -2,11 +2,11 @@
 
 Korea-first **건강정보 + 습관 가드** 앱 (not a medical device / diagnosis product).
 
-Monorepo scaffold: Expo SDK 53 mobile client, Supabase backend placeholders, pnpm workspaces.
+Monorepo scaffold: Expo SDK 54 mobile client, Supabase backend placeholders, pnpm workspaces.
 
 | | |
 |---|---|
-| **Client** | Expo SDK 53 · Expo Router · FSD-lite |
+| **Client** | Expo SDK 54 · Expo Router · FSD-lite |
 | **Auth** | Email OTP (6-digit) primary · magic link secondary |
 | **Data** | Supabase project `fxmxhcyfkokagplitdgi` · TanStack Query v5 · zod boundaries |
 | **Scheme** | `vitaguard://` |
@@ -43,7 +43,7 @@ apps/mobile/
 
 - Node.js ≥ 20
 - [pnpm](https://pnpm.io) 9.x
-- Expo Go or EAS dev client (SDK 53)
+- Expo Go or EAS dev client (SDK 54)
 
 ## Setup
 

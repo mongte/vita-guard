@@ -31,7 +31,15 @@ type AuthContextValue = {
   isDevAuth: boolean;
   sendOtp: (email: string) => Promise<{ error: string | null }>;
   verifyOtp: (email: string, token: string) => Promise<{ error: string | null }>;
-  /** __DEV__ only: skip OTP and enter with a synthetic session. */
+  /**
+   * Password login (real JWT). Prefer for Expo Go catalog E2E when OTP email
+   * delivery is inconvenient; works whenever Supabase is configured.
+   */
+  signInWithPassword: (
+    email: string,
+    password: string,
+  ) => Promise<{ error: string | null }>;
+  /** __DEV__ only: skip OTP and enter with a synthetic session (no live RPC). */
   signInDev: () => void;
   signOut: () => Promise<void>;
 };
@@ -51,11 +59,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let mounted = true;
 
-    // Dev: enter immediately without email OTP (simulator / Expo Go).
-    if (devBypass) {
+    // UI-only path: fake session only when no live backend is configured.
+    // With a real anon key, always use Supabase JWT so RPC (match_products) works.
+    if (devBypass && !isSupabaseReady()) {
       setSession(createDevSession());
       setIsLoading(false);
-      authFunnel.loginViewed(); // still emit for funnel local logs
+      authFunnel.loginViewed();
       return;
     }
 
@@ -71,7 +80,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .getSession()
       .then(({ data }) => {
         if (mounted) {
-          setSession(data.session);
+          // Drop leftover synthetic session if someone used "dev continue" then configured keys.
+          setSession(isDevSession(data.session) ? null : data.session);
           setIsLoading(false);
         }
       })
@@ -85,7 +95,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const {
       data: { subscription },
     } = client.auth.onAuthStateChange((_event, next) => {
-      setSession(next);
+      if (!mounted) return;
+      setSession(isDevSession(next) ? null : next);
       setIsLoading(false);
     });
 
@@ -97,13 +108,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signInDev = useCallback(() => {
     if (!devBypass) return;
+    // Explicit UI-only bypass (no JWT). Live catalog RPC will fail until real OTP login.
     setSession(createDevSession());
     setIsLoading(false);
   }, [devBypass]);
 
   const sendOtp = useCallback(async (email: string) => {
-    if (devBypass) {
-      // Should not be needed — still allow if someone is testing OTP UI later.
+    if (devBypass && !isSupabaseReady()) {
       return { error: null };
     }
     if (!env.isSupabaseConfigured) {
@@ -134,7 +145,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [devBypass]);
 
   const verifyOtp = useCallback(async (email: string, token: string) => {
-    if (devBypass) {
+    if (devBypass && !isSupabaseReady()) {
       setSession(createDevSession());
       return { error: null };
     }
@@ -169,8 +180,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [devBypass]);
 
+  const signInWithPassword = useCallback(async (email: string, password: string) => {
+    if (!env.isSupabaseConfigured || !isSupabaseReady()) {
+      return { error: ko.auth.notConfigured };
+    }
+    const parsed = emailSchema.safeParse(email);
+    if (!parsed.success) {
+      return { error: ko.auth.invalidEmail };
+    }
+    if (!password || password.length < 6) {
+      return { error: ko.auth.invalidPassword };
+    }
+    try {
+      const { data, error } = await getSupabase().auth.signInWithPassword({
+        email: parsed.data,
+        password,
+      });
+      if (error) {
+        authFunnel.otpVerifyFailed(mapAuthFailReason(error, 'verify_failed'));
+        return { error: error.message || ko.auth.verifyFailed };
+      }
+      if (data.session) {
+        setSession(data.session);
+      }
+      authFunnel.otpVerifySuccess();
+      return { error: null };
+    } catch (e) {
+      captureException(e, { phase: 'sign_in_password' });
+      return { error: e instanceof Error ? e.message : ko.auth.verifyFailed };
+    }
+  }, []);
+
   const signOut = useCallback(async () => {
-    if (devBypass || isDevSession(session)) {
+    if (isDevSession(session)) {
       setSession(null);
       authFunnel.signedOut();
       return;
@@ -187,21 +229,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     await getSupabase().auth.signOut();
     authFunnel.signedOut();
-  }, [devBypass, session]);
+  }, [session]);
 
   const value = useMemo<AuthContextValue>(
     () => ({
       session,
       user: session?.user ?? null,
       isLoading,
-      isConfigured: env.isSupabaseConfigured || devBypass,
+      isConfigured: env.isSupabaseConfigured || (devBypass && !env.isSupabaseConfigured),
       isDevAuth: isDevSession(session),
       sendOtp,
       verifyOtp,
+      signInWithPassword,
       signInDev,
       signOut,
     }),
-    [session, isLoading, devBypass, sendOtp, verifyOtp, signInDev, signOut],
+    [
+      session,
+      isLoading,
+      devBypass,
+      sendOtp,
+      verifyOtp,
+      signInWithPassword,
+      signInDev,
+      signOut,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

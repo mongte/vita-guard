@@ -68,17 +68,23 @@ export const ko = {
     invalidTimes: '시각은 HH:MM 형식으로 입력해 주세요. (예: 09:00, 21:00)',
     invalidDays: '알람 요일을 하나 이상 선택해 주세요.',
     scheduledSummary: (n: number) => `등록된 로컬 알람 슬롯 약 ${n}개`,
+    defaultScheduleNote: '기본 알람: 매일 오전 9시 (기기 로컬 시각). 추가 후 스택에서 시각·요일을 바꿀 수 있어요.',
+    defaultScheduleShort: '매일 09:00',
   },
   stack: {
     title: '내 스택',
     subtitle: '체크인·시작일·최소 간격·Trust 배지를 확인하세요. 항목을 눌러 수정합니다.',
     placeholder: '등록한 영양제가 여기에 표시됩니다.',
     emptyTitle: '스택이 비어 있습니다',
-    emptyBody: '제품을 검색한 뒤 확인 화면에서 스택에 추가할 수 있습니다.',
+    emptyBody: '스캔·검색으로 제품을 찾은 뒤 확인하면 스택에 추가됩니다. 기본 알람은 매일 09:00입니다.',
     goSearch: '제품 검색하기',
+    goScan: '바코드 스캔하기',
     editHint:
       '항목을 눌러 알람·시작일·최소 간격·공표 알림(워치), 제품 교체, 비활성화를 할 수 있습니다.',
     editTitle: '스택 항목 수정',
+    editTitleAfterAdd: '알람·섭취 일정 확인',
+    editSubtitleAfterAdd:
+      '스택에 넣었습니다. 아래에서 알람 시각·요일을 확인하고 저장하세요. 알림 권한이 필요하면 허용해 주세요.',
     watchEnabled: '공표 알림 (Trust Watch)',
     watchEnabledHint:
       '켠 경우, 확인된(Confirmed) 공표가 스택 제품과 매칭되면 원격 푸시를 받을 수 있습니다. 가능 매칭(Possible)은 앱 내에서만 표시됩니다.',
@@ -102,7 +108,8 @@ export const ko = {
     intakeSkipped: '건너뜀',
     intakeNone: '미기록',
     loadFailed: '스택을 불러오지 못했습니다.',
-    addSuccess: '스택에 추가했습니다.',
+    addSuccess: '스택에 추가했습니다. 알람 일정을 확인해 주세요.',
+    addSuccessWithAlarm: '스택에 추가했습니다. 기본 알람(매일 09:00)이 설정됩니다. 알림 권한을 허용해 주세요.',
     swapSuccess: '제품을 교체했습니다.',
     addFailed: '스택 추가에 실패했습니다. 잠시 후 다시 시도해 주세요.',
     saveFailed: '저장에 실패했습니다. 잠시 후 다시 시도해 주세요.',
@@ -116,7 +123,8 @@ export const ko = {
     title: '제품 검색',
     subtitle: '제품명·제조사로 건강기능식품을 찾아 보세요.',
     placeholder: '제품 검색은 로그인 후 이용할 수 있습니다.',
-    loginRequired: '검색은 로그인 후 이용할 수 있습니다. (익명 검색 비활성)',
+    loginRequired:
+      '로그인 후 이용할 수 있습니다. Expo Go 개발 모드 우회는 JWT가 없어 바코드·검색이 실패합니다. 이메일 인증으로 로그인해 주세요.',
     inputPlaceholder: '제품명 또는 제조사 입력',
     minChars: '두 글자 이상 입력해 주세요.',
     noResults: '검색 결과가 없습니다.',
@@ -140,16 +148,31 @@ export const ko = {
     searchFallback: '검색으로 찾기',
     notListed: '목록에 없음 · 등록 요청',
     matching: '제품 확인 중…',
+    matchingHint: '로컬 → DB → 외부 API 순으로 조회합니다. 네트워크가 필요할 수 있습니다.',
     missTitle: '목록에서 바코드를 찾지 못했습니다',
     missBody: (barcode: string) =>
       `바코드 ${barcode}에 해당하는 제품이 없습니다. 제품명으로 검색하거나 등록을 요청해 보세요.`,
+    missReason: (reason: string) => {
+      const map: Record<string, string> = {
+        api_not_found: '외부 API(식품안전나라)에도 바코드가 없습니다.',
+        api_key_missing: '서버에 식품안전나라 API 키가 없습니다.',
+        api_disabled: '외부 API 조회가 비활성화되어 있습니다.',
+        function_not_deployed: 'catalog-resolve Edge 함수가 배포되지 않았습니다.',
+        not_in_catalog: '로컬·DB에 없습니다.',
+        invalid_barcode: '바코드 형식이 올바르지 않습니다.',
+      };
+      return `상세: ${map[reason] ?? reason}`;
+    },
     multiTitle: '여러 제품이 일치합니다',
     multiBody: (barcode: string) =>
       `바코드 ${barcode} — 제조사·이름을 비교해 선택해 주세요.`,
     rescan: '다시 스캔',
     error: '바코드 조회에 실패했습니다. 잠시 후 다시 시도해 주세요.',
+    manualLabel: '바코드 직접 입력 (테스트)',
+    manualPlaceholder: '숫자만, 예: 8801234567001',
+    manualSubmit: '이 바코드로 조회',
     webUnsupported:
-      '이 환경에서는 카메라 바코드 스캔을 지원하지 않습니다. 제품명 검색을 이용해 주세요.',
+      '이 환경에서는 카메라 바코드 스캔을 지원하지 않습니다. 아래 직접 입력 또는 검색을 이용해 주세요.',
   },
   pending: {
     queueTitle: '미등록 요청',
@@ -229,11 +252,51 @@ export const ko = {
     minInterval: '최소 섭취 간격',
     minIntervalValue: (hours: number) => `${hours}시간`,
     form: '제형',
+    /** Stable form codes → Korean label (catalog stores codes). */
+    formLabel: (code: string) => {
+      const map: Record<string, string> = {
+        softgel: '연질캡슐',
+        capsule: '캡슐',
+        tablet: '정제',
+        chewable: '츄어블',
+        liquid: '액상',
+        powder: '분말',
+        gummy: '구미',
+        drop: '드롭',
+        spray: '스프레이',
+        sachet: '스틱/포',
+        stick: '스틱',
+      };
+      return map[code.toLowerCase()] ?? code;
+    },
     claims: '기능성 표시',
     noClaims: '등록된 기능성 표시가 없습니다.',
+    /** OFF / overseas: no MFDS functional claims. */
+    noMfdsClaimsOverseas:
+      '식약처 기능성 표시가 없습니다. 해외 라벨·Open Food Facts 참고 정보입니다.',
+    productType: '제품 유형·참고',
+    ingredientEdu: '원료 안내 (참고)',
+    ingredientEduDisclaimer:
+      '일반 정보이며 식약처 기능성 표시·의료 조언이 아닙니다.',
+    thinCatalogTitle: '원천 정보가 부족한 제품',
+    thinCatalogBody:
+      '해외 공개 DB에 이름만 등록된 경우가 있습니다. 용량·성분은 병 라벨을 확인하세요. 식약처 기능성 표시는 없을 수 있습니다.',
     ingredients: '원료·성분',
     noIngredients: '등록된 성분 정보가 없습니다.',
     source: '출처',
+    dataSourceTitle: '데이터 출처',
+    sourceOpenFoodFacts:
+      'Open Food Facts (https://world.openfoodfacts.org) — ODbL',
+    sourceOpenFoodFactsShort: 'Open Food Facts · ODbL',
+    sourceNihDsld:
+      'NIH DSLD (https://dsld.od.nih.gov/) — 미국 식이보충제 라벨 · 식약처 기능성 아님',
+    sourceNihDsldShort: 'NIH DSLD · 미국 라벨',
+    sourceMfds: '식품안전나라(식약처)',
+    sourceManual: '수동 등록',
+    sourceGeneric: (system: string) => `출처: ${system}`,
+    nameOriginal: '원문 제품명',
+    translationPending: '원문 표시 · 번역 예정',
+    translationPartial: '일부 번역됨',
     addToStack: '내 스택에 추가 (확인)',
     swapToStack: '이 제품으로 교체 (확인)',
   },
@@ -250,6 +313,8 @@ export const ko = {
     brand: '브랜드',
     barcode: '바코드',
     reportNo: '품목제조신고번호',
+    doseSection: '카탈로그 섭취 안내',
+    alarmSection: '알람 (추가 시 기본값)',
     notAvailable: '정보 없음',
     confirm: '이 제품이 맞아요',
     confirmAdd: '확인 후 스택에 추가',
@@ -323,14 +388,19 @@ alarmsTitle: '복용 알람',
     changeEmail: '이메일 변경',
     invalidEmail: '올바른 이메일 주소를 입력해 주세요.',
     invalidOtp: '6자리 숫자를 입력해 주세요.',
+    invalidPassword: '비밀번호를 입력해 주세요 (6자 이상).',
     sendFailed: '인증 코드 전송에 실패했습니다. 잠시 후 다시 시도해 주세요.',
     verifyFailed: '인증에 실패했습니다. 코드를 확인해 주세요.',
     notConfigured:
       'Supabase 설정이 없습니다. EXPO_PUBLIC_SUPABASE_ANON_KEY를 .env에 넣어 주세요.',
     magicLinkSecondary: '매직 링크로 받기 (보조)',
-    devBypassHint: '개발 모드: 이메일 인증 없이 바로 들어갑니다.',
-    devContinue: '개발 모드로 계속',
-    devBadge: 'DEV (인증 우회)',
+    passwordLabel: '비밀번호 (개발·E2E)',
+    passwordPlaceholder: '비밀번호',
+    passwordLogin: '비밀번호로 로그인 (실서버 JWT)',
+    devBypassHint:
+      'UI만 보기: JWT 없음 → 바코드 조회 실패. 실기기 테스트는 이메일 OTP 또는 비밀번호 로그인.',
+    devContinue: 'UI만 보기 (서버 연동 없음)',
+    devBadge: 'DEV (인증 우회 · 서버 불가)',
   },
   notFound: {
     title: '페이지 없음',

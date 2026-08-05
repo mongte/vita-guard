@@ -6,9 +6,10 @@ export const DEV_USER_ID = '00000000-0000-4000-8000-0000000000de';
 export const DEV_USER_EMAIL = 'dev@vitaguard.local';
 
 /**
- * Synthetic session for Expo Go / simulator when `__DEV__` is true.
- * Enables auth-gate bypass without email OTP. RPC/JWT calls still need a real
- * Supabase session when testing against a live backend.
+ * Synthetic session for pure UI work when no live Supabase key is configured.
+ * Does **not** set a valid JWT on the Supabase client — live RPC
+ * (`match_products`, stack, etc.) will 401 as anon. Prefer real email OTP when
+ * `EXPO_PUBLIC_SUPABASE_ANON_KEY` is set.
  */
 export function createDevSession(): Session {
   const now = Math.floor(Date.now() / 1000);

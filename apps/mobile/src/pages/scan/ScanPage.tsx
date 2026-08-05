@@ -8,6 +8,7 @@ import {
   Platform,
   Pressable,
   StyleSheet,
+  TextInput,
 } from 'react-native';
 
 import { ProductApiError, type ProductMatch } from '@/entities/product';
@@ -33,7 +34,7 @@ type Phase =
   | { status: 'ready' }
   | { status: 'matching'; barcode: string }
   | { status: 'ocr_matching' }
-  | { status: 'miss'; barcode: string }
+  | { status: 'miss'; barcode: string; reason?: string }
   | { status: 'ocr_miss'; message: string }
   | { status: 'multi'; barcode: string; matches: ProductMatch[] }
   | { status: 'ocr_multi'; matches: ProductMatch[] }
@@ -55,6 +56,7 @@ export function ScanPage() {
   const ocrEnabled = useOcrEnabled();
 
   const [phase, setPhase] = useState<Phase>({ status: 'ready' });
+  const [manualBarcode, setManualBarcode] = useState('');
   const lockedRef = useRef(false);
 
   const goSearch = useCallback(() => {
@@ -78,26 +80,25 @@ export function ScanPage() {
     }
   }, [isFocused]);
 
-  const handleScan = useCallback(
-    (result: BarcodeScanningResult) => {
+  const runBarcodeLookup = useCallback(
+    (raw: string) => {
       if (lockedRef.current || !isFocused) return;
-      const barcode = normalizeBarcode(result.data);
+      const barcode = normalizeBarcode(raw);
       if (!barcode) return;
 
       lockedRef.current = true;
       setPhase({ status: 'matching', barcode });
 
       matchBarcode.mutate(barcode, {
-        onSuccess: ({ barcode: b, matches }) => {
+        onSuccess: ({ barcode: b, matches, missReason }) => {
           if (matches.length === 0) {
-            setPhase({ status: 'miss', barcode: b });
+            setPhase({ status: 'miss', barcode: b, reason: missReason });
             return;
           }
           if (matches.length === 1) {
             const only = matches[0];
             if (only) {
               router.push(`/product/${only.product_id}` as Href);
-              // Stay locked until focus returns (useEffect reset).
               return;
             }
           }
@@ -116,6 +117,17 @@ export function ScanPage() {
     },
     [isFocused, matchBarcode, router],
   );
+
+  const handleScan = useCallback(
+    (result: BarcodeScanningResult) => {
+      runBarcodeLookup(result.data);
+    },
+    [runBarcodeLookup],
+  );
+
+  const handleManualSubmit = useCallback(() => {
+    runBarcodeLookup(manualBarcode);
+  }, [manualBarcode, runBarcodeLookup]);
 
   const handleOcr = useCallback(async () => {
     // OCR is opt-in UI (ff_ocr_enabled); allow from ready or barcode-miss
@@ -178,12 +190,79 @@ export function ScanPage() {
     router.push(`/product/${item.product_id}` as Href);
   }
 
-  // Web / unsupported: no native barcode camera — search fallback.
+  const manualEntry = (
+    <View style={styles.manualBox}>
+      <Text style={[styles.manualLabel, { color: palette.muted }]}>{ko.scan.manualLabel}</Text>
+      <TextInput
+        value={manualBarcode}
+        onChangeText={setManualBarcode}
+        placeholder={ko.scan.manualPlaceholder}
+        placeholderTextColor={palette.muted}
+        keyboardType="number-pad"
+        autoCapitalize="none"
+        autoCorrect={false}
+        editable={phase.status === 'ready' || phase.status === 'miss' || phase.status === 'error'}
+        style={[
+          styles.manualInput,
+          {
+            color: palette.text,
+            borderColor: palette.border,
+            backgroundColor: palette.card,
+          },
+        ]}
+        onSubmitEditing={handleManualSubmit}
+      />
+      <Pressable
+        style={[
+          styles.cta,
+          {
+            backgroundColor: palette.tint,
+            opacity: normalizeBarcode(manualBarcode) ? 1 : 0.5,
+          },
+        ]}
+        onPress={handleManualSubmit}
+        disabled={!normalizeBarcode(manualBarcode) || phase.status === 'matching'}
+        accessibilityRole="button"
+      >
+        <Text style={styles.ctaText}>{ko.scan.manualSubmit}</Text>
+      </Pressable>
+    </View>
+  );
+
+  // Web / unsupported: manual entry + search (no camera)
   if (Platform.OS === 'web') {
     return (
       <View style={styles.container}>
         <Text style={styles.title}>{ko.scan.title}</Text>
         <Text style={[styles.subtitle, { color: palette.muted }]}>{ko.scan.webUnsupported}</Text>
+        {manualEntry}
+        {phase.status === 'matching' ? (
+          <View style={styles.overlayCard} lightColor={palette.card} darkColor={palette.card}>
+            <ActivityIndicator color={palette.tint} />
+            <Text style={[styles.status, { color: palette.muted }]}>
+              {ko.scan.matching} ({phase.barcode})
+            </Text>
+            <Text style={[styles.status, { color: palette.muted, fontSize: 12 }]}>
+              {ko.scan.matchingHint}
+            </Text>
+          </View>
+        ) : null}
+        {phase.status === 'miss' ? (
+          <View style={[styles.resultCard, { borderColor: palette.border }]}>
+            <Text style={styles.resultTitle}>{ko.scan.missTitle}</Text>
+            <Text style={[styles.status, { color: palette.muted }]}>
+              {ko.scan.missBody(phase.barcode)}
+            </Text>
+            {phase.reason ? (
+              <Text style={[styles.status, { color: palette.muted, fontSize: 12 }]}>
+                {ko.scan.missReason(phase.reason)}
+              </Text>
+            ) : null}
+            <Pressable style={[styles.ghost, { borderColor: palette.border }]} onPress={resetScan}>
+              <Text style={{ fontWeight: '600' }}>{ko.scan.rescan}</Text>
+            </Pressable>
+          </View>
+        ) : null}
         <Pressable
           style={[styles.cta, { backgroundColor: palette.tint }]}
           onPress={goSearch}
@@ -207,6 +286,8 @@ export function ScanPage() {
       <Text style={styles.title}>{ko.scan.title}</Text>
       <Text style={[styles.subtitle, { color: palette.muted }]}>{ko.scan.subtitle}</Text>
 
+      {manualEntry}
+
       <CameraPermissionGate onFallbackSearch={goSearch}>
         <View style={styles.cameraBox} lightColor="transparent" darkColor="transparent">
           {showCamera ? (
@@ -218,6 +299,9 @@ export function ScanPage() {
               <ActivityIndicator color={palette.tint} />
               <Text style={[styles.status, { color: palette.muted }]}>
                 {ko.scan.matching} ({phase.barcode})
+              </Text>
+              <Text style={[styles.status, { color: palette.muted, fontSize: 12 }]}>
+                {ko.scan.matchingHint}
               </Text>
             </View>
           ) : null}
@@ -239,6 +323,11 @@ export function ScanPage() {
               <Text style={[styles.status, { color: palette.muted }]}>
                 {ko.scan.missBody(phase.barcode)}
               </Text>
+              {phase.reason ? (
+                <Text style={[styles.status, { color: palette.muted, fontSize: 12 }]}>
+                  {ko.scan.missReason(phase.reason)}
+                </Text>
+              ) : null}
               <Pressable
                 style={[styles.cta, { backgroundColor: palette.tint }]}
                 onPress={goSearch}
@@ -394,6 +483,21 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     lineHeight: 18,
   },
+  manualBox: {
+    gap: 8,
+    marginBottom: 12,
+  },
+  manualLabel: {
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  manualInput: {
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 16,
+  },
   cameraBox: {
     flex: 1,
     minHeight: 280,
@@ -406,9 +510,8 @@ const styles = StyleSheet.create({
     bottom: 24,
     borderRadius: 12,
     padding: 16,
-    flexDirection: 'row',
+    gap: 8,
     alignItems: 'center',
-    gap: 10,
   },
   resultCard: {
     flex: 1,

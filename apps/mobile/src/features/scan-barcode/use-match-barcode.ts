@@ -1,7 +1,11 @@
 import { useMutation } from '@tanstack/react-query';
 
-import { matchProducts, type ProductMatch } from '@/entities/product';
-import { normalizeBarcode } from '@/shared/lib/barcodes';
+import type { ProductMatch } from '@/entities/product';
+
+import {
+  resolveBarcode,
+  type ResolveSource,
+} from './resolve-product';
 
 /** Aligns with productSearchKeys root so caches share invalidation. */
 export const barcodeSearchKeys = {
@@ -9,19 +13,22 @@ export const barcodeSearchKeys = {
   barcode: (b: string) => ['product-search', 'barcode', b] as const,
 };
 
+export type MatchBarcodeResult = {
+  barcode: string;
+  matches: ProductMatch[];
+  source: ResolveSource;
+  missReason?: string;
+};
+
 /**
- * One-shot barcode match via match_products(query_barcode).
- * Server exclusive branch: hit or empty — never fuzzy fall-through.
+ * Barcode resolve cascade (exclusive exact barcode, no fuzzy):
+ * offline JSON → DB match_products → Edge catalog-resolve (API→DB) → miss.
+ * @see docs/design-catalog-resolve-cascade.md
  */
 export function useMatchBarcode() {
   return useMutation({
-    mutationFn: async (raw: string): Promise<{ barcode: string; matches: ProductMatch[] }> => {
-      const barcode = normalizeBarcode(raw);
-      if (!barcode) {
-        return { barcode: '', matches: [] };
-      }
-      const matches = await matchProducts({ queryBarcode: barcode });
-      return { barcode, matches };
+    mutationFn: async (raw: string): Promise<MatchBarcodeResult> => {
+      return resolveBarcode(raw);
     },
   });
 }

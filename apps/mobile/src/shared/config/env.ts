@@ -36,11 +36,30 @@ const trimmedSentryDsn = data.EXPO_PUBLIC_SENTRY_DSN?.trim();
 const sentryDsn =
   trimmedSentryDsn && trimmedSentryDsn.length > 0 ? trimmedSentryDsn : undefined;
 
+/** Reject .env.example placeholders so scan/search fail with not_configured, not opaque RPC errors. */
+function isRealAnonKey(raw: string | undefined): string | undefined {
+  const key = raw?.trim();
+  if (!key) return undefined;
+  const lower = key.toLowerCase();
+  if (
+    lower === 'your-anon-key-here' ||
+    lower.includes('your-anon') ||
+    lower.includes('changeme') ||
+    lower === 'placeholder' ||
+    key.length < 40
+  ) {
+    return undefined;
+  }
+  return key;
+}
+
+const supabaseAnonKey = isRealAnonKey(data.EXPO_PUBLIC_SUPABASE_ANON_KEY) ?? '';
+
 export const env = {
   supabaseUrl: data.EXPO_PUBLIC_SUPABASE_URL,
   /** Publishable anon key only — never privileged backend keys in the client */
-  supabaseAnonKey: data.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '',
-  isSupabaseConfigured: Boolean(data.EXPO_PUBLIC_SUPABASE_ANON_KEY),
+  supabaseAnonKey,
+  isSupabaseConfigured: Boolean(supabaseAnonKey),
   /** Sentry DSN; undefined ⇒ observability/sentry is no-op */
   sentryDsn,
   scheme: 'vitaguard' as const,
