@@ -45,9 +45,12 @@ DSLD_BASE_URL=https://api.ods.od.nih.gov/dsld
 DSLD_USER_AGENT=VitaGuard/0.1 (dev@example.com)
 # FF
 FF_NIH_DSLD=true   # Edge: false 로 끄기
+# 한도 상향 시 (선택) data.gov API key — 공식 가이드 참고
+# DSLD_API_KEY=...
 ```
 
-키 발급 **불필요**.
+**기본 키 발급 불필요.** 익명 IP로 사용 가능.  
+한도 상향이 필요하면 data.gov 키 (선택).
 
 ## 호출 규약
 
@@ -102,7 +105,8 @@ curl -sS -A "VitaGuard/0.1 (dev@example.com)" \
 4. 후보 top N `label/{id}` → `upcSku` digits 매칭
 5. 매핑: [vita_guard_mapping.md](references/vita_guard_mapping.md) → `source_system: nih_dsld`
 6. US structure/function 문구는 **식약처 기능성 아님** — `ingredient_edu` / 별 배지
-7. rate: 합리적 sleep (1 req 연속 시 100–200ms); bulk 금지
+7. rate: **1,000 req/h/IP** (키 없음) / **10,000/h** (data.gov 키).  
+   sleep 100–200ms; label 후보 상한; bulk 금지. 초과 시 ~1h block.
 
 ## 클라이언트 템플릿
 

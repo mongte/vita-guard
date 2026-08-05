@@ -20,3 +20,11 @@
 
 ## 작업 원칙
 - 위키에 없는 사실은 추측하지 말고, 사용자에게 확인하거나 `status: review`로 추가합니다.
+
+## 카탈로그 · 외부 API
+- Cascade: offline JSON → `match_products` → Edge `catalog-resolve` (MFDS C005 → Open Food Facts → NIH DSLD)
+- Skills: `.claude/skills/foodsafetykorea-api/`, `openfoodfacts-api/`, `nih-dsld-api/` — 호출·매핑 전 해당 SKILL 읽기
+- API 키는 서버(Edge/scripts)만 — 모바일에 MFDS/DSLD 키 넣지 않음
+- DSLD: 기본 키 불필요 · **1,000 req/h/IP** (data.gov 키 시 10k/h) · 초과 시 ~1h block · UPC digits `q=` miss 흔함 → 이름/브랜드 search 후 `upcSku` digits 매칭
+- DSLD structure/function 문구 ≠ 식약처 기능성 (`source_system: nih_dsld`)
+- 설계: `docs/design-catalog-resolve-cascade.md` · 위키 `[[카탈로그-resolve-cascade]]`
